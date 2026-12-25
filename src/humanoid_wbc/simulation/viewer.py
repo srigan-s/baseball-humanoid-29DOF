@@ -50,10 +50,10 @@ def main() -> None:
         from .estimated import EstimatedExperiment,estimator_config
         experiment = EstimatedExperiment(args.estimator,args.task,config=estimator_config(args.config),trial=args.trial,backend=args.estimator_backend)
     elif args.task == "at-bat":
-        if args.config or args.trial or args.estimator_backend != "python":
-            parser.error("At-bat uses one repeatable machine pitch and the Python controller")
+        if args.config or args.trial < 0 or args.estimator_backend != "python":
+            parser.error("At-bat uses a nonnegative camera seed and the standard Python controller")
         from .at_bat import AtBat
-        experiment = AtBat()
+        experiment = AtBat(args.trial)
         print("At-bat: repeating machine pitch. Z switches between field and overhead views.")
     elif args.task == "batting":
         if args.config or args.estimator_backend != "python":
@@ -143,7 +143,7 @@ def main() -> None:
                         viewer.cam.lookat[:] = [.34, 0., 1.02] if close else [.12, 0., .88]
                         viewer.cam.distance = .75 if close else 2.55
             if not paused:
-                if args.task == "at-bat" and experiment.data.time >= 3.5:
+                if args.task == "at-bat" and experiment.data.time >= experiment.replay_time:
                     experiment.reset()
                 experiment.step()
             # Render around 50 Hz while physics stays fixed-step. Wall-clock
@@ -156,7 +156,7 @@ def main() -> None:
                     if experiment.exit is not None:
                         label += f'\nBarrel contact | Exit {np.linalg.norm(experiment.exit):.2f} m/s'
                     if args.task == "at-bat":
-                        label += '\nZ overhead | Repeating machine pitch'
+                        label += f'\nZ overhead | MPC | Pitch timing {1000*experiment.swing.delay:+.1f} ms'
                     viewer.set_texts([(None, None, label, '')])
                 if args.task == "grip":
                     pos, angle, gap, twist = experiment.errors()
@@ -175,10 +175,10 @@ def main() -> None:
 
 
 def set_at_bat_camera(camera, overhead):
-    camera.lookat[:] = [.5, .25, .85] if overhead else [.52, .60, .76]
-    camera.distance = 2.65 if overhead else 3.25
-    camera.azimuth = 180 if overhead else 120
-    camera.elevation = -82 if overhead else -26
+    camera.lookat[:] = [.35, .34, .85] if overhead else [.36, .32, .87]
+    camera.distance = 3.27 if overhead else 2.95
+    camera.azimuth = 180 if overhead else 155
+    camera.elevation = -82 if overhead else -15
 
 
 if __name__ == "__main__":

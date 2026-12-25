@@ -1,25 +1,59 @@
 import numpy as np
 
+from humanoid_wbc.estimation.so3 import log
+from humanoid_wbc.simulation.at_bat import AtBat, MAX_DELAY, UPDATE
 from humanoid_wbc.simulation.batting import Batting, Pitch, Pitched, PLATE
-from humanoid_wbc.simulation.at_bat import AtBat
 from humanoid_wbc.tasks.batting import evaluate
 from humanoid_wbc.tasks.curriculum import scenario, promoted
 
 
 def test_cross_plate_swing_returns_machine_pitch_and_resets():
-    scene = AtBat()
+    poses, updates = {}, []
+
+    class MeasuredAtBat(AtBat):
+        def step(self):
+            phase, delay, time = self.phase, self.swing.delay, self.data.time
+            super().step()
+            if self.swing.delay != delay:
+                updates.append(time)
+            if phase != self.phase and self.phase in ('SWING', 'RECOVER'):
+                if self.phase == 'SWING':
+                    np.testing.assert_allclose(self.ball.qpos, loaded, atol=1e-9)
+                axis = self.data.body('bat').xmat.reshape(3, 3)[:, 1]
+                poses[self.phase] = (self.data.geom('barrel').xpos[2], np.arctan2(axis[1], axis[0]),
+                                     self.data.body('pelvis').xmat[3])
+
+    scene = MeasuredAtBat()
     loaded = scene.ball.qpos.copy()
-    for _ in range(800):
-        scene.step()
-    np.testing.assert_allclose(scene.ball.qpos, loaded, atol=1e-9)
-    result = evaluate(scene, 2.7)
+    result = evaluate(scene, scene.replay_time)
     assert result['passed'] and result['fair'] and not result['self_contact'], result
+    assert not result['torque_violation'] and not result['joint_violation']
+    assert result['peak_slip_m'] < .002
+    for phase, sign in [('SWING', -1), ('RECOVER', 1)]:
+        height, yaw, hip = poses[phase]
+        assert height > 1.4 and sign*yaw > 1.5 and sign*hip > .1
     assert result['first_collision']['geom'] == 'barrel'
-    assert result['contact']['velocity_m_s'][1] > .3 and scene.exit[1] > 0
+    assert result['contact']['velocity_m_s'][1] > 1.8 and scene.exit[1] > 1.
+    np.testing.assert_allclose(updates, [UPDATE], atol=1e-9, rtol=0)
+    assert scene.filter.accepted >= 20 and 0 < abs(scene.swing.delay) <= MAX_DELAY
+    assert scene.controller.balance.records and all(r['feasible'] for r in scene.controller.balance.records)
     assert not scene.ball_force.any()
     scene.reset()
-    assert not scene.released and scene.hit is None
+    assert not scene.released and scene.hit is None and scene.swing.delay == 0.
     np.testing.assert_allclose(scene.ball.qpos, loaded)
+
+
+def test_swing_twist_and_acceleration_follow_retimed_grasp():
+    swing = AtBat().swing
+    swing.delay = -MAX_DELAY
+    dt = 1e-5
+    for t in (UPDATE+.06, UPDATE+.17, 3.35):
+        before, current, after = [swing.command(time)[1] for time in (t-dt, t, t+dt)]
+        for side, point in current.items():
+            a, b = before[side], after[side]
+            twist = np.r_[b.pose.position-a.pose.position, log(b.pose.rotation@a.pose.rotation.T)]/(2*dt)
+            np.testing.assert_allclose(point.velocity, twist, atol=1e-7)
+            np.testing.assert_allclose(point.acceleration, (b.velocity-a.velocity)/(2*dt), atol=1e-6)
 
 
 def test_tee_requires_barrel_contact_and_recovers():

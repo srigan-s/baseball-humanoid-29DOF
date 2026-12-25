@@ -100,6 +100,10 @@ class GripMotion:
         value, rate, acc = self.reference(time)
         # Rotation is about one fixed world axis throughout this quintic.
         bat = Pose(self.ready.position+value[:3], exp(value[3:])@self.ready.rotation)
+        return bat, self.hand_targets(time, bat, rate, acc)
+
+    @staticmethod
+    def hand_targets(time, bat, rate, acc):
         points = {}
         for side, grip in GRASPS.items():
             pose = compose(bat, grip)
@@ -109,7 +113,7 @@ class GripMotion:
             acceleration = acc[:3]+np.cross(acc[3:], offset)+np.cross(rate[3:], tangent)
             points[side] = TrajectoryPoint(time, pose, np.r_[velocity, rate[3:]],
                                            np.r_[acceleration, acc[3:]])
-        return bat, points
+        return points
 
     def update(self, data, reference):
         bat, points = self.command(data.time)

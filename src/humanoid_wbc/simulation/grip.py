@@ -86,8 +86,11 @@ class GripExperiment(StandingExperiment):
                        for side in GRASPS for bank in ('inner', 'outer')]
         self.reset()
 
-    def reset(self):
+    def reset_stance(self):
         self.robot.reset()
+
+    def reset(self):
+        self.reset_stance()
         m, d = self.model, self.data
         mujoco.mj_resetData(m, d)
         r = self.robot

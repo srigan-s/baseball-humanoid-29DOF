@@ -31,8 +31,11 @@ class Swing(GripMotion):
         self.back = np.array([0., 0., 0., 0., -.06, 0.])
         self.end = np.array([0., 0., 0., 0., .14, 0.])
 
+    def elapsed(self, time):
+        return time-self.start
+
     def reference(self, time):
-        elapsed = time-self.start
+        elapsed = self.elapsed(time)
         zero = np.zeros(6)
         for length, a, b in ((self.windup, zero, self.back),
                              (self.duration, self.back, self.end),
@@ -102,7 +105,7 @@ class Batting(GripExperiment):
     def step(self):
         super().step()
         s, d, m = self.swing, self.data, self.model
-        elapsed = d.time-s.start
+        elapsed = s.elapsed(d.time)
         phase = ('READY' if elapsed < 0 or elapsed >= s.windup+s.duration+s.recovery else
                  'WINDUP' if elapsed < s.windup else
                  'RECOVER' if elapsed >= s.windup+s.duration else

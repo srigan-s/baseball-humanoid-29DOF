@@ -185,15 +185,46 @@ at the two hands from the bat's mass and center of mass. The simulated
 finger springs are stiffer (4,000 instead of 1,800 N/m). The bat still
 moves only through contacts and gravity.
 
-The machine releases one repeatable pitch at 0.825 s. The robot sweeps
-through 0.40 rad (about 23 degrees) of yaw. In the [recorded trial](experiments/robobatter/at-bat.json)
-the barrel struck at 1.280 s and the ball reversed direction, leaving at
-0.76 m/s toward the machine along the field's Y axis. Both feet stayed
-planted. The replay slows down tenfold around impact.
+The first version turned the bat just 23°. It made contact, but looked
+like a tap. The new stroke starts from a wider, bent-knee stance. The
+pelvis leads the turn while the waist carries the hands around the body.
+The arms lower the barrel to meet the pitch and raise it again on the
+opposite side. Both hands follow the same bat pose, so changing the timing
+also changes their target velocities and accelerations together.
 
-This is a timed practice swing, not a learned result or part of the
+| Measured pose | Pelvis yaw | Torso yaw | Bat yaw | Barrel center height |
+|---|---:|---:|---:|---:|
+| Loaded | −13° | −94° | −95° | 1.55 m |
+| First contact | +2° | 0° | −1° | 0.99 m |
+| High finish | +13° | +93° | +96° | 1.56 m |
+
+*Figure 4. Both views show the [same simulation](experiments/robobatter/at-bat.json)
+at camera seed 0, slowed to one-tenth speed around impact. Yaw is measured
+in the field frame. The pelvis crossed zero 100 ms before the torso.
+The bat swept 191° in the overhead view, not 191° at a single joint.*
+
+The swing is already underway when the machine releases the ball at
+2.375 s. A ballistic Kalman filter gets noisy positions every 10 ms.
+After 200 ms of flight, it estimates when the ball will cross the plate.
+If the timing uncertainty is below 25 ms (one standard deviation), the
+controller blends in at most 4 ms of correction over 220 ms. Otherwise
+the original timing stands. The robot uses simulator joint and base state;
+the ball tracker is not a robot state estimator.
+
+In the replay, the barrel met the ball at **2.829 s** while moving
+2.05 m/s toward the machine. Contact reversed the ball's forward velocity
+from −3.50 to +2.06 m/s. It landed 0.82 m upfield, between the foul lines.
+MPC planned balance throughout the swing. All eight foot corners stayed
+in contact, peak slip was 0.99 mm, and the lowest summed pad normal force
+on either hand was 15.3 N. The robot returned to a settled stance
+2.58 s after impact.
+
+Camera seeds 0–7 all produced fair returns and recovery **on the same
+machine pitch**. This tests sensitivity to measurement noise, not a range
+of pitches. The planted feet rule out a stride or rear-foot pivot. This
+is a model-based practice swing, not a learned result or part of the
 24-pitch comparison. Run `uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat`
-and press **Z** to switch views.
+and press **Z** to switch views. Append `--trial 1` to change the camera seed.
 
 ## Reproduce the study
 

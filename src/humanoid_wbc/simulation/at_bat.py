@@ -1,20 +1,34 @@
-"""Side-on batting practice: a timed cross-plate swing at a repeatable lob."""
+"""Side-on batting practice with a waist-driven swing and measured pitch timing."""
 import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
 
+from ..control.balance import BalancePlanner
 from ..control.grip import GRASPS, READY
 from ..control.motion import Pose
+from ..estimation.ball import BallFilter
 from ..estimation.so3 import exp, quaternion
+from .ball_sensor import BallSensor
 from .batting import Batting, Swing
+from .model import control_stride
 
 
 PLATE_X = .74
-RELEASE = .825
+CONTACT_Y = .07
+START = .25
+WINDUP = 1.45
+DURATION = 2.25
+RECOVERY = 1.45
+REPLAY_TIME = START+WINDUP+DURATION+RECOVERY+.85
+CONTACT = START+WINDUP+DURATION/2
 FLIGHT = .45
+RELEASE = CONTACT-FLIGHT
 SPEED = 3.5
-LAUNCH_Y = .07+SPEED*FLIGHT
+LAUNCH_Y = CONTACT_Y+SPEED*FLIGHT
+UPDATE_FRAME = 20  # Frame zero is taken at release.
+UPDATE = RELEASE+UPDATE_FRAME*BallSensor.period_ms/1000
+MAX_DELAY = .004
 
 
 def add_field(root):
@@ -48,22 +62,117 @@ def add_field(root):
 
 
 class CrossPlateSwing(Swing):
-    ready = Pose([.13, 0., .76], exp([0., np.deg2rad(65), 0.])@READY.rotation)
-    # Seed the redundant left elbow away from the torso.
-    arm_seed = (-.4, .25, -.9, .1, 0, 0, 0, -.4, -.25, .5, .1, 0, 0, 0)
+    ready = Pose([.31, 0., .90], exp([0., np.deg2rad(65)-.8, 0.])@READY.rotation)
+    # Keep the redundant elbows on the same IK branch through plate crossing.
+    arm_seed = (-.625, .169, -.339, .074, -.944, .92, -.015,
+                -1.264, -.122, .062, .714, .737, 1.063, .266)
 
     def __init__(self, model, data, period):
         super().__init__(model, data, period)
-        self.start = .15
-        self.windup = .65
-        self.duration = .95
-        self.back = np.array([0., .033, 0., 0., 0., -.20])
-        self.end = -self.back
+        self.start = START
+        self.windup = WINDUP
+        self.duration = DURATION
+        self.recovery = RECOVERY
+        self.arc = 1.65
+        self.drop = np.array([-.18, 0., -.18, 0., .8, 0.])
+        self.waist = model.joint('waist_yaw_joint')
+        self.delay = 0.
+
+    def segment(self, time, length):
+        u = np.clip(time/length, 0., 1.)
+        return np.array([self.blend(u, nu=i)[0]/length**i for i in range(3)])
+
+    def clock(self, time):
+        # Blend one measured arrival correction into the running stroke, with
+        # continuous position, velocity and acceleration at both boundaries.
+        return np.array([time-self.start, 1., 0.])-self.delay*self.segment(time-UPDATE, .22)
+
+    def elapsed(self, time):
+        return self.clock(time)[0]
+
+    def turn(self, t):
+        load = self.segment(t, self.windup)
+        t -= self.windup
+        drive = self.segment(t, self.duration)
+        reset = self.segment(t-self.duration, self.recovery)
+        return self.arc*(-load+2*drive-reset)
+
+    def path(self, time):
+        t, speed, acc = self.clock(time)
+        yaw = self.turn(t)
+        t -= self.windup
+        half = self.duration/2
+        dip = self.segment(t, half)-self.segment(t-half, half)
+        for curve in (yaw, dip):
+            curve[2] = curve[2]*speed**2+curve[1]*acc
+            curve[1] *= speed
+        return yaw, dip
+
+    def targets(self, time):
+        yaw, dip = self.path(time)
+        angle, rate, acceleration = yaw
+        value, velocity, acc = dip[:, None]*self.drop
+        local = Pose(self.ready.position+value[:3], exp(value[3:])@self.ready.rotation)
+        # Compose the torso-frame arm path with the waist yaw. The waist
+        # axis runs through world X=Y=0 in the nominal stance.
+        rotation = exp([0., 0., angle])
+        omega = np.array([0., 0., rate])
+        alpha = np.array([0., 0., acceleration])
+        bat = Pose(rotation@local.position, rotation@local.rotation)
+        vel = rotation@velocity[:3]
+        spin = rotation@velocity[3:]
+        tangent = np.cross(omega, bat.position)
+        twist = np.r_[vel+tangent, spin+omega]
+        derivative = np.r_[rotation@acc[:3]+np.cross(alpha, bat.position)+np.cross(omega, tangent+2*vel),
+                           rotation@acc[3:]+alpha+np.cross(omega, spin)]
+        return local, yaw, bat, self.hand_targets(time, bat, twist, derivative)
+
+    def command(self, time):
+        _, _, bat, hands = self.targets(time)
+        return bat, hands
+
+    def update(self, data, reference):
+        local, yaw, _, hands = self.targets(data.time)
+        self.advance(local)
+        reference[self.q] = self.plan.qpos[self.q]
+        # Lead with the hips. Only the upper body compensates for the late
+        # camera update, so the planted base never needs to chase it.
+        self.hip = .15*self.turn(data.time-self.start+.14)
+        self.torso = yaw-self.hip
+        reference[3:7] = quaternion(exp([0., 0., self.hip[0]]))
+        reference[self.waist.qposadr] = self.torso[0]
+        return hands
+
+    def posture(self, data, error, desired, weights):
+        _, rate, acceleration = self.hip
+        desired[5] = acceleration+225*error[5]+30*(rate-data.qvel[5])
+        weights[5] = 25.
+        _, rate, acceleration = self.torso
+        i = self.waist.dofadr[0]
+        desired[i] = acceleration+400*error[i]+40*(rate-data.qvel[i])
+        weights[i] = 40.
 
 
 class AtBat(Batting):
     motion_type = CrossPlateSwing
     forward_axis = 1
+    replay_time = REPLAY_TIME
+
+    def __init__(self, seed=0):
+        self.seed = seed
+        super().__init__()
+
+    def reset_stance(self):
+        super().reset_stance()
+        # Mirrored leg IK: soles 0.457 m apart, flat, toes turned out 0.16 rad.
+        data = self.robot.data
+        data.qpos[2] = .75
+        for side, sign in (('left', 1), ('right', -1)):
+            for name, angle in [('hip_pitch', -.2959583), ('hip_roll', sign*.2402763),
+                                ('hip_yaw', sign*.0546903), ('knee', .610201),
+                                ('ankle_pitch', -.2925171), ('ankle_roll', -sign*.1880665)]:
+                data.joint(f'{side}_{name}_joint').qpos[0] = angle
+        mujoco.mj_forward(self.robot.model, data)
 
     def fair_landing(self):
         x, y = self.landing
@@ -74,6 +183,8 @@ class AtBat(Batting):
         root.remove(root.find('contact'))
         world = root.find('worldbody')
         world.remove(world.find("geom[@name='tee_top']"))
+        # Keep the practice ball visible against home plate from above.
+        world.find(".//geom[@name='ball']").set('rgba', '1 .18 .04 1')
         bat = world.find("body[@name='bat']")
         pose = self.motion_type.ready
         bat.set('pos', ' '.join(map(str, pose.position)))
@@ -86,7 +197,9 @@ class AtBat(Batting):
 
     def reset(self):
         super().reset()
-        self.controller.motion_kp = 900.
+        self.controller.motion_kp = 1200.
+        self.controller.posture_task = self.swing.posture
+        self.controller.balance = BalancePlanner('mpc', self.controller.com_reference)
         # Match both gravity force and moment about the lower grip. The
         # outboard center of mass puts opposite vertical loads on the hands.
         bat = self.model.body('bat')
@@ -98,11 +211,31 @@ class AtBat(Batting):
         self.ball_force = self.data.xfrc_applied[self.model.body('baseball').id, :3]
         self.ball_force[:] = -self.model.body('baseball').mass[0]*self.model.opt.gravity
         self.released = False
+        self.sensor = BallSensor(self.seed)
+        dt = self.model.opt.timestep
+        self.release_step = control_stride(dt, RELEASE)
+        self.sensor_stride = control_stride(dt, self.sensor.period_ms/1000)
+        self.filter = BallFilter(acceleration_psd=.0001)
+        self.estimation = []
         mujoco.mj_forward(self.model, self.data)
 
     def step(self):
-        if not self.released and self.data.time >= RELEASE-1e-9:
+        if self.step_count == self.release_step:
             self.ball_force[:] = 0.
-            self.ball.qvel[:3] = [0., -SPEED, (1.055-.85)/FLIGHT-.5*self.model.opt.gravity[2]*FLIGHT]
+            self.ball.qvel[:3] = [0., -SPEED, (1.-.85)/FLIGHT-.5*self.model.opt.gravity[2]*FLIGHT]
             self.released = True
+        since_release = self.step_count-self.release_step
+        if self.released and self.first_collision is None and since_release % self.sensor_stride == 0:
+            # The common tracker expects an incoming pitch along negative X.
+            x, y, z = self.ball.qpos[:3]
+            position = np.array([y, -x, z])
+            obs = self.sensor.sample(self.data.time, position)
+            self.filter.observe(obs.time, obs.value, obs.sigma)
+            if self.filter.accepted >= 2:
+                self.estimation.append(self.filter.state[:3]-position)
+            if since_release == UPDATE_FRAME*self.sensor_stride:
+                crossing = self.filter.intercept(CONTACT_Y)
+                if crossing is not None and crossing.covariance[0, 0] < .025**2:
+                    # A larger phase change can unload the lower hand on impact.
+                    self.swing.delay = float(np.clip(crossing.time-CONTACT, -MAX_DELAY, MAX_DELAY))
         super().step()

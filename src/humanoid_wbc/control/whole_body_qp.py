@@ -18,6 +18,7 @@ class WholeBodyQP:
         self.com_reference=data.subtree_com[model.body('pelvis').id].copy()
         self.hand_reference=None
         self.hand_loads = {}
+        self.posture_task = None
         self.balance=None
         self.motion=None
         self.motion_kp=400.
@@ -59,6 +60,8 @@ class WholeBodyQP:
         desired=80*error-18*data.qvel
         # Soft posture, base orientation and CoM objectives; hard dynamics.
         weights=np.ones(n);weights[:3]=0.;weights[3:6]=10.
+        if self.posture_task is not None:
+            self.posture_task(data, error, desired, weights)
         H=np.eye(size)*1e-6;linear=np.zeros(size)
         H[:n,:n]+=np.diag(weights)
         linear[:n]-=weights*desired

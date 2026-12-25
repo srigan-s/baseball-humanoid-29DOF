@@ -4,7 +4,7 @@ Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, contact-aided state estimation and **RoboBatter slow-pitch batting**.
 
 **[Read the illustrated RoboBatter article](docs/ROBOBATTER.md)** ·
-[Watch the two-camera replay](docs/experiments/robobatter/stroke.gif)
+[Watch the cross-plate swing](docs/experiments/robobatter/at-bat.gif)
 
 ## Try the torque-driven batter
 
@@ -16,13 +16,18 @@ uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat
 
 ![Side-on batting practice with synchronized overhead replay](docs/experiments/robobatter/at-bat.gif)
 
-The machine releases a ball toward home plate after the windup. The G1
-sweeps the bat across the plate, follows through and resets every 3.5
-simulated seconds. Press **Z** for the overhead view. This is a short,
-timed two-hand swing at one repeatable pitch, not a full-power swing or
-the learned upright-return experiment below. The bat is free; the
-controller models its weight at the two grips. Only the ball is held
-before release. No checkpoint is required.
+The G1 loads high, turns its hips ahead of its torso, drives the barrel
+across home plate and finishes high on the other side. In the
+[recorded swing](docs/experiments/robobatter/at-bat.json), the bat swept
+191° in yaw. Both feet stayed planted. **Z** switches to the overhead
+view, **P** pauses and **R** resets. The drill repeats every 6.25 simulated
+seconds. Use `python` instead of `mjpython` on Linux.
+
+This is a controlled practice swing, not a full-speed or learned swing.
+MPC plans balance, a whole-body controller commands joint torques, and
+both grippers hold a free bat by contact. The machine throws the same
+pitch each time. `--trial 1` changes the camera noise seed, not the pitch.
+The ball tracker adjusts swing timing by up to 4 ms. No checkpoint is required.
 
 ```sh
 uv sync --frozen
