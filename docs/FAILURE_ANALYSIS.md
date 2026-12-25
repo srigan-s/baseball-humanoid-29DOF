@@ -1,4 +1,19 @@
-# M14 failure analysis
+# M15 physics
+
+- An initial centerline launch struck the standing G1 after the plate
+  (seed 42, 0.249 s) and lost support at 0.290 s. The test lane now sits
+  0.65 m to the side. Default pitch tests stop at the nominal plate time,
+  not after arbitrary downstream collisions.
+- With a frictional tee, default contact produced an upward exit component
+  of 1.87 m/s at 50 µs versus 0.32 m/s at 12.5 µs. With a frictionless
+  support and unchanged barrel friction the 50 µs vertical component is
+  below 0.000001 m/s. This isolates horizontal impact; it does not model
+  a flexible commercial tee.
+- At 100 µs the slowest impact speed differed by 32.1% from the fine
+  reference. More solver iterations did not compensate for discrete contact
+  onset. Keep 50 µs or refine further and revalidate for new configurations.
+
+## M14 failure analysis
 
 ## Confirmed and corrected
 

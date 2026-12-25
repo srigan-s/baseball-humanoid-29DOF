@@ -1,4 +1,13 @@
-# M14 revalidation decisions
+# M15 physics decisions
+
+Use an unpowered pivot with a prescribed **initial** angular rate rather
+than a scripted bat path or ball impulse. An unconstrained free bat would
+drop under gravity; welding it to a wrist would prematurely assume a grip.
+Keep the pitch lane beside the G1 and its coordinates outside the controller.
+Use a frictionless tee support, a frictional barrel and a locally refined
+physics timestep. [Evidence and alternatives](math/M15.md).
+
+## M14 revalidation decisions
 
 - **Use the existing controller and CPU plant.** Preserve the vendor hash,
   torque mapping, seeds, estimator, solver tolerances, iteration cap and

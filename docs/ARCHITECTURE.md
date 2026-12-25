@@ -1,4 +1,4 @@
-# Implemented architecture (M0–M14)
+# Implemented architecture (M0–M15)
 
 The simulation uses the pinned, rubber-hand G1, not an articulated gripper.
 In `src/humanoid_wbc/`, ownership flows as follows:
@@ -24,7 +24,15 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    model and OSQP problems remain Python-driven. See [runtime](runtime.md).
 5. `tasks/` and `benchmarks/` drive scenarios and score outcomes, independent
    of passive viewers. `telemetry/` writes results; training is offline.
-   There is no ROS 2 bridge, projectile state, object constraint or RL loop.
+   There is no ROS 2 bridge, object grasp constraint or RL loop.
+6. `simulation/baseball.py` composes the M15 scene from the floating-torque
+   variant. Appended pivot and free-ball joints bring the plant to 44/42/29
+   coordinates/velocities/controls. The M4 oracle standing controller receives
+   only the robot prefix in separate 36/35/29 data. Its support check runs
+   each simulated millisecond and torque updates every 10 ms. The 50 µs
+   physics step is local to this scene; M12's 2 ms gate is not used.
+   `tasks/baseball.py` scores truth for physics tests, not sensor inference.
+   The viewer and headless tests use the same reset and step methods.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

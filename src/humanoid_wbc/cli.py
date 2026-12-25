@@ -14,7 +14,7 @@ def main() -> None:
     smoke_parser.add_argument("--steps", type=int, default=1000)
     smoke_parser.add_argument("--output", type=Path)
     demo = commands.add_parser("demo", help="Run a measured headless experiment")
-    demo.add_argument("--task", required=True, choices=["fixed-base-reach", "joint-pd", "lipm", "stand", "reach"])
+    demo.add_argument("--task", required=True, choices=["fixed-base-reach", "joint-pd", "lipm", "stand", "reach", "baseball"])
     demo.add_argument("--output", type=Path)
     demo.add_argument("--config", type=Path)
     demo.add_argument("--backend", choices=["python","cpp"], default="python")
@@ -67,7 +67,10 @@ def main() -> None:
             return
         if args.backend != "python" and args.task != "lipm":
             parser.error("C++ backend is currently supported for the lipm demo only")
-        if args.task == "fixed-base-reach":
+        if args.task == "baseball":
+            from .tasks.baseball import run
+            default_output = Path("artifacts/m15")
+        elif args.task == "fixed-base-reach":
             from .tasks.fixed_base_reach import run
             default_output = Path("artifacts/m1")
         elif args.task == "joint-pd":

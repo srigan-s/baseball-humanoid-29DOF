@@ -48,14 +48,17 @@ class StandingExperiment:
                     com_error_m=float(np.linalg.norm(d.subtree_com[pelvis]-self.controller.com_reference)),
                     left_load_n=loads[0],right_load_n=loads[1],left_contacts=counts[0],right_contacts=counts[1])
 
+    def check_support(self):
+        metrics=self.metrics()
+        if metrics['height_m']<self.cfg['fall_height_m'] or metrics['tilt_rad']>self.cfg['fall_tilt_rad']:
+            raise RuntimeError('Fall threshold crossed')
+        if min(metrics['left_contacts'],metrics['right_contacts'])<4:
+            raise RuntimeError('Double-support corner contact assumption lost')
+
     def step(self):
         m=self.model;d=self.data
         try:
-            metrics=self.metrics()
-            if metrics['height_m']<self.cfg['fall_height_m'] or metrics['tilt_rad']>self.cfg['fall_tilt_rad']:
-                raise RuntimeError('Fall threshold crossed')
-            if min(metrics['left_contacts'],metrics['right_contacts'])<4:
-                raise RuntimeError('Double-support corner contact assumption lost')
+            self.check_support()
             if self.step_count%self.stride==0:d.ctrl[:]=self.controller.solve(d)
             mujoco.mj_step(m,d);mujoco.mj_forward(m,d)
             self.step_count+=1

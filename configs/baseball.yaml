@@ -1,0 +1,18 @@
+# SI. Illustrative simulation parameters, not a fitted restitution model.
+timestep_s: 0.00005
+solver_iterations: 50
+gravity_m_s2: 9.81
+drag_kg_m: 0.0
+pitch_spin_rad_s: [0.0, 0.0, 0.0]
+magnus_kg: 0.0
+ball_mass_kg: 0.145
+ball_radius_m: 0.0366
+bat_mass_kg: 0.90
+bat_rate_rad_s: 16.0
+contact_time_s: 0.0003
+damping_ratio: 0.30
+friction: 0.35
+launcher_distance_m: 3.0
+speed_m_s: [8.0, 16.0]
+lateral_m: [-0.18, 0.18]
+height_m: [0.70, 1.10]

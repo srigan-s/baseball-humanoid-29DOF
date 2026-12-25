@@ -1,6 +1,21 @@
 # Progress
 
-## RoboBatter M14 revalidation — stop for review
+## RoboBatter M15 — baseball physics validated
+
+Added the isolated fixture, seeded launcher, stationary tee, visual zone
+and field, 3D playback and headless telemetry. The G1 stands independently;
+the bat is not attached to a hand. Five demo cases and 24 impact cases
+passed their [specified checks](BENCHMARKS.md#m15-baseball-physics).
+The 100 microsecond sensitivity probe is too coarse for accurate exit speed.
+At 50 microseconds, peak penetration was 0.785 mm or less in the sweep.
+The gravity-only baseline preceded optional drag and spin checks.
+See [derivation and commands](math/M15.md) and [negative results](FAILURE_ANALYSIS.md#m15-physics).
+Full suite: 142 Python and 14 native tests passed. macOS viewer launch and
+timed close verified. No dependency or vendor changes.
+
+**Stop for review. M16 projectile tracking has not started.**
+
+## RoboBatter M14 revalidation (historical)
 
 Audited [M0–M7](IMPLEMENTATION_PLAN.md) and the superseding
 [M8–M14 plan](ADVANCED_IMPLEMENTATION_PLAN.md) against the source tree,
@@ -32,7 +47,7 @@ Fresh full campaigns: 347 then 384 completed, 40 required aborts each,
 [failure analysis](FAILURE_ANALYSIS.md), [architecture](ARCHITECTURE.md),
 [mathematics](MATHEMATICS.md) and [decisions](DESIGN_DECISIONS.md).
 
-**M15 not started.** [Baseball readiness and proposed next steps](BASEBALL_READINESS.md)
+[Baseball readiness and proposed next steps at M14](BASEBALL_READINESS.md)
 separate tested slow motion from unverified high-speed, loaded operation.
 
 ## Historical milestone log

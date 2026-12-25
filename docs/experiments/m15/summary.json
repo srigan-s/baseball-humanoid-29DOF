@@ -1,0 +1,156 @@
+{
+  "passed": true,
+  "physics": {
+    "timestep_s": 5e-05,
+    "solver_iterations": 50,
+    "gravity_m_s2": 9.81,
+    "drag_kg_m": 0.0,
+    "pitch_spin_rad_s": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "magnus_kg": 0.0,
+    "ball_mass_kg": 0.145,
+    "ball_radius_m": 0.0366,
+    "bat_mass_kg": 0.9,
+    "bat_rate_rad_s": 16.0,
+    "contact_time_s": 0.0003,
+    "damping_ratio": 0.3,
+    "friction": 0.35,
+    "launcher_distance_m": 3.0,
+    "speed_m_s": [
+      8.0,
+      16.0
+    ],
+    "lateral_m": [
+      -0.18,
+      0.18
+    ],
+    "height_m": [
+      0.7,
+      1.1
+    ]
+  },
+  "trials": [
+    {
+      "mode": "tee",
+      "seed": 42,
+      "simulated_s": 0.3999999999999641,
+      "events": [
+        {
+          "geom": "tee_top",
+          "bat": false,
+          "start_s": 0.0,
+          "incoming_m_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "position_m": [
+            0.65,
+            -0.65,
+            0.8634000000000001
+          ],
+          "penetration_m": 9.837249929228742e-08,
+          "end_s": null
+        }
+      ],
+      "passed": true,
+      "max_height_error_m": 9.837249925759295e-08
+    },
+    {
+      "mode": "pitch",
+      "seed": 42,
+      "simulated_s": 0.2119999999999848,
+      "events": [],
+      "passed": true,
+      "max_vacuum_deviation_m": 5.199299998692731e-05
+    },
+    {
+      "mode": "pitch",
+      "seed": 43,
+      "simulated_s": 0.22699999999998316,
+      "events": [],
+      "passed": true,
+      "max_vacuum_deviation_m": 5.567175002263447e-05
+    },
+    {
+      "mode": "pitch",
+      "seed": 44,
+      "simulated_s": 0.33499999999997127,
+      "events": [],
+      "passed": true,
+      "max_vacuum_deviation_m": 8.21587500134946e-05
+    },
+    {
+      "mode": "impact",
+      "seed": 42,
+      "simulated_s": 0.3999999999999641,
+      "events": [
+        {
+          "geom": "tee_top",
+          "bat": false,
+          "start_s": 0.0,
+          "incoming_m_s": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "position_m": [
+            0.65,
+            -0.65,
+            0.8634000000000001
+          ],
+          "penetration_m": 9.86283597362303e-08,
+          "end_s": 0.020500000000000074,
+          "outgoing_m_s": [
+            12.723714755325107,
+            1.205889638287672,
+            3.8888467742290465e-08
+          ],
+          "spin_body_rad_s": [
+            3.131475473018879e-05,
+            -0.00022398023166594392,
+            5.9905033283927045
+          ],
+          "pivot_rad_s": -12.021470080390495
+        },
+        {
+          "geom": "barrel",
+          "bat": true,
+          "start_s": 0.018700000000000022,
+          "incoming_m_s": [
+            0.0,
+            2.2465778136295296e-17,
+            -1.8918925846009785e-13
+          ],
+          "position_m": [
+            0.6137421270604614,
+            -0.6537141847483116,
+            0.8999999533690565
+          ],
+          "penetration_m": 0.0005599845640466353,
+          "end_s": 0.01895000000000003,
+          "outgoing_m_s": [
+            12.723714755325107,
+            1.205889638287672,
+            -5.468043612709467e-07
+          ],
+          "spin_body_rad_s": [
+            3.131475473006165e-05,
+            -0.00022398023166594327,
+            5.9905033283927045
+          ],
+          "pivot_rad_s": -12.030013316563902
+        }
+      ],
+      "passed": true,
+      "hits": 1,
+      "exit_speed_m_s": 12.780731082164577,
+      "kinetic_energy_fraction": 0.8480545824617273,
+      "penetration_m": 0.0005599845640466353,
+      "contact_s": 0.00025000000000000716
+    }
+  ]
+}

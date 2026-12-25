@@ -1,4 +1,34 @@
-# M14 CPU revalidation
+# M15 baseball physics
+
+[Five headless trials](experiments/m15/summary.json) · [24 impacts](experiments/m15/sweep.json)
+· [Setup and reproduction](math/M15.md). Same CPU environment as M14.
+
+The stationary ball's maximum height error over 0.4 simulated seconds
+was below 0.1 µm. Three randomized pitches (42–44) deviated from the
+gravity-only analytic solution by at most 0.083 mm through the nominal
+plate time. The default fixture touched the barrel to the ball at 18.70 ms,
+separated at 18.95 ms and produced 12.781 m/s exit speed. Peak penetration
+was 0.560 mm. Combined kinetic energy at separation was 84.8% of the
+initial bat energy. These are simulation values, not empirical calibration.
+
+| Initial pivot speed magnitude (rad/s) | 100 µs | 50 µs default | 25 µs | 12.5 µs reference |
+|---|---:|---:|---:|---:|
+| 8 | 8.394 | 6.637 | 6.419 | 6.356 |
+| 16 | 11.639 | 12.781 | 12.479 | 12.702 |
+| 24 | 21.541 | 18.830 | 19.511 | 19.331 |
+
+Values are exit speed in m/s. Solver caps of 10 and 50 iterations gave
+identical results for each cell; these are paired numerical probes, not
+independent trials. All 24 had one completed barrel contact, forward exit,
+positive combined kinetic energy below the initial energy and penetration
+below 5% of radius (1.83 mm; observed maximum 1.129 mm). The speed check
+requires less than 5% deviation from the finest 50-iteration result at
+50 µs and finer. Worst default error 4.43% or less. The coarse diagnostic
+is excluded from that accuracy criterion, not from contact checks. No
+observed tunneling in this grid; not a guarantee for other impact phases,
+speeds or geometry. Results are not a batting success rate.
+
+## M14 CPU revalidation
 
 **384/440 completed, 40/440 correctly guarded, 16/440 failed** after
 the [two baseline fixes](FAILURE_ANALYSIS.md). This is not a batting

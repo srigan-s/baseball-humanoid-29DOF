@@ -11,7 +11,7 @@ from .live import LiveExperiment
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion"], default="fixed-base-reach")
+    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion", "baseball"], default="fixed-base-reach")
     parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
     parser.add_argument("--observer", action="store_true", help="Enable M11 compensation in motion mode")
     parser.add_argument("--trial", type=int, default=0)
@@ -24,6 +24,12 @@ def main() -> None:
     args = parser.parse_args()
     if args.duration is not None and (not np.isfinite(args.duration) or args.duration <= 0):
         parser.error("duration must be positive and finite")
+    if args.task == "baseball":
+        if args.scenario or args.observer or args.trial or args.estimator != "oracle" or args.estimator_backend != "python":
+            parser.error("Baseball uses the standalone M15 fixture and oracle standing controller")
+        from .baseball_viewer import show_baseball
+        show_baseball(args.config, args.start_paused, args.duration)
+        return
     if args.task == "motion":
         if args.config or args.trial or args.estimator == "imu" or args.estimator_backend != "python":
             parser.error("Motion uses the benchmark's Python ESKF and standard configuration")
