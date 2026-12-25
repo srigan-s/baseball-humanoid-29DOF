@@ -2,14 +2,25 @@
 import argparse
 from collections import Counter
 import json
+import sys
 from pathlib import Path
 
 from ..telemetry.files import write_json
 from .curriculum import scenario
 
 
+class MissingCurriculum(FileNotFoundError):
+    pass
+
+
 def read_metrics(run):
-    return json.loads((run/'learning.json').read_text())
+    path = run/'learning.json'
+    if not path.is_file():
+        raise MissingCurriculum(f'Missing curriculum results: {path}')
+    metrics = json.loads(path.read_text())
+    if not metrics.get('stages'):
+        raise MissingCurriculum(f'No completed curriculum stages in {path}')
+    return metrics
 
 
 def failures(rows):
@@ -60,6 +71,7 @@ def benchmark(run, checkpoint, level, count, *, training_level=None, cpu_steps=0
         write_json(run/'coach-training.json', dict(seed=230, episodes=env.history))
     trials = []
     for i in range(count):
+        print(f'Checkpoint {checkpoint}: evaluating {i+1}/{count}...', file=sys.stderr, flush=True)
         key, pitch = scenario(level, 'validation', 1000+10*level+i)
         trials.append(policy_trial(model, pitch, key))
     return trials
@@ -76,6 +88,10 @@ def compare(reference, candidate):
 def experiment(run, strategy, count, proposal=None):
     metrics = read_metrics(run)
     plan = select(metrics, strategy) if proposal is None else agent_plan(metrics, proposal)
+    for level in {plan['reference'], plan['candidate']}:
+        path = run/f'level-{level}.zip'
+        if not path.is_file():
+            raise MissingCurriculum(f'Missing curriculum checkpoint: {path}')
     before = benchmark(run, plan['reference'], plan['level'], count)
     steps = plan.get('cpu_steps', 0)
     after = (before if plan['candidate'] == plan['reference'] and not steps else
@@ -94,4 +110,11 @@ if __name__ == '__main__':
     parser.add_argument('--proposal', type=Path, help='Bounded JSON from an offline coach')
     args = parser.parse_args()
     proposal = json.loads(args.proposal.read_text()) if args.proposal else None
-    print(json.dumps(experiment(args.run, args.strategy, args.count, proposal), indent=2))
+    try:
+        print(json.dumps(experiment(args.run, args.strategy, args.count, proposal), indent=2))
+    except MissingCurriculum as exc:
+        parser.error(f'{exc}. Pass --run with a completed curriculum or run:\n'
+                     'uv run --extra batting python -m humanoid_wbc.tasks.batting_rl '
+                     '--curriculum --steps 4 --output artifacts/m22')
+    except KeyboardInterrupt:
+        parser.exit(130, '\nCoach interrupted.\n')

@@ -1,5 +1,6 @@
 """Optional CPU PPO. One pre-commit residual decision per physical episode."""
 import argparse
+import sys
 from pathlib import Path
 
 import gymnasium as gym
@@ -103,6 +104,7 @@ def policy_trial(model, pitch, seed, output=None):
 
 
 def train(output, seed, steps, curriculum=False):
+    print(f'Loading CPU PPO. Output: {output}', file=sys.stderr, flush=True)
     from stable_baselines3 import PPO
     if steps < 4 or steps % 4:
         raise ValueError('Use a positive multiple of four episodes')
@@ -112,32 +114,51 @@ def train(output, seed, steps, curriculum=False):
     output.mkdir(parents=True, exist_ok=True)
     stages = []
     if curriculum:
+        print('Level 1: checking stationary tee contact...', file=sys.stderr, flush=True)
         tee = evaluate(Batting(), 3.3)
         write_json(output/'tee.json', tee)
         if not tee['passed']:
             raise RuntimeError('Stationary prerequisite failed')
     for level in (range(2, 9) if curriculum else [None]):
         env.level = level
-        model.learn(total_timesteps=steps, reset_num_timesteps=not stages)
+        label = f'Level {level}' if curriculum else 'PPO'
+        first = len(env.history)
+        print(f'{label}: training {steps} episodes...', file=sys.stderr, flush=True)
+
+        def progress(_locals, _globals):
+            row = env.history[-1]
+            print(f"{label}: episode {len(env.history)-first}/{steps}, reward {row['reward']:.3f}, "
+                  f"{row['failure'] or 'passed'}", file=sys.stderr, flush=True)
+            return True
+
+        model.learn(total_timesteps=steps, reset_num_timesteps=not stages, callback=progress)
         model.save(output/'policy.zip')
+        print(f"Saved {output/'policy.zip'}", file=sys.stderr, flush=True)
         if curriculum:
             model.save(output/f'level-{level}.zip')
             rows = []
             for i in range(4):
+                print(f'{label}: validating {i+1}/4...', file=sys.stderr, flush=True)
                 key, pitch = scenario(level, 'validation', 10*level+i)
                 rows.append(policy_trial(model, pitch, key))
             stages.append(dict(level=level, promoted=promoted(rows), trials=rows))
         write_json(output/'learning.json', dict(config=config, steps=steps, bounds=BOUNDS.tolist(),
                                                episodes=env.history, stages=stages))
         if curriculum and not stages[-1]['promoted']:
+            print(f'{label}: promotion threshold not met; stopping.', file=sys.stderr)
             break
+    print(f"Finished. Saved {output/'learning.json'}", file=sys.stderr)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--output', type=Path, default=Path('artifacts/m21'))
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--seed', type=int, default=210)
     parser.add_argument('--steps', type=int, default=8)
     parser.add_argument('--curriculum', action='store_true')
     args = parser.parse_args()
-    train(args.output, args.seed, args.steps, args.curriculum)
+    output = args.output or Path('artifacts/m22' if args.curriculum else 'artifacts/m21')
+    try:
+        train(output, args.seed, args.steps, args.curriculum)
+    except KeyboardInterrupt:
+        parser.exit(130, '\nTraining interrupted. Rerun and wait for "Finished" before evaluation.\n')

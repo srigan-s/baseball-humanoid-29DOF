@@ -1,6 +1,18 @@
 import pytest
 
-from humanoid_wbc.tasks.coach import agent_plan, compare, select
+from humanoid_wbc.tasks.coach import MissingCurriculum, agent_plan, compare, experiment, select
+
+
+def test_coach_requires_completed_curriculum_before_loading_policies(tmp_path):
+    with pytest.raises(MissingCurriculum, match='learning.json'):
+        experiment(tmp_path, 'diagnostic', 2)
+    metrics = tmp_path/'learning.json'
+    metrics.write_text('{"stages":[]}')
+    with pytest.raises(MissingCurriculum, match='No completed curriculum'):
+        experiment(tmp_path, 'diagnostic', 2)
+    metrics.write_text('{"stages":[{"level":2,"trials":[],"promoted":false}]}')
+    with pytest.raises(MissingCurriculum, match='level-2.zip'):
+        experiment(tmp_path, 'diagnostic', 2)
 
 
 def test_failed_stage_proposes_prior_checkpoint_on_paired_scenarios_only():

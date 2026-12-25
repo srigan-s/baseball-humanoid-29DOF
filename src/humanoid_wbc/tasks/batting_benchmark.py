@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -52,8 +53,9 @@ def benchmark(output, checkpoint, count, native=False, validation=False):
     rows, timing = [], {mode: [] for mode in modes}
     bank = ([(11000+i, Pitch(speed)) for i, speed in enumerate((1.19, 1.27, 1.33))]
             if validation else [scenario(8, 'final', i) for i in range(count)])
-    for seed, pitch in bank:
+    for index, (seed, pitch) in enumerate(bank, 1):
         for mode in modes:
+            print(f'Pitch {index}/{len(bank)}: {mode} (seed {seed})', file=sys.stderr, flush=True)
             scene = Pitched(pitch, seed, mode)
             scene.controller.native_task = backend
             obs = observe(scene, seed)
@@ -82,5 +84,14 @@ if __name__ == '__main__':
     parser.add_argument('--count', type=int, default=6)
     parser.add_argument('--native', action='store_true')
     args = parser.parse_args()
+    if not args.checkpoint.suffix:
+        args.checkpoint = args.checkpoint.with_suffix('.zip')
+    if not args.checkpoint.is_file():
+        parser.error(f'Missing checkpoint: {args.checkpoint}. Pass --checkpoint with a saved policy '
+                     'or finish training first:\nuv run --extra batting python -m '
+                     'humanoid_wbc.tasks.batting_rl --seed 210 --steps 8')
     output = args.output or Path('artifacts/m21/validation' if args.validation else 'artifacts/m24')
-    print(json.dumps(benchmark(output, args.checkpoint, args.count, args.native, args.validation), indent=2))
+    try:
+        print(json.dumps(benchmark(output, args.checkpoint, args.count, args.native, args.validation), indent=2))
+    except KeyboardInterrupt:
+        parser.exit(130, '\nBenchmark interrupted.\n')
