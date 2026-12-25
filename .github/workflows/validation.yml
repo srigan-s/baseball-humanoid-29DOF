@@ -1,0 +1,25 @@
+name: Headless simulation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y libeigen3-dev libgtest-dev libgl1
+      - run: uv sync --frozen
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 2
+      - run: ctest --test-dir build --output-on-failure
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python benchmarks/release.py --smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-matrix
+          path: artifacts/m14/smoke/

@@ -389,3 +389,12 @@ ROS 2 excluded by request. Trained a small CPU residual model and checked
 frozen inference parity. All 120 held-out trials recovered. Classical
 compensation outperformed learning on mean tracking error in both regimes.
 [Training, commands and limitations](math/M13.md).
+
+## M14 simulation release
+
+The release matrix ran 22 groups of 20 episodes, with 346 completed trials,
+40 expected guarded stops and 54 other stops. The headless suite passed
+131 Python and 14 native tests using a fresh native build. The recorded
+push-during-reach run ended with 0.874 mm hand error. See the
+[release report](release.md) for commands, confidence intervals, trial
+records, CI scope and known failures. ROS 2 excluded by user request.

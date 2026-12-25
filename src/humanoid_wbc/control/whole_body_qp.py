@@ -23,6 +23,7 @@ class WholeBodyQP:
         self.predicted_acceleration=None
         self.last=None
         self.status='not run'
+        self.max_iterations=10000
         self.residual=np.inf
 
     def jacobians(self,data):
@@ -115,7 +116,7 @@ class WholeBodyQP:
         A=np.vstack(rows);l=np.concatenate(lower);h=np.concatenate(upper)
         solver=osqp.OSQP()
         solver.setup(P=sparse.csc_matrix(np.triu(H)),q=linear,A=sparse.csc_matrix(A),l=l,u=h,
-                     verbose=False,eps_abs=1e-5,eps_rel=1e-5,max_iter=10000,polishing=True)
+                     verbose=False,eps_abs=1e-5,eps_rel=1e-5,max_iter=self.max_iterations,polishing=True)
         if self.last is not None:solver.warm_start(x=self.last)
         result=solver.solve(raise_error=False);self.status=result.info.status
         if self.status!='solved':raise RuntimeError('Standing QP: '+self.status)

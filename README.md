@@ -3,12 +3,47 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M12 standalone simulation and C++17 command replay are
-available. ROS 2 Jazzy integration is pending on Linux. Desktop timing is
-not a hard real-time guarantee. See [M12 runtime and measurements](docs/runtime.md).
-See [M11 results and limits](docs/math/M11.md), [M10 motion](docs/math/M10.md),
-[M9 balance design](docs/math/M9.md) and
-[M8 estimator validation](docs/PROGRESS.md#m8-validation).
+**M14 simulation release** · [Watch the recorded reach](docs/experiments/m14/reach.mp4)
+· [440-trial evaluation](docs/release.md) · [Learned vs classical correction](docs/math/M13.md)
+
+[![G1 reaching through a 5 N torso push, with hand, estimator and balance traces](docs/experiments/m14/dashboard.png)](docs/experiments/m14/reach.mp4)
+
+The robot keeps both feet planted. In 20 paired seeds per direction, MPC
+and LQR both recovered all four 5 N push directions. For 15 N forward,
+MPC recovered 9/20 and LQR 0/20. This is a simulation result, not a hardware,
+walking or hard-real-time claim. ROS 2 is outside this release.
+
+## How commands reach the simulator
+
+```text
+IMU + encoders + pressure -> contact-aided ESKF -> estimated robot state
+                                      |              |
+                              25 Hz CoP MPC     pose planner / IK
+                                      |              |
+                               100 Hz inverse-dynamics QP
+                                        |
+                               500 Hz torque hold -> MuJoCo
+```
+
+The [balance planner](docs/math/M9.md) uses `a_xy = (g/h)(com_xy - cop_xy)`.
+The optional [observer](docs/math/M11.md) or frozen residual subtracts an
+acceleration correction **before** solving `M qdd + bias = B tau + Jᵀ f + passive`.
+The QP constrains contact acceleration, friction and motor torque. The
+[hand planner](docs/math/M10.md) supplies soft pose objectives. Simulator truth
+is for sensor synthesis, explicit oracle runs and evaluation, not normal
+[estimated feedback](docs/math/eskf.md).
+
+For a clean build follow [runtime setup](docs/runtime.md), then:
+
+```sh
+uv run python benchmarks/release.py --smoke
+uv run python benchmarks/release.py
+uv run python benchmarks/replay.py  # requires ffmpeg with libx264 and offscreen GL
+```
+
+The replay is a five-second MuJoCo run at half speed. The model comes from
+[MuJoCo Menagerie](assets/provenance.md); no proprietary challenge assets
+are required. See [release evidence and limitations](docs/release.md).
 
 ## Run M12 headlessly
 

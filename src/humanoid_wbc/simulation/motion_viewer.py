@@ -16,8 +16,9 @@ def _marker(scene, position, radius, color):
     scene.ngeom += 1
 
 
-def draw_motion(scene, e):
-    scene.ngeom = 0
+def draw_motion(scene, e, *, append=False):
+    if not append:
+        scene.ngeom = 0
     for side, path in e.planner.paths.items():
         for position in path.curve(np.linspace(0,e.planner.duration,24))[:,:3]:
             _marker(scene, position, .0016, (0.,.9,1.,1.))
