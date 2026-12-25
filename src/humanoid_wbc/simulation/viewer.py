@@ -11,7 +11,8 @@ from .live import LiveExperiment
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach"], default="fixed-base-reach")
+    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion"], default="fixed-base-reach")
+    parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
     parser.add_argument("--trial", type=int, default=0)
     parser.add_argument("--gravity-compensation", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--config", type=Path)
@@ -22,6 +23,14 @@ def main() -> None:
     args = parser.parse_args()
     if args.duration is not None and (not np.isfinite(args.duration) or args.duration <= 0):
         parser.error("duration must be positive and finite")
+    if args.task == "motion":
+        if args.config or args.trial or args.estimator == "imu" or args.estimator_backend != "python":
+            parser.error("Motion uses the benchmark's Python ESKF and standard configuration")
+        from .motion_viewer import show_motion
+        show_motion(args.scenario or "both", args.start_paused, args.duration)
+        return
+    if args.scenario:
+        parser.error("--scenario requires --task motion")
     if args.estimator != "oracle":
         if args.task not in ("stand", "reach"):
             parser.error("Estimated feedback supports stand/reach only")

@@ -1,6 +1,27 @@
+import mujoco
 import pytest
 
 from humanoid_wbc.tasks.motion import run_motion
+
+
+def test_motion_viewer_replay_clears_targets_and_preserves_viewer_handles():
+    from humanoid_wbc.simulation.motion_viewer import MotionExperiment, draw_motion, overlay
+
+    e = MotionExperiment('both')
+    model, data = e.model, e.data
+    scene = mujoco.MjvScene(model, maxgeom=100)
+    for _ in range(300):
+        e.step()
+    draw_motion(scene,e)
+    text = overlay(e,False,False)
+    assert 'Left tracking' in text and 'Right tracking' in text
+    assert scene.ngeom > 2
+    e.scenario = 'stand'
+    e.reset()
+    draw_motion(scene,e)
+    assert e.model is model and e.data is data
+    assert scene.ngeom == 2 and not e.targets
+    assert 'PAUSED' in overlay(e,True,False)
 
 
 @pytest.mark.parametrize('scenario',['moving','both','cancel'])

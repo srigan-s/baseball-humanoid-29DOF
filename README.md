@@ -10,6 +10,30 @@ started. See [M10 results and limits](docs/math/M10.md),
 [M9 balance design](docs/math/M9.md) and
 [M8 estimator validation](docs/PROGRESS.md#m8-validation).
 
+## Watch M10 in 3D
+
+On macOS, from the repository root:
+
+```sh
+uv run mjpython -m humanoid_wbc.simulation.viewer --task motion
+```
+
+Use `python` instead of `mjpython` on Linux. The viewer starts with both
+hands, then pauses at 5 simulated seconds. Click the window for keyboard input.
+**Z** toggles close-up (the hands move only a few centimetres), **P** pauses
+or resumes, **R** resets and replays, **B** applies a simulated 5 N torso push
+for 100 ms, and **N** cycles through `both`, `static`, `moving`, `cancel`,
+`stand` and `unreachable`. Start directly with e.g. `--scenario moving`.
+The unreachable goal intentionally stops the trial; use **N** to move on.
+Close the window to quit.
+
+Orange hand markers show goals, cyan dots show the current planned paths,
+and green marks actual hand positions. Floor markers show commanded CoP
+(orange) and actual horizontal CoM (green). The overlay reports tracking
+error and foot slip. This is live ESKF/MPC simulation, not hardware control.
+
+For numerical results without a window:
+
 ```sh
 uv run humanoid-wbc benchmark --scenario motion --seed 42 --seeds 5
 uv run humanoid-wbc benchmark --scenario balance --seed 42 --seeds 5

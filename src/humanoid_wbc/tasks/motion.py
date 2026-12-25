@@ -11,47 +11,64 @@ from ..simulation.estimated import EstimatedExperiment
 from ..telemetry.files import write_json
 
 
+class MotionExperiment(EstimatedExperiment):
+    scenarios = ('both', 'static', 'moving', 'cancel', 'stand', 'unreachable')
+
+    def __init__(self, scenario, seed=42):
+        if scenario not in self.scenarios:
+            raise ValueError('Unknown motion scenario')
+        self.scenario = scenario
+        super().__init__(seed=seed)
+
+    def reset(self):
+        super().reset()
+        core = self.feedback.core
+        core.balance = BalancePlanner('mpc', core.com_reference)
+        self.planner = MotionPlanner(self.feedback.model)
+        core.motion = self.planner
+        left, right = (hand_pose(self.feedback.data, side) for side in ('left','right'))
+        self.left = left
+        self.relative = Pose(left.rotation.T@(right.position-left.position), left.rotation.T@right.rotation)
+        self.planning_ms = []
+        self.targets = {}
+
+    def step(self):
+        tick = self.step_count
+        if self.scenario != 'stand' and (tick == 250 or (self.scenario == 'moving' and tick in (500,750,1000))):
+            phase = (tick-250)/750
+            offset = np.array([.025, 0., .012])
+            if self.scenario == 'moving':
+                offset += [.008*np.sin(np.pi*phase), .01*phase, .004*phase]
+            if self.scenario == 'unreachable':
+                offset[0] = 2.
+            target = Pose(self.left.position+offset, exp([0.,.02,0.])@self.left.rotation)
+            self.goal = (TaskGoal('both', target, right_in_left=self.relative) if self.scenario == 'both'
+                         else TaskGoal('left', target))
+            start = perf_counter()
+            accepted = self.planner.plan(self.feedback.data, self.goal)
+            self.planning_ms.append(1000*(perf_counter()-start))
+            if not accepted:
+                self.failure = self.planner.reason
+                raise RuntimeError(self.failure)
+            self.targets = self.goal.targets()
+        if self.scenario == 'cancel' and tick == 750:
+            start = perf_counter()
+            self.planner.cancel(self.feedback.data)
+            self.planning_ms.append(1000*(perf_counter()-start))
+        super().step()
+
+
 def run_motion(scenario, seed=42):
-    if scenario not in ('static', 'moving', 'both', 'unreachable', 'cancel'):
-        raise ValueError('Unknown motion scenario')
-    e = EstimatedExperiment(seed=seed)
-    controller = e.feedback
-    core = controller.core
-    core.balance = BalancePlanner('mpc', core.com_reference)
-    planner = MotionPlanner(controller.model)
-    core.motion = planner
-    left, right = (hand_pose(controller.data, side) for side in ('left','right'))
-    relative = Pose(left.rotation.T@(right.position-left.position), left.rotation.T@right.rotation)
-    planning_ms, errors = [], []
+    e = MotionExperiment(scenario, seed)
+    core, planner, relative = e.feedback.core, e.planner, e.relative
+    errors = []
     saturated = 0
     slip = 0.
     fell = False
     failure = None
-    targets = {}
     relative_errors = []
     try:
         for tick in range(2500):
-            if tick == 250 or (scenario == 'moving' and tick in (500,750,1000)):
-                phase = (tick-250)/750
-                offset = np.array([.025, 0., .012])
-                if scenario == 'moving':
-                    offset += [.008*np.sin(np.pi*phase), .01*phase, .004*phase]
-                if scenario == 'unreachable':
-                    offset[0] = 2.
-                target = Pose(left.position+offset, exp([0.,.02,0.])@left.rotation)
-                goal = (TaskGoal('both', target, right_in_left=relative) if scenario == 'both'
-                        else TaskGoal('left', target))
-                start = perf_counter()
-                accepted = planner.plan(controller.data, goal)
-                planning_ms.append(1000*(perf_counter()-start))
-                if not accepted:
-                    failure = planner.reason
-                    break
-                targets = goal.targets()
-            if scenario == 'cancel' and tick == 750:
-                start = perf_counter()
-                planner.cancel(controller.data)
-                planning_ms.append(1000*(perf_counter()-start))
             e.step()
             d, m = e.data, e.model
             slip = max(slip, float(np.linalg.norm(d.site_xpos[core.sites,:2] -
@@ -79,17 +96,17 @@ def run_motion(scenario, seed=42):
     except RuntimeError as exc:
         failure = str(exc)
     final = {}
-    for side, target in targets.items():
+    for side, target in e.targets.items():
         actual = hand_pose(e.data, side)
         final[side] = dict(position_m=float(np.linalg.norm(actual.position-target.position)),
                            angle_rad=float(np.linalg.norm(log(target.rotation@actual.rotation.T))))
     completed = (failure is None and planner.status == Status.SUCCEEDED and slip < .02
-                 and all(r['position_m'] <= goal.tolerance_m and r['angle_rad'] <= goal.tolerance_rad
+                 and all(r['position_m'] <= e.goal.tolerance_m and r['angle_rad'] <= e.goal.tolerance_rad
                          for r in final.values()))
     if not completed and not failure and planner.status != Status.CANCELLED:
         failure = planner.reason or 'Motion did not meet final acceptance limits'
     return dict(scenario=scenario, seed=seed, status=planner.status.value, completed=completed,
-                failure=failure or planner.reason or None, planning_ms=planning_ms, final=final,
+                failure=failure or planner.reason or None, planning_ms=e.planning_ms, final=final,
                 peak_relative_error_m_rad=np.max(relative_errors,axis=0).tolist() if relative_errors else None,
                 tracking_rmse_m_rad_m_s_rad_s=np.sqrt(np.mean(np.square(errors),axis=0)).tolist() if errors else None,
                 min_modeled_clearance_m=planner.min_clearance if np.isfinite(planner.min_clearance) else None,
