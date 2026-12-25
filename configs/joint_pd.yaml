@@ -1,0 +1,11 @@
+physics_dt_s: 0.002
+control_dt_s: 0.002
+duration_s: 4.0
+trajectory_duration_s: 1.0
+joint: left_shoulder_pitch_joint
+target_offset_rad: 0.3
+kp_nm_per_rad: 80.0
+kd_nm_s_per_rad: 2.0
+settled_window_s: 1.0
+compensated_rmse_limit_rad: 0.015
+joint_limit_tolerance_rad: 0.001

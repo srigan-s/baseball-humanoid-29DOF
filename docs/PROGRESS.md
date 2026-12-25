@@ -1,0 +1,277 @@
+# Progress
+
+The source plan is [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+User-authorized scope: M0, then M1 and M2 after their prerequisites pass.
+Implementation is direct, without orchestration or sub-agents, per the user's
+explicit instruction. No commits, pushes, GPU tools or hardware deployment.
+
+## M0 — passed
+
+Initial repository: empty Git repository on `main`, no commits or user files.
+Machine: Apple Silicon arm64, macOS 26.6.2. System Python 3.14.7;
+project Python 3.11.16 selected with uv. Installed uv 0.14.0 via Homebrew.
+Dependencies and full resolution are recorded in `uv.lock`; observed environment
+is in `artifacts/m0/environment.json`.
+
+Commands actually run:
+
+```sh
+brew install uv
+uv init --package --python 3.11 --name humanoid-wbc
+uv add mujoco numpy scipy osqp matplotlib pyyaml
+uv add --dev pytest
+uv run pytest -q
+uv run humanoid-wbc smoke --output artifacts/m0/smoke.json
+uv run humanoid-wbc inspect --output artifacts/m0/model_metadata.json
+```
+
+Results: **3 tests passed**. G1 compiles with nq=36, nv=35, nu=29.
+The 1,000-step smoke simulated 2.0000000000000013 s at 0.002 s/step, all
+state finite, all seven warning counters zero. Initial/final pelvis height:
+0.790000 / 0.791614 m. The upstream position actuators held the stand-keyframe
+angles; this is **not a validated balance controller**. Viewer entry point exists
+but interactive display has not been tested. Source model and license are pinned
+and hashed in `assets/provenance.md` and `assets/vendor_manifest.json`.
+
+## M1 — passed
+
+Contract: world XYZ/Z-up, metres/radians/seconds, rotations map local to world,
+quaternions wxyz. Twist/wrench ordering is [linear, angular] / [force, moment].
+IK solves Cartesian position only with explicit joint subset, damping, line search,
+step and joint limits. No collision avoidance guarantee. Fixed-base demos lock
+pelvis, waist and legs structurally, with independent arm position actuators.
+
+Commands: `uv run pytest -q` (25 passed), then
+`uv run humanoid-wbc demo --task fixed-base-reach --output artifacts/m1` (exit 0).
+Four independent two-link FK configurations agree with MuJoCo at 1e-12 tolerance.
+World spatial Jacobians for both hands and feet pass central differences at three
+seeded floating-base configurations (atol 2e-7, rtol 2e-6, perturbation 1e-6).
+Virtual work and unactuated base residual checks pass. Three position IK targets
+converged to 0.0555, 0.0372 and 0.0942 mm error; unreachable target returned failure.
+Three 3-second position-servo trials ended at 1.5001, 1.4691 and 1.8370 mm error
+against a predeclared 10 mm threshold, with no simulator warnings. Physics 500 Hz,
+control 100 Hz. CSV state trajectories, generated XML, plot and summary saved in
+`artifacts/m1`. The preset targets are local, reachable tests, not workspace coverage.
+
+## M2 — passed
+
+Fixed-base torque PD and isolated LIPM/LQR only. No full humanoid balance claim.
+Commands actually run (all exit 0):
+
+```sh
+uv run humanoid-wbc demo --task joint-pd
+uv run humanoid-wbc demo --task lipm
+uv run mjpython -m humanoid_wbc.simulation.viewer --task fixed-base-reach --duration 2
+uv run mjpython -m humanoid_wbc.simulation.viewer --task joint-pd --duration 3
+```
+
+Torque model: 14 arm hinge joints, 14 explicit unity-gear motors, structurally
+fixed pelvis/waist/legs. Small known actuator commands were verified against
+generalized actuator force. Position actuators are rejected by the torque guard.
+The gravity bias sign agrees with a finite-difference potential-energy gradient.
+
+Four-second shoulder ramp/hold comparison, identical reference/gains/timebase:
+
+| Controller | Settled RMSE (rad) | Whole trajectory RMSE (rad) | Maximum commanded torque (Nm) |
+| --- | --- | --- | --- |
+| PD | 0.02813746 | 0.02670542 | 2.33575 |
+| PD + gravity | 0.00010848 | 0.00253590 | 2.48808 |
+
+Both runs had zero saturated actuator samples, zero measured joint-limit
+violations, and zero MuJoCo warnings. Settled error uses the last one second;
+the predeclared compensated RMSE limit was 0.015 rad. Gains/criteria were not tuned
+after the observed results. CSV, plot and generated torque-model XML are in
+`artifacts/m2/joint_pd`.
+
+LIPM: height 0.75 m, mass 35 kg, sample 0.01 s, Q=diag(10,1), R=1.
+Measured discrete gain K=[-4.04875142, -1.20507832]; closed-loop eigenvalues
+0.96879085 and 0.87221051, versus unstable open-loop eigenvalue 1.03682824.
+The configured x/y initial offsets recover in 0.89/0.67 s. The x/y impulses at
+1 s recover in 0.35/0.05 s after the impulse. A separate 10/5 mm reference-step
+experiment settles in 0.67/0.45 s. Each recovery is entry into both the 2 mm
+position and 5 mm/s velocity tolerance, sustained for 0.5 s; confirmation occurs
+0.5 s after entry. The configured feasible cases had zero CoP clipping.
+The deliberately out-of-support 0.3 m initial state clipped all 501 samples and
+did not recover. Open-loop divergence is a mathematical comparison outside the
+model's physical validity at large offsets. Logs and plots (including explicit
+reference-step responses) are in `artifacts/m2/lipm`.
+
+## Final verification and visual handoff
+
+`uv sync --locked` succeeded. Final `uv run pytest -q`: **42 passed in 1.28 s**.
+The suite includes pinned asset integrity, singular IK, named actuation mapping,
+gravity sign, PD saturation, analytical ZOH, Riccati residual, support bounds,
+continuous recovery dwell, nonzero reference tracking, and headless stepping of
+the live viewer controllers. All three demo commands passed their configured
+acceptance gates. `python -m compileall -q src` succeeded. Raw command output and
+exit statuses are under `artifacts/verification`; compact measured JSON evidence
+is copied to `docs/experiments`.
+
+Both macOS passive viewer launch checks succeeded and closed cleanly after
+2.000/3.000 simulated seconds. An offscreen 640×480 G1 frame and experiment plots
+were generated and visually inspected. An initial 960×720 rendering attempt
+exceeded the model's default framebuffer; rendering at its supported size fixed
+that preview-only issue. The final preview is `artifacts/m1/mujoco_preview.png`.
+Manual key/mouse interaction remains for the user's visual test; the GUI launch
+and underlying live physics controllers have been tested.
+
+Use the README's `mjpython` commands with `--start-paused`; P starts/pauses and R
+resets. Live viewer code uses actual physics, not qpos playback. Generated XMLs
+contain machine-specific absolute mesh paths and should be regenerated on another
+machine; portable vendor files and generators are in the repository.
+
+M4–M8 remain unimplemented. Next action: user visually tests M1/M2, then optionally
+authorizes M3 contact-force allocation. No unassisted full-body balance, G1 push
+recovery, C++ core, or hardware capability is claimed. No files were committed,
+pushed or deployed.
+
+
+## M3 — static allocation passed
+
+Implemented `control/force_allocator.py` with OSQP and a reproducible module demo.
+World Z-up forces are in N; moments are in Nm about the supplied CoM. Eight
+explicit active contact corners represent two synthetic rectangular foot patches
+(0.20 x 0.08 m, centred at y=±0.10 m). These are declared modeled contacts, not
+measured G1 contacts. Contact geometry integration belongs to M4.
+
+The wrench map stacks identity blocks over cross-product matrices of
+r_i = contact_i - CoM. The QP minimizes one half the squared contact-force norm
+subject to exact desired wrench tracking, unilateral bounded normals and an inner
+friction pyramid: |fx|,|fy| <= mu/sqrt(2) fz. This M3 version deliberately uses
+hard wrench equality rather than soft weighted tracking: an impossible requested
+wrench is reported infeasible instead of silently approximated. Static desired
+force is (0,0,mg); dynamic callers would supply m(a_com - gravity_vector).
+Corner forces produce moments through lever arms; no point supplies an arbitrary
+free moment. Normal load is bounded at 200 N per corner; friction coefficient .6.
+
+Solver matrices are set up once per geometry; wrench bounds update in place and
+OSQP warm starts subsequent solves. Geometry/CoM changes require a new allocator.
+Only solved status plus independently checked force, friction and wrench residuals
+returns forces. All other statuses return no forces; no torque fallback exists.
+The allocator does not apply external forces or joint torques to MuJoCo.
+
+Actual commands: `uv run pytest -q` — **49 passed in 1.83 s**;
+`uv run python -m humanoid_wbc.tasks.force_allocation` — exit 0.
+35 kg symmetric stance gives 42.91875 N per corner, total 343.35 N;
+maximum wrench residual 5.68e-14. CoM shifted +0.04 m in y redistributes
+load toward the left foot, residual 1.78e-15. Excessive horizontal force returns
+`primal infeasible`. Tests also reject negative normal demand, excessive total
+load and impossible moment. CSV, JSON and plot are in `artifacts/m3`.
+
+Next: review static force allocation; M4 floating-base torque dynamics and
+standing remain unimplemented. M3 is not a new humanoid balance controller.
+
+
+## M4 — standing accepted for visual testing
+
+User authorized M4; implementation remained direct with no sub-agents.
+Added the separately named floating-torque variant, full-body inverse-dynamics
+QP, shared live/headless standing runner, guarded failure behavior, and tests.
+Design, equations, conventions and limits: `docs/math/M4.md`.
+
+Actual commands and evidence:
+
+- `uv run humanoid-wbc demo --task stand`: exit 0, three 10.000 s trials passed.
+- `uv run pytest -q`: **56 passed in 5.45 s**.
+- `uv run mjpython -m humanoid_wbc.simulation.viewer --task stand --duration 3`:
+  exit 0; GUI launched and completed 3.000 simulated seconds.
+- Offscreen frame rendered after a full nominal 10 s run.
+
+Maximum horizontal foot slip: nominal 1.1985 mm, +0.02 rad waist offset
+1.2001 mm, -0.02 rad 1.1969 mm. Maximum pelvis tilt respectively 0.00007875,
+0.00438491 and 0.00450739 rad. Maximum CoM errors were 1.6148, 1.8459 and
+1.7871 mm. Maximum accepted constraint violations were 7.73e-6, 4.34e-6,
+and 1.21e-5. No fall or solver rejection occurred in these trials.
+The nominal control-update compute p50/p95/p99 was 0.642/0.908/1.883 ms;
+these measurements are desktop compute observations, not real-time guarantees.
+
+JSON and per-step CSV with actual left/right contact loads, counts, pose metrics,
+constraint residual and maximum command torque are in `artifacts/m4`.
+A compact snapshot is in `docs/experiments/m4_standing.json`.
+Tests verify actuator-force mapping on the free-base model, no welds or injected
+forces, 10-second support at each configured offset, torque bounds, contact-loss
+shutdown, fall detection/reset and Jdot tangent differences. Vendor integrity
+checks still pass. Interactive mouse perturbations remain for the user's test;
+large disturbances and contact switching are outside the demonstrated envelope.
+
+Visual command: `uv run mjpython -m humanoid_wbc.simulation.viewer --task stand --start-paused`.
+P starts/pauses; R resets. M5 reaching and M6 disturbance benchmarks remain pending.
+
+
+## M5/M6 — implemented and bounded evaluation completed
+
+User authorized direct implementation of M5 and M6, deferring interactive testing.
+Added Cartesian hand acceleration task, analytic rest-to-rest references, IK
+preflight and speed/acceleration guards, matched fixed/posture/integrated reach
+comparisons, shared live reach experiment, CSV configuration replay rendering,
+and paired seeded disturbance evaluation. Method and limitations: `math/M5_M6.md`.
+
+M5 first run missed 10 mm on two targets (16.70 and 24.29 mm). Revised hand task
+gains/weight while retaining targets/tolerance; final integrated errors 3.589,
+5.447 and 1.121 mm. All three six-second trials completed without contact loss.
+Matched posture-only errors were 19.773, 27.350 and 5.783 mm; fixed-base errors
+1.463, 1.478 and 1.768 mm. Baselines are retained including their missed targets.
+
+M6: 20 paired seeds (42–61) per regime, 280 total runs. WBC met recovery in all
+nominal, 2 N, 5 N, 10 N and small-noise trials. Both controllers stayed upright
+but missed the recovery tolerances under 10% torso mass/inertia mismatch. Both
+controllers stopped early in all twenty 50 N push trials. Early stops are censored
+rather than reported as successful recovery or proven absence of falls.
+A 100 N one-seed probe is retained separately, not counted in the campaign.
+
+Actual commands: `uv run humanoid-wbc demo --task reach` (final exit 0);
+`uv run humanoid-wbc benchmark --scenario push-recovery --seed 42` (initial six
+regimes, exit 0), followed by the same runner on a 20-seed 50 N supplemental config.
+Results/traces are combined under artifacts/m6. Full config now includes all seven
+regimes. Replay GIFs were generated from successful reaching and a rejected push.
+`uv run pytest -q`: **62 passed in 8.41 s**; source compilation also passed.
+An initial benchmark setup issue (mj_setConst altered data's reference state) was
+fixed by preserving/restoring initial q/v; empty timing samples are handled.
+Torque diagnostics were postprocessed from saved command traces for the initial
+campaign, and are now emitted directly by the runner.
+
+No interactive GUI was launched for these milestones. Next: user visual testing
+when ready; larger-push/contact-switching capability, payload adaptation and
+moving-hand disturbance testing remain outside this demonstrated envelope.
+M7 C++ and M8 research extensions are not started.
+
+
+## M7 — C++ numerical core accepted
+
+User requested M7; direct implementation, no delegation. Ported verified planar
+FK, bounded LQR feedback and exact LIPM propagation to C++17/Eigen; retained
+Python references and SciPy gain design. Added CMake, a versioned C ABI, checked
+ctypes adapter, six GTests, thirteen Python parity tests, selectable LIPM demo
+backend and native/FFI latency measurements. No threads/command buffer were
+added because the current interface is synchronous and has no queue consumer.
+No new dependency installation was necessary. Full details: `math/M7.md`.
+
+Commands actually run: CMake Release configure/build (exit 0), CTest (6/6 passed),
+`uv run pytest -q` (75 passed in 8.29 s), C++-backed LIPM demo (passed), and
+`uv run python benchmarks/cpp_kernels.py` (exit 0). A harmless test-regex escape
+warning was corrected and the parity subset rerun. Source compilation passed.
+The initial Eigen 3.3 version constraint conflicted with installed Eigen 5's
+package policy; resolving the installed Eigen3 target fixed configuration.
+
+Measured checked feedback p50: Python 4.792 us, C++ via ctypes 4.375 us; native-only
+amortized mean 3.637 ns. The different boundaries are explicitly separated and
+no real-time guarantee or general speedup claim is made. Artifact snapshots:
+`docs/experiments/m7_benchmark.json`, `docs/experiments/m7_lipm_cpp.json`.
+M7 does not port the full-body QP or remove the M6 disturbance limits.
+M8 remains optional and unstarted. No commits, pushes or deployment performed.
+
+
+## M8 — implementation in progress; GitHub preparation
+
+M8 adds simulated sensor streams, contact-aided error-state estimation, estimated
+feedback, Python/C++ parity checks and benchmark runners. Initial tests and
+experiments have run, but final benchmark review, derivation review and interview
+documentation remain pending. Do not treat M8 as accepted yet. M9 is not started.
+The user requested uploading the current project to GitHub during this work.
+Generated artifacts, build outputs, environments and simulator logs are excluded.
+
+GitHub preparation checks: `uv run pytest -q` passed **96 tests in 11.20 s**;
+`ctest --test-dir build --output-on-failure` passed **9/9 tests**. Restricted
+pytest discovery to `tests/` after ignored baseline copies under `artifacts/`
+caused duplicate-module collection errors. These checks do not replace the
+pending M8 benchmark and mathematical acceptance review.

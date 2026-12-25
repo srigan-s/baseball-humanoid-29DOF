@@ -1,0 +1,78 @@
+"""Live MuJoCo physics viewer. On macOS run this module with mjpython."""
+import argparse
+from pathlib import Path
+import queue
+import time
+import mujoco
+import mujoco.viewer
+import numpy as np
+from .live import LiveExperiment
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach"], default="fixed-base-reach")
+    parser.add_argument("--trial", type=int, default=0)
+    parser.add_argument("--gravity-compensation", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--estimator", choices=["oracle","imu","eskf"], default="oracle")
+    parser.add_argument("--estimator-backend", choices=["python","cpp"], default="python")
+    parser.add_argument("--start-paused", action="store_true", help="Press P when ready to start physics")
+    parser.add_argument("--duration", type=float, help="Auto-close after this many wall-clock seconds (optional)")
+    args = parser.parse_args()
+    if args.duration is not None and (not np.isfinite(args.duration) or args.duration <= 0):
+        parser.error("duration must be positive and finite")
+    if args.estimator != "oracle":
+        if args.task not in ("stand", "reach"):
+            parser.error("Estimated feedback supports stand/reach only")
+        from .estimated import EstimatedExperiment,estimator_config
+        experiment = EstimatedExperiment(args.estimator,args.task,config=estimator_config(args.config),trial=args.trial,backend=args.estimator_backend)
+    elif args.task == "reach":
+        from .reaching import ReachingExperiment
+        experiment = ReachingExperiment(args.trial)
+    elif args.task == "stand":
+        from .standing import StandingExperiment
+        experiment = StandingExperiment(args.config)
+    else:
+        experiment = LiveExperiment(args.task, args.trial, args.gravity_compensation, args.config)
+    keys = queue.SimpleQueue()
+    print(f"Live {args.task}: R resets; P pauses/resumes; close window to quit.")
+    print("Standing: free pelvis, joint torques only; contact loss stops the demo." if args.task in ("stand", "reach") else "Pelvis/waist/legs are welded in M1/M2.")
+    with mujoco.viewer.launch_passive(experiment.model, experiment.data, key_callback=keys.put) as viewer:
+        with viewer.lock():
+            viewer.cam.lookat[:] = [0, 0, 0.8]
+            viewer.cam.distance = 2.0
+            viewer.cam.azimuth = 145
+            viewer.cam.elevation = -15
+            if experiment.target is not None:
+                mujoco.mjv_initGeom(viewer.user_scn.geoms[0], mujoco.mjtGeom.mjGEOM_SPHERE,
+                                   np.array([.015, .015, .015]), experiment.target,
+                                   np.eye(3).ravel(), np.array([1., .15, .1, .8], dtype=np.float32))
+                viewer.user_scn.ngeom = 1
+        start = time.monotonic()
+        deadline = start
+        paused = args.start_paused
+        while viewer.is_running():
+            if args.duration is not None and time.monotonic() - start >= args.duration:
+                break
+            while not keys.empty():
+                key = keys.get()
+                if key == 82:  # GLFW R
+                    experiment.reset()
+                elif key == 80:  # GLFW P
+                    paused = not paused
+            if not paused:
+                experiment.step()
+            # Render around 50 Hz while physics stays fixed-step. Wall-clock
+            # pacing is best-effort only, with no real-time guarantee.
+            if experiment.step_count % 10 == 0 or paused:
+                viewer.sync()
+            deadline += experiment.model.opt.timestep
+            time.sleep(max(0, deadline - time.monotonic()))
+            if time.monotonic() - deadline > 0.1:
+                deadline = time.monotonic()
+    print(f"Viewer closed; simulated {experiment.data.time:.3f} seconds.")
+
+
+if __name__ == "__main__":
+    main()

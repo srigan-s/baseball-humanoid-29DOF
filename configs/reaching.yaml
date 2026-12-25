@@ -1,0 +1,11 @@
+# Values declared before experiments. SI units throughout.
+physics_dt_s: 0.002
+control_dt_s: 0.01
+trajectory_duration_s: 1.0
+settling_duration_s: 2.0
+ik_tolerance_m: 0.0001
+tracking_tolerance_m: 0.01
+target_offsets_m:
+  - [0.04, 0.02, 0.02]
+  - [0.02, -0.02, 0.04]
+  - [-0.02, 0.04, 0.01]

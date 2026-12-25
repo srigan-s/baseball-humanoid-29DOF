@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "trials": [
+    {
+      "controller": "integrated",
+      "trial": 0,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.003589206525912495,
+      "hand_rmse_m": 0.004041586345539515,
+      "max_foot_slip_m": 0.000579597536772544
+    },
+    {
+      "controller": "integrated",
+      "trial": 1,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.005447224346014725,
+      "hand_rmse_m": 0.005578288334722927,
+      "max_foot_slip_m": 0.0006238939808605281
+    },
+    {
+      "controller": "integrated",
+      "trial": 2,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.0011210882162912517,
+      "hand_rmse_m": 0.0014299278711975153,
+      "max_foot_slip_m": 0.000779505492929145
+    },
+    {
+      "controller": "posture",
+      "trial": 0,
+      "passed": false,
+      "failure": null,
+      "final_error_m": 0.01977311481105658,
+      "hand_rmse_m": 0.01938960973245092,
+      "max_foot_slip_m": 0.0007318203118605295
+    },
+    {
+      "controller": "posture",
+      "trial": 1,
+      "passed": false,
+      "failure": null,
+      "final_error_m": 0.027350158848980125,
+      "hand_rmse_m": 0.02623124351412136,
+      "max_foot_slip_m": 0.0007363697758655471
+    },
+    {
+      "controller": "posture",
+      "trial": 2,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.00578264895635613,
+      "hand_rmse_m": 0.008233710514674128,
+      "max_foot_slip_m": 0.0007713307930356807
+    },
+    {
+      "controller": "fixed",
+      "trial": 0,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.0014628753805097957,
+      "hand_rmse_m": 0.0016674412487690117,
+      "max_foot_slip_m": 0.0
+    },
+    {
+      "controller": "fixed",
+      "trial": 1,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.0014780882396564549,
+      "hand_rmse_m": 0.0022045526775863644,
+      "max_foot_slip_m": 0.0
+    },
+    {
+      "controller": "fixed",
+      "trial": 2,
+      "passed": true,
+      "failure": null,
+      "final_error_m": 0.0017675440747752335,
+      "hand_rmse_m": 0.001895813353839455,
+      "max_foot_slip_m": 0.0
+    }
+  ]
+}

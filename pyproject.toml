@@ -1,0 +1,32 @@
+[project]
+name = "humanoid-wbc"
+version = "0.1.0"
+description = "Simulation-first humanoid kinematics and control experiments"
+readme = "README.md"
+authors = [
+    { name = "srigan-s", email = "srigan.siva@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "mujoco>=4.2.0",
+    "numpy>=2.4.6",
+    "osqp>=1.1.3",
+    "pyyaml>=6.0.5",
+    "scipy>=1.17.1",
+]
+
+[project.scripts]
+humanoid-wbc = "humanoid_wbc.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

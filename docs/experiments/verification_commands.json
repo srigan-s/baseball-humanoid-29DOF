@@ -1,0 +1,81 @@
+[
+  {
+    "command": [
+      "uv",
+      "sync",
+      "--locked"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/00.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/01.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "humanoid-wbc",
+      "smoke",
+      "--output",
+      "artifacts/m0/smoke.json"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/02.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "humanoid-wbc",
+      "inspect",
+      "--output",
+      "artifacts/m0/model_metadata.json"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/03.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "humanoid-wbc",
+      "demo",
+      "--task",
+      "fixed-base-reach"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/04.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "humanoid-wbc",
+      "demo",
+      "--task",
+      "joint-pd"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/05.txt"
+  },
+  {
+    "command": [
+      "uv",
+      "run",
+      "humanoid-wbc",
+      "demo",
+      "--task",
+      "lipm"
+    ],
+    "exit_code": 0,
+    "log": "artifacts/verification/06.txt"
+  }
+]

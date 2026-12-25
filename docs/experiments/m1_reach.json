@@ -1,0 +1,104 @@
+{
+  "task": "fixed-base-reach",
+  "variant": "fixed-position",
+  "physics_hz": 500.0,
+  "control_hz": 100.0,
+  "config": {
+    "physics_dt_s": 0.002,
+    "control_dt_s": 0.01,
+    "trajectory_duration_s": 1.0,
+    "settling_duration_s": 2.0,
+    "ik_tolerance_m": 0.0001,
+    "tracking_tolerance_m": 0.01,
+    "target_offsets_m": [
+      [
+        0.04,
+        0.02,
+        0.02
+      ],
+      [
+        0.02,
+        -0.02,
+        0.04
+      ],
+      [
+        -0.02,
+        0.04,
+        0.01
+      ]
+    ]
+  },
+  "trials": [
+    {
+      "trial": 0,
+      "target_m": [
+        0.03034123576792088,
+        0.2578670596442065,
+        0.6628741271540908
+      ],
+      "ik_success": true,
+      "ik_error_m": 5.546290181888223e-05,
+      "ik_reason": "converged",
+      "final_error_m": 0.0015000705026717008,
+      "warning_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "simulated_seconds": 2.999999999999891
+    },
+    {
+      "trial": 1,
+      "target_m": [
+        0.01034123576792088,
+        0.21786705964420647,
+        0.6828741271540908
+      ],
+      "ik_success": true,
+      "ik_error_m": 3.721635494460741e-05,
+      "ik_reason": "converged",
+      "final_error_m": 0.0014690670351921664,
+      "warning_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "simulated_seconds": 2.999999999999891
+    },
+    {
+      "trial": 2,
+      "target_m": [
+        -0.02965876423207912,
+        0.27786705964420644,
+        0.6528741271540908
+      ],
+      "ik_success": true,
+      "ik_error_m": 9.420194172334564e-05,
+      "ik_reason": "converged",
+      "final_error_m": 0.0018370367583178556,
+      "warning_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "passed": true,
+      "simulated_seconds": 2.999999999999891
+    }
+  ],
+  "passed": true,
+  "limitations": "Pelvis, waist and legs welded; position IK only; no balance or collision-avoidance claim"
+}

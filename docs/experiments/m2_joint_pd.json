@@ -1,0 +1,57 @@
+{
+  "task": "joint-pd",
+  "variant": "fixed-torque",
+  "config": {
+    "physics_dt_s": 0.002,
+    "control_dt_s": 0.002,
+    "duration_s": 4.0,
+    "trajectory_duration_s": 1.0,
+    "joint": "left_shoulder_pitch_joint",
+    "target_offset_rad": 0.3,
+    "kp_nm_per_rad": 80.0,
+    "kd_nm_s_per_rad": 2.0,
+    "settled_window_s": 1.0,
+    "compensated_rmse_limit_rad": 0.015,
+    "joint_limit_tolerance_rad": 0.001
+  },
+  "trials": [
+    {
+      "controller": "pd",
+      "settled_rmse_rad": 0.028137461897149905,
+      "trajectory_rmse_rad": 0.026705416021596737,
+      "max_command_nm": 2.335748735162407,
+      "saturated_actuator_samples": 0,
+      "max_joint_limit_violation_rad": 0.0,
+      "warning_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "simulated_seconds": 3.999999999999781
+    },
+    {
+      "controller": "pd_gravity",
+      "settled_rmse_rad": 0.00010848053541570975,
+      "trajectory_rmse_rad": 0.002535895772756337,
+      "max_command_nm": 2.4880778156055476,
+      "saturated_actuator_samples": 0,
+      "max_joint_limit_violation_rad": 0.0,
+      "warning_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "simulated_seconds": 3.999999999999781
+    }
+  ],
+  "passed": true,
+  "limitations": "One fixed-base shoulder trajectory; gravity bias excludes velocity bias and friction"
+}

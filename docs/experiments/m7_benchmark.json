@@ -1,0 +1,30 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.11.16",
+  "timings": {
+    "python_checked": {
+      "calls": 10000,
+      "p50_p95_p99_ns": [
+        4792.0,
+        29000.0,
+        57500.41000000001
+      ],
+      "checksum": 639.9999999999934
+    },
+    "cpp_ctypes_checked": {
+      "calls": 10000,
+      "p50_p95_p99_ns": [
+        4375.0,
+        28127.04999999997,
+        56418.24000000003
+      ],
+      "checksum": 639.9999999999934
+    },
+    "native_only": {
+      "calls": 1000000,
+      "native_mean_ns": 3.63662,
+      "checksum": 64002
+    }
+  },
+  "limitations": "Microbenchmark; checked FFI includes conversion/validation overhead. Native mean is a different measurement; no hard real-time guarantee."
+}

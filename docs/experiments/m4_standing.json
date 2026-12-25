@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "config": {
+    "duration_s": 10.0,
+    "control_dt_s": 0.01,
+    "fall_height_m": 0.55,
+    "fall_tilt_rad": 0.5,
+    "max_foot_slip_m": 0.02,
+    "max_com_error_m": 0.03,
+    "initial_waist_offsets_rad": [
+      0.0,
+      0.02,
+      -0.02
+    ]
+  },
+  "trials": [
+    {
+      "offset_rad": 0.0,
+      "passed": true,
+      "failure": null,
+      "simulated_seconds": 10.000000000000009,
+      "max_foot_slip_m": 0.0011984937711018006,
+      "max_tilt_rad": 7.87484949465867e-05,
+      "max_com_error_m": 0.0016147811290938296,
+      "max_constraint_residual": 7.727920202851217e-06,
+      "control_step_compute_ms_percentiles": [
+        0.6417499971576035,
+        0.9083292505238205,
+        1.8832520872820153
+      ]
+    },
+    {
+      "offset_rad": 0.02,
+      "passed": true,
+      "failure": null,
+      "simulated_seconds": 10.000000000000009,
+      "max_foot_slip_m": 0.0012001220307903961,
+      "max_tilt_rad": 0.004384911549408424,
+      "max_com_error_m": 0.0018458576779654373,
+      "max_constraint_residual": 4.336611884719725e-06,
+      "control_step_compute_ms_percentiles": [
+        0.6436665426008403,
+        0.8132416987791656,
+        0.9350328450091182
+      ]
+    },
+    {
+      "offset_rad": -0.02,
+      "passed": true,
+      "failure": null,
+      "simulated_seconds": 10.000000000000009,
+      "max_foot_slip_m": 0.001196892249860004,
+      "max_tilt_rad": 0.004507393621883355,
+      "max_com_error_m": 0.0017870927197508202,
+      "max_constraint_residual": 1.2093249838953258e-05,
+      "control_step_compute_ms_percentiles": [
+        0.6455420516431332,
+        0.7864305982366203,
+        0.8914268249645829
+      ]
+    }
+  ]
+}

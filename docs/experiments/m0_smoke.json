@@ -1,0 +1,22 @@
+{
+  "steps": 1000,
+  "simulated_seconds": 2.0000000000000013,
+  "finite_state": true,
+  "nq": 36,
+  "nv": 35,
+  "nu": 29,
+  "physics_dt_s": 0.002,
+  "warning_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "initial_pelvis_height_m": 0.79,
+  "final_pelvis_height_m": 0.7916142671127566,
+  "mode": "upstream position actuators holding stand keyframe; no balance controller",
+  "standing_validated": false
+}

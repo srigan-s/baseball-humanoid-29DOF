@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+artifacts/
+.DS_Store
+
+# Local simulator logs and credentials
+MUJOCO_LOG.TXT
+.env
+.env.*
+!.env.example
+*.pem
+*.key

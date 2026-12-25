@@ -1,0 +1,197 @@
+{
+  "task": "lipm",
+  "backend": "cpp",
+  "config": {
+    "height_m": 0.75,
+    "mass_kg": 35.0,
+    "gravity_m_s2": 9.81,
+    "dt_s": 0.01,
+    "duration_s": 5.0,
+    "q_diagonal": [
+      10.0,
+      1.0
+    ],
+    "r": 1.0,
+    "support_x_m": [
+      -0.12,
+      0.12
+    ],
+    "support_y_m": [
+      -0.06,
+      0.06
+    ],
+    "initial_xy_m": [
+      0.02,
+      0.01
+    ],
+    "reference_step_xy_m": [
+      0.01,
+      0.005
+    ],
+    "impulse_time_s": 1.0,
+    "impulse_xy_ns": [
+      1.5,
+      0.5
+    ],
+    "position_tolerance_m": 0.002,
+    "velocity_tolerance_m_s": 0.005,
+    "recovery_dwell_s": 0.5
+  },
+  "gain": [
+    [
+      -4.04875141668,
+      -1.2050783182343452
+    ]
+  ],
+  "riccati_matrix": [
+    [
+      432.539777718586,
+      33.059478753350774
+    ],
+    [
+      33.059478753350774,
+      10.376408210852006
+    ]
+  ],
+  "open_loop_discrete_poles": [
+    1.0368282386944199,
+    0.9644799038837963
+  ],
+  "closed_loop_discrete_poles": [
+    [
+      0.9687908474714917,
+      0.0
+    ],
+    [
+      0.8722105146907381,
+      0.0
+    ]
+  ],
+  "trials": [
+    {
+      "axis": "x",
+      "scenario": "initial-offset",
+      "controller": "open-loop",
+      "impulse_ns": 0.0,
+      "recovery_time_s": null,
+      "final_position_m": 713523.8442398654,
+      "final_velocity_m_s": 2580550.502119415,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0,
+      "recovered": false
+    },
+    {
+      "axis": "x",
+      "scenario": "initial-offset",
+      "controller": "lqr",
+      "impulse_ns": 0.0,
+      "recovery_time_s": 0.89,
+      "final_position_m": 3.394842351132816e-09,
+      "final_velocity_m_s": -1.0764139948916192e-08,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0809750283336,
+      "recovered": true
+    },
+    {
+      "axis": "x",
+      "scenario": "impulse",
+      "controller": "open-loop",
+      "impulse_ns": 1.5,
+      "recovery_time_s": null,
+      "final_position_m": 724884.8332480376,
+      "final_velocity_m_s": 2621638.976073443,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0,
+      "recovered": false
+    },
+    {
+      "axis": "x",
+      "scenario": "impulse",
+      "controller": "lqr",
+      "impulse_ns": 1.5,
+      "recovery_time_s": 0.3500000000000001,
+      "final_position_m": 1.608866242239973e-08,
+      "final_velocity_m_s": -5.101285891752573e-08,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0809750283336,
+      "recovered": true
+    },
+    {
+      "axis": "y",
+      "scenario": "initial-offset",
+      "controller": "open-loop",
+      "impulse_ns": 0.0,
+      "recovery_time_s": null,
+      "final_position_m": 356761.9221199327,
+      "final_velocity_m_s": 1290275.2510597075,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0,
+      "recovered": false
+    },
+    {
+      "axis": "y",
+      "scenario": "initial-offset",
+      "controller": "lqr",
+      "impulse_ns": 0.0,
+      "recovery_time_s": 0.67,
+      "final_position_m": 1.697421175566408e-09,
+      "final_velocity_m_s": -5.382069974458096e-09,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0404875141668,
+      "recovered": true
+    },
+    {
+      "axis": "y",
+      "scenario": "impulse",
+      "controller": "open-loop",
+      "impulse_ns": 0.5,
+      "recovery_time_s": null,
+      "final_position_m": 360548.9184559899,
+      "final_velocity_m_s": 1303971.4090443829,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0,
+      "recovered": false
+    },
+    {
+      "axis": "y",
+      "scenario": "impulse",
+      "controller": "lqr",
+      "impulse_ns": 0.5,
+      "recovery_time_s": 0.050000000000000044,
+      "final_position_m": 5.928694532655378e-09,
+      "final_velocity_m_s": -1.8798309630661276e-08,
+      "clipped_samples": 0,
+      "max_abs_cop_m": 0.0404875141668,
+      "recovered": true
+    },
+    {
+      "axis": "x",
+      "scenario": "reference-step",
+      "controller": "lqr",
+      "reference_m": 0.01,
+      "recovery_time_s": 0.67,
+      "final_position_error_m": -1.6974211775738768e-09,
+      "final_velocity_m_s": 5.3820699802167595e-09,
+      "clipped_samples": 0,
+      "recovered": true
+    },
+    {
+      "axis": "y",
+      "scenario": "reference-step",
+      "controller": "lqr",
+      "reference_m": 0.005,
+      "recovery_time_s": 0.45,
+      "final_position_error_m": -8.487105887869384e-10,
+      "final_velocity_m_s": 2.6910349901083797e-09,
+      "clipped_samples": 0,
+      "recovered": true
+    }
+  ],
+  "outside_support": {
+    "initial_position_m": 0.3,
+    "recovered": false,
+    "clipped_samples": 501
+  },
+  "passed": true,
+  "limitations": "Isolated constant-height point mass; ideal CoP actuation; no G1 full-body standing validation"
+}

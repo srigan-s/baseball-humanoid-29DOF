@@ -1,0 +1,208 @@
+# Humanoid whole-body control in MuJoCo
+
+Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
+evaluation, and contact-aided state estimation.
+
+**Current status:** M0–M7 are implemented with recorded validation. M8 estimation
+code and tests are in progress; final benchmark review and documentation are
+pending. M9 has not started. See [progress](docs/PROGRESS.md) and
+[M8 mathematical design](docs/math/eskf.md).
+
+# Optional C++17 core — M7
+
+M7 adds Eigen-based FK, bounded LQR feedback and exact LIPM propagation behind a
+checked Python/native interface. Whole-body standing/reaching remains Python.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 4
+ctest --test-dir build --output-on-failure
+uv run humanoid-wbc demo --task lipm --backend cpp
+```
+
+Six native tests and 75 Python tests passed, including numerical parity checks.
+The default backend remains Python. See [M7 contracts, reproduction and actual
+latency results](docs/math/M7.md). No interactive testing is required for this port.
+
+---
+
+# Coordinated reaching and disturbance evaluation — M5/M6
+
+M5 adds a live, floating-base one-hand reaching task. M6 adds reproducible paired
+push, mass-mismatch and measurement-noise evaluation, with explicit abort/censoring
+and recovery reporting. Interactive testing is deferred; automated validation ran.
+
+```sh
+uv run humanoid-wbc demo --task reach
+uv run humanoid-wbc benchmark --scenario push-recovery --seed 42
+# When ready for visual testing:
+uv run mjpython -m humanoid_wbc.simulation.viewer --task reach --start-paused
+```
+
+P starts/pauses; R resets; `--trial 1` or `--trial 2` selects another target.
+The benchmark writes substantial per-step CSV logs under ignored `artifacts/m6`.
+It reports outcomes, including failures, rather than treating a rejected solver
+as success. The initial measured campaign contains 280 runs across seven regimes.
+
+All three integrated reach targets met the 10 mm threshold. WBC recovered from
+the tested 2–10 N, 0.1 s pushes; 50 N pushes stopped both controllers, and the
+10% torso mismatch cases missed recovery tolerances despite remaining upright.
+See [M5/M6 methods and measured results](docs/math/M5_M6.md).
+
+Silent replay generation from an existing trace:
+
+```sh
+uv run python -m humanoid_wbc.simulation.replay artifacts/m5/integrated_reach_0.csv --output artifacts/m5/reach_replay.gif
+```
+
+---
+
+# Live standing controller — M4
+
+The floating-base G1 standing controller is ready for visual testing. It uses
+29 explicit joint torque motors, actual simulated foot contact, and no welds,
+external support forces, or direct optimized-force injection.
+
+```sh
+cd /Users/srigan/Documents/ChatGPT/humanoid-proj
+uv run mjpython -m humanoid_wbc.simulation.viewer --task stand --start-paused
+```
+
+Press **P** to run/pause and **R** to reset. Close the window to quit.
+The nominal motion is intentionally quiet: the robot maintains its standing pose.
+Loss of any modeled foot-corner contact stops this double-support demo. Large
+mouse perturbations are not a validated push-recovery test.
+
+Headless reproduction:
+
+```sh
+uv run humanoid-wbc demo --task stand
+uv run pytest -q
+open artifacts/m4/standing.png
+```
+
+Three 10-second trials (nominal and ±0.02 rad initial waist-pitch offsets) passed;
+maximum foot slip was about 1.2 mm. All 56 tests passed. See
+[the M4 design and limits](docs/math/M4.md) and [progress](docs/PROGRESS.md).
+
+---
+
+# Humanoid WBC — simulation foundations
+
+M0, M1 and M2 are implemented: a pinned Unitree G1 MuJoCo model, tested
+kinematics/IK, fixed-base reaching, torque PD with gravity compensation, and
+an isolated LIPM/LQR balance experiment. Full floating-base whole-body control,
+force allocation and humanoid push recovery are future milestones.
+
+Final verification: **42 tests passed**; both live MuJoCo task viewers launched
+successfully on this Apple Silicon Mac.
+
+## Run visually on this Mac
+
+From a terminal:
+
+```sh
+cd /Users/srigan/Documents/ChatGPT/humanoid-proj
+uv sync --locked
+uv run mjpython -m humanoid_wbc.simulation.viewer --task fixed-base-reach --start-paused
+```
+
+Press **P** to start/pause, **R** to reset, and close the window to quit. The red
+sphere marks the hand target. Use MuJoCo's normal mouse camera controls and Help
+panel. The target motion takes one second, followed by a hold; reset to repeat it.
+Use `--trial 1` or `--trial 2` for the other preselected targets. This runs live
+physics, not a saved animation. The pelvis, waist and legs are welded in M1/M2.
+
+Compare the M2 torque controller in separate viewer runs:
+
+```sh
+# PD plus gravity compensation (default)
+uv run mjpython -m humanoid_wbc.simulation.viewer --task joint-pd --start-paused
+
+# Same trajectory and gains, without gravity compensation
+uv run mjpython -m humanoid_wbc.simulation.viewer --task joint-pd --no-gravity-compensation --start-paused
+```
+
+The left shoulder moves +0.3 rad and then holds. A normal terminal Python process
+is sufficient for headless tests; macOS passive viewing uses `mjpython` to satisfy
+the main-thread GUI requirement. `--duration 3` auto-closes a viewer after three
+wall-clock seconds and is useful for a launch check. On other platforms, the same
+module can be launched with `uv run python -m ...` when appropriate.
+
+The LIPM is a separate mathematical model. View its measured plot with:
+
+```sh
+uv run humanoid-wbc demo --task lipm
+open artifacts/m2/lipm/lipm.png
+```
+
+## Reproduce the checks
+
+Python 3.11 and dependencies are managed by uv; no GPU or ROS is required.
+The repository includes the pinned G1 assets, so no download is needed at runtime.
+
+```sh
+uv sync --locked
+uv run pytest -q
+uv run humanoid-wbc inspect --output artifacts/m0/model_metadata.json
+uv run humanoid-wbc smoke --output artifacts/m0/smoke.json
+uv run humanoid-wbc demo --task fixed-base-reach
+uv run humanoid-wbc demo --task joint-pd
+uv run humanoid-wbc demo --task lipm
+```
+
+Each demo writes CSV trajectories, a JSON summary with acceptance criteria and
+actual measurements, and a PNG plot. A failed experiment exits nonzero. Results
+are kept under ignored `artifacts/`; compact evidence is also in
+[`docs/experiments`](docs/experiments). Use `--output PATH` to retain separate runs.
+To experiment, copy a YAML file from `configs/`, edit it, and pass `--config PATH`
+to the corresponding demo or viewer. Large/unreachable targets can fail IK;
+larger perturbations can exceed the simplified controller's capabilities.
+
+## Measured outcomes
+
+| Milestone | Result |
+| --- | --- |
+| M0 | 1,000 steps / 2 simulated seconds, finite state, no MuJoCo warnings |
+| M1 | Three fixed-base reaches; final errors 1.50, 1.47 and 1.84 mm (10 mm threshold) |
+| M2 torque PD | Settled shoulder RMSE: 0.02814 rad without compensation; 0.0001085 rad with gravity compensation |
+| M2 LIPM | Both axes recover the specified initial offsets and impulses; deliberately out-of-support initial state fails to recover |
+
+The measured PD trajectories had no saturation or joint-limit violations.
+These narrow deterministic tests are not broad robustness benchmarks. LIPM
+results do not demonstrate G1 balance, and holding a standing pose in M0 is not
+validation of a balance controller. No hardware deployment has been attempted.
+
+## How it works
+
+M0 loads and inspects the simulator model. M1 obtains hand/foot poses, checks
+Jacobian derivatives in floating-base tangent space, then uses damped
+least-squares IK and joint position servos to reach nearby Cartesian targets.
+M2 switches to a separately named fixed-base model with explicit torque motors
+and compares torque PD with/without gravity compensation. Separately, LQR
+stabilizes a constant-height inverted pendulum with bounded centre of pressure.
+
+Read [`docs/math/M0_M2.md`](docs/math/M0_M2.md) for equations, units, frames,
+signs, assumptions and sources; [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+for interfaces and variants; [`docs/PROGRESS.md`](docs/PROGRESS.md) for commands,
+actual results and the next milestone. The supplied plan is preserved at
+[`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+
+## Attribution
+
+Robot assets are from [MuJoCo Menagerie at the pinned revision](https://github.com/google-deepmind/mujoco_menagerie/tree/0b8773ab17a2472e819ac366cd9f73d4df352435/unitree_g1),
+derived upstream from Unitree's public description. The upstream BSD-3-Clause
+license is preserved in [`assets/vendor/unitree_g1/LICENSE`](assets/vendor/unitree_g1/LICENSE).
+See [`assets/provenance.md`](assets/provenance.md) and the SHA-256 manifest.
+MuJoCo, NumPy, SciPy and Matplotlib provide existing simulation/numerical tools;
+the adapters, controllers and tests here are implemented independently. No private
+Nimble challenge source is included.
+
+
+## M3 static contact-force allocation
+
+Run `uv run python -m humanoid_wbc.tasks.force_allocation` and open
+`artifacts/m3/allocation.png`. This demonstrates constrained load sharing over
+eight synthetic foot corners, shifted CoM redistribution, and explicit
+infeasibility reporting. It does not yet drive the G1. The cumulative test suite
+now has 49 passing tests. See `docs/PROGRESS.md` for equations and measured results.
