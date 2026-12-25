@@ -1,5 +1,12 @@
 # Progress
 
+## M23 — offline coaching tools
+
+The deterministic fixed selector and a failure-driven checkpoint selector
+both scored 2/2 on a new paired L3 validation bank. No gain. Structured
+Python tools are available to a supervising agent; no hosted LLM is used.
+Training budget suggestions do not execute automatically.
+
 ## M22 — curriculum implemented, promotion stopped
 
 The stationary prerequisite passed. Four training episodes per level:
