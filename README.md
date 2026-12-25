@@ -1,7 +1,7 @@
 # Humanoid whole-body control in MuJoCo
 
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
-evaluation, contact-aided state estimation and **RoboBatter slow-pitch batting**.
+evaluation, contact-aided state estimation and **RoboBatter batting**.
 
 **[Read the illustrated RoboBatter article](docs/ROBOBATTER.md)** ·
 [Watch the cross-plate swing](docs/experiments/robobatter/at-bat.gif)
@@ -14,20 +14,26 @@ For **side-on batting practice**, run:
 uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat
 ```
 
-![Side-on batting practice with synchronized overhead replay](docs/experiments/robobatter/at-bat.gif)
+![Field, overhead and full-lane replay of the 60-foot practice pitch](docs/experiments/robobatter/at-bat.gif)
 
 The G1 loads high, turns its hips ahead of its torso, drives the barrel
 across home plate and finishes high on the other side. In the
 [recorded swing](docs/experiments/robobatter/at-bat.json), the bat swept
-191° in yaw. Both feet stayed planted. **Z** switches to the overhead
-view, **P** pauses and **R** resets. The drill repeats every 6.25 simulated
+190° in yaw. Both feet stayed planted. **L** shows the full lane,
+**Z** switches to overhead, **P** pauses and **R** resets. The drill repeats every 6.25 simulated
 seconds. Use `python` instead of `mjpython` on Linux.
 
-This is a controlled practice swing, not a full-speed or learned swing.
+The machine releases a **20 g practice ball 60 ft (18.288 m)** from the
+crossing plane at 40.64 m/s horizontally (90.9 mph). Flight is gravity-only.
+Add `--regulation-ball` for the [145 g stress case](docs/experiments/robobatter/at-bat-regulation.json):
+the barrel makes contact, but the grip guard stops the trial. This is
+not a successful regulation-baseball return.
+
 MPC plans balance, a whole-body controller commands joint torques, and
 both grippers hold a free bat by contact. The machine throws the same
 pitch each time. `--trial 1` changes the camera noise seed, not the pitch.
-The ball tracker adjusts swing timing by up to 4 ms. No checkpoint is required.
+The ball tracker adjusts swing timing by up to 4 ms. No checkpoint is
+required. The M21–M24 PPO study below uses separate 1.2 m slow lobs.
 
 ```sh
 uv sync --frozen

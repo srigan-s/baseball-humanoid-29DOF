@@ -50,6 +50,7 @@ def evaluate(scene, duration, output=None):
         scene.check_support()
     except RuntimeError as exc:
         failure = str(exc)
+    min_load = min(min_load, getattr(scene, 'impact_min_normal', np.inf))
     recovered = settled is not None and data.time-settled >= .10-1e-8
     if not failure:
         if hasattr(scene, 'plan') and scene.plan is None:

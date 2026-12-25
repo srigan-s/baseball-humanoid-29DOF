@@ -1,7 +1,7 @@
 import numpy as np
 
 from humanoid_wbc.estimation.so3 import log
-from humanoid_wbc.simulation.at_bat import AtBat, MAX_DELAY, UPDATE
+from humanoid_wbc.simulation.at_bat import AtBat, CONTACT_Y, MAX_DELAY, RELEASE, UPDATE
 from humanoid_wbc.simulation.batting import Batting, Pitch, Pitched, PLATE
 from humanoid_wbc.tasks.batting import evaluate
 from humanoid_wbc.tasks.curriculum import scenario, promoted
@@ -13,18 +13,26 @@ def test_cross_plate_swing_returns_machine_pitch_and_resets():
     class MeasuredAtBat(AtBat):
         def step(self):
             phase, delay, time = self.phase, self.swing.delay, self.data.time
+            if self.step_count % 10 == 0:
+                self.data.xfrc_applied[:] = 0.  # Passive viewer sync.
             super().step()
+            if self.step_count == self.release_step:
+                np.testing.assert_allclose(self.ball.qpos, loaded, atol=1e-9)
+            if self.step_count == self.release_step+225:
+                assert self.released and not self.ball_force.any()
+                np.testing.assert_allclose(self.ball.qpos[1]-CONTACT_Y, 30*.3048, atol=1e-8)
+                np.testing.assert_allclose(self.ball.qvel[1], -40.64, atol=1e-8)
             if self.swing.delay != delay:
                 updates.append(time)
             if phase != self.phase and self.phase in ('SWING', 'RECOVER'):
-                if self.phase == 'SWING':
-                    np.testing.assert_allclose(self.ball.qpos, loaded, atol=1e-9)
                 axis = self.data.body('bat').xmat.reshape(3, 3)[:, 1]
                 poses[self.phase] = (self.data.geom('barrel').xpos[2], np.arctan2(axis[1], axis[0]),
                                      self.data.body('pelvis').xmat[3])
 
     scene = MeasuredAtBat()
     loaded = scene.ball.qpos.copy()
+    np.testing.assert_allclose(loaded[1]-CONTACT_Y, 60*.3048)
+    np.testing.assert_allclose(scene.model.body('baseball').mass, .020)
     result = evaluate(scene, scene.replay_time)
     assert result['passed'] and result['fair'] and not result['self_contact'], result
     assert not result['torque_violation'] and not result['joint_violation']
@@ -33,6 +41,9 @@ def test_cross_plate_swing_returns_machine_pitch_and_resets():
         height, yaw, hip = poses[phase]
         assert height > 1.4 and sign*yaw > 1.5 and sign*hip > .1
     assert result['first_collision']['geom'] == 'barrel'
+    assert abs(result['contact']['time_s']-RELEASE-.45) < .002
+    assert 0 < scene.peak_overlap < .05*scene.model.geom('ball').size[0]
+    assert 0 < result['min_normal_n'] <= scene.impact_min_normal
     assert result['contact']['velocity_m_s'][1] > 1.8 and scene.exit[1] > 1.
     np.testing.assert_allclose(updates, [UPDATE], atol=1e-9, rtol=0)
     assert scene.filter.accepted >= 20 and 0 < abs(scene.swing.delay) <= MAX_DELAY
@@ -41,6 +52,20 @@ def test_cross_plate_swing_returns_machine_pitch_and_resets():
     scene.reset()
     assert not scene.released and scene.hit is None and scene.swing.delay == 0.
     np.testing.assert_allclose(scene.ball.qpos, loaded)
+
+
+def test_regulation_mass_pitch_stops_on_substep_grip_loss():
+    scene = AtBat(regulation_ball=True)
+    dt = scene.model.opt.timestep
+    np.testing.assert_allclose(scene.model.body('baseball').mass, .145)
+    np.testing.assert_allclose(scene.ball.qpos[1]-CONTACT_Y, 60*.3048)
+    result = evaluate(scene, scene.replay_time)
+    assert result['first_collision']['geom'] == 'barrel'
+    assert not result['passed'] and result['failure'] == 'Grasp lost during impact'
+    assert result['min_normal_n'] == 0 and not scene.data.ctrl.any()
+    assert scene.model.opt.timestep == dt
+    scene.reset()
+    assert scene.failure is None and not scene.released
 
 
 def test_swing_twist_and_acceleration_follow_retimed_grasp():

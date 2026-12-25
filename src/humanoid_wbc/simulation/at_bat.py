@@ -22,10 +22,15 @@ DURATION = 2.25
 RECOVERY = 1.45
 REPLAY_TIME = START+WINDUP+DURATION+RECOVERY+.85
 CONTACT = START+WINDUP+DURATION/2
+PITCH_DISTANCE = 60*.3048
+LAUNCH_Y = CONTACT_Y+PITCH_DISTANCE
+LAUNCH_HEIGHT = 1.8
+PLATE_HEIGHT = .99
 FLIGHT = .45
 RELEASE = CONTACT-FLIGHT
-SPEED = 3.5
-LAUNCH_Y = CONTACT_Y+SPEED*FLIGHT
+SPEED = PITCH_DISTANCE/FLIGHT
+PRACTICE_MASS = .020
+IMPACT_DT = .00001
 UPDATE_FRAME = 20  # Frame zero is taken at release.
 UPDATE = RELEASE+UPDATE_FRAME*BallSensor.period_ms/1000
 MAX_DELAY = .004
@@ -55,10 +60,11 @@ def add_field(root):
     marker('box', (PLATE_X, 0, .004), '.148 .148 .002', white, euler='0 0 .785398')
     # The machine and chalk are visual sites, never extra contact surfaces.
     y = LAUNCH_Y+.18
+    marker('cylinder', (PLATE_X, y, .002), '2.74 .002', '.54 .26 .13 1')
     marker('cylinder', (PLATE_X, y, .04), '.21 .04', steel)
-    marker('cylinder', (PLATE_X, y, .43), '.035 .4', steel)
-    marker('box', (PLATE_X, y, .85), '.145 .13 .14', '.75 .16 .06 1')
-    marker('cylinder', (PLATE_X, y-.135, .85), '.084 .012', steel, quat='1 1 0 0')
+    marker('cylinder', (PLATE_X, y, LAUNCH_HEIGHT/2), f'.035 {LAUNCH_HEIGHT/2}', steel)
+    marker('box', (PLATE_X, y, LAUNCH_HEIGHT), '.145 .13 .14', '.75 .16 .06 1')
+    marker('cylinder', (PLATE_X, y-.135, LAUNCH_HEIGHT), '.084 .012', steel, quat='1 1 0 0')
 
 
 class CrossPlateSwing(Swing):
@@ -158,8 +164,9 @@ class AtBat(Batting):
     forward_axis = 1
     replay_time = REPLAY_TIME
 
-    def __init__(self, seed=0):
+    def __init__(self, seed=0, *, regulation_ball=False):
         self.seed = seed
+        self.regulation_ball = regulation_ball
         super().__init__()
 
     def reset_stance(self):
@@ -184,14 +191,18 @@ class AtBat(Batting):
         world = root.find('worldbody')
         world.remove(world.find("geom[@name='tee_top']"))
         # Keep the practice ball visible against home plate from above.
-        world.find(".//geom[@name='ball']").set('rgba', '1 .18 .04 1')
+        ball = world.find(".//geom[@name='ball']")
+        ball.set('rgba', '1 .18 .04 1')
+        if not self.regulation_ball:
+            ball.set('mass', str(PRACTICE_MASS))
         bat = world.find("body[@name='bat']")
+        bat.find("geom[@name='barrel']").attrib.update(priority='3', solref='.00015 .45')
         pose = self.motion_type.ready
         bat.set('pos', ' '.join(map(str, pose.position)))
         bat.set('quat', ' '.join(map(str, quaternion(pose.rotation))))
         for joint in world.iter('joint'):
             if joint.get('name', '').endswith('_slide'):
-                joint.set('stiffness', '4000')
+                joint.set('stiffness', '9000')
         add_field(root)
         return root
 
@@ -207,22 +218,54 @@ class AtBat(Batting):
         fraction = (bat.ipos[1]-lower)/(upper-lower)
         weight = bat.mass[0]*self.model.opt.gravity
         self.controller.hand_loads = {'left': (1-fraction)*weight, 'right': fraction*weight}
-        self.ball.qpos[:3] = [PLATE_X, LAUNCH_Y, .85]
+        self.ball.qpos[:3] = [PLATE_X, LAUNCH_Y, LAUNCH_HEIGHT]
         self.ball_force = self.data.xfrc_applied[self.model.body('baseball').id, :3]
-        self.ball_force[:] = -self.model.body('baseball').mass[0]*self.model.opt.gravity
+        self.hold_force = -self.model.body('baseball').mass[0]*self.model.opt.gravity
+        self.ball_force[:] = self.hold_force
         self.released = False
+        self.impact_min_normal = np.inf
+        self.peak_overlap = 0.
         self.sensor = BallSensor(self.seed)
         dt = self.model.opt.timestep
         self.release_step = control_stride(dt, RELEASE)
         self.sensor_stride = control_stride(dt, self.sensor.period_ms/1000)
+        self.impact_window = range(control_stride(dt, CONTACT-.005), control_stride(dt, CONTACT+.010))
+        self.impact_substeps = control_stride(IMPACT_DT, dt)
         self.filter = BallFilter(acceleration_psd=.0001)
         self.estimation = []
         mujoco.mj_forward(self.model, self.data)
 
+    def physics_step(self):
+        # At 40.64 m/s the ball travels farther than its radius in one
+        # outer tick. Resolve contact and separation inside that tick.
+        if self.step_count not in self.impact_window:
+            return super().physics_step()
+        dt = self.model.opt.timestep
+        barrel = self.model.geom('barrel').id
+        try:
+            self.model.opt.timestep = IMPACT_DT
+            for _ in range(self.impact_substeps):
+                super().physics_step()
+                self.check_support()
+                for contact in self.data.contact:
+                    if barrel in contact.geom:
+                        self.peak_overlap = max(self.peak_overlap, -contact.dist)
+                self.impact_min_normal = min(self.impact_min_normal, self.forces()[:, 0].min())
+                if self.impact_min_normal <= 0:
+                    raise RuntimeError('Grasp lost during impact')
+        finally:
+            self.model.opt.timestep = dt
+
     def step(self):
-        if self.step_count == self.release_step:
+        if self.failure:
+            raise RuntimeError(self.failure)
+        if self.step_count < self.release_step:
+            # Passive viewer sync clears xfrc_applied when updating mouse perturbations.
+            self.ball_force[:] = self.hold_force
+        elif self.step_count == self.release_step:
             self.ball_force[:] = 0.
-            self.ball.qvel[:3] = [0., -SPEED, (1.-.85)/FLIGHT-.5*self.model.opt.gravity[2]*FLIGHT]
+            vz = (PLATE_HEIGHT-LAUNCH_HEIGHT)/FLIGHT-.5*self.model.opt.gravity[2]*FLIGHT
+            self.ball.qvel[:3] = [0., -SPEED, vz]
             self.released = True
         since_release = self.step_count-self.release_step
         if self.released and self.first_collision is None and since_release % self.sensor_stride == 0:

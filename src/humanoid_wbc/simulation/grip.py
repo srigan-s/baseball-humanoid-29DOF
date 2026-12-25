@@ -139,6 +139,19 @@ class GripExperiment(StandingExperiment):
         return [np.linalg.norm(tracking[:3]), np.linalg.norm(tracking[3:]),
                 max(np.linalg.norm(e[:3]) for e in closure), max(np.linalg.norm(e[3:]) for e in closure)]
 
+    def physics_step(self):
+        m, d = self.model, self.data
+        mujoco.mj_step(m, d)
+        mujoco.mj_forward(m, d)
+        if any(w.number for w in d.warning) or not all(np.isfinite(a).all() for a in
+                                                       (d.qpos, d.qvel, d.qacc)):
+            raise RuntimeError('Invalid grip simulation state or clock')
+        motion = self.controller.motion
+        q = d.qpos[self.q[motion.q]]
+        if (np.any(q < motion.lower) or np.any(q > motion.upper)
+                or np.max(abs(d.qvel[self.v[motion.v]])) > SPEED):
+            raise RuntimeError('Arm position or velocity limit exceeded')
+
     def step(self):
         m, d = self.model, self.data
         try:
@@ -152,17 +165,10 @@ class GripExperiment(StandingExperiment):
                 mujoco.mj_forward(r.model, r.data)
                 d.ctrl[:] = self.controller.solve(r.data)
                 self.latency_us.append((perf_counter_ns()-start)/1000)
-            mujoco.mj_step(m, d)
-            mujoco.mj_forward(m, d)
+            self.physics_step()
             self.step_count += 1
-            if (any(w.number for w in d.warning) or not all(np.isfinite(a).all() for a in
-                    (d.qpos, d.qvel, d.qacc)) or abs(d.time-self.step_count*m.opt.timestep) > 1e-7):
+            if abs(d.time-self.step_count*m.opt.timestep) > 1e-7:
                 raise RuntimeError('Invalid grip simulation state or clock')
-            motion = self.controller.motion
-            q = d.qpos[self.q[motion.q]]
-            if (np.any(q < motion.lower) or np.any(q > motion.upper)
-                    or np.max(abs(d.qvel[self.v[motion.v]])) > SPEED):
-                raise RuntimeError('Arm position or velocity limit exceeded')
         except RuntimeError as exc:
             d.ctrl[:] = 0.
             self.failure = str(exc)

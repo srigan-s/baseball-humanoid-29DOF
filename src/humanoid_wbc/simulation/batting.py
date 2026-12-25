@@ -102,8 +102,8 @@ class Batting(GripExperiment):
         self.phase = 'READY'
         self.phases = [self.phase]
 
-    def step(self):
-        super().step()
+    def physics_step(self):
+        super().physics_step()
         s, d, m = self.swing, self.data, self.model
         elapsed = s.elapsed(d.time)
         phase = ('READY' if elapsed < 0 or elapsed >= s.windup+s.duration+s.recovery else

@@ -15,6 +15,8 @@ def main() -> None:
     parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
     parser.add_argument("--observer", action="store_true", help="Enable M11 compensation in motion mode")
     parser.add_argument("--trial", type=int, default=0)
+    parser.add_argument("--regulation-ball", action="store_true",
+                        help="At-bat only: stress the grip with a 145 g baseball instead of a 20 g practice ball")
     parser.add_argument("--validation-level", type=int, choices=range(2, 9),
                         help="Replay curriculum validation pitch 0..3 selected by --trial")
     parser.add_argument("--checkpoint", type=Path, help="Trusted local batting PPO .zip (requires batting extra)")
@@ -25,6 +27,8 @@ def main() -> None:
     parser.add_argument("--start-paused", action="store_true", help="Press P when ready to start physics")
     parser.add_argument("--duration", type=float, help="Auto-close after this many wall-clock seconds (optional)")
     args = parser.parse_args()
+    if args.regulation_ball and args.task != "at-bat":
+        parser.error("--regulation-ball requires --task at-bat")
     if args.task != "batting" and (args.validation_level or args.checkpoint):
         parser.error("--validation-level and --checkpoint require --task batting")
     policy = None
@@ -52,9 +56,11 @@ def main() -> None:
     elif args.task == "at-bat":
         if args.config or args.trial < 0 or args.estimator_backend != "python":
             parser.error("At-bat uses a nonnegative camera seed and the standard Python controller")
-        from .at_bat import AtBat
-        experiment = AtBat(args.trial)
-        print("At-bat: repeating machine pitch. Z switches between field and overhead views.")
+        from .at_bat import AtBat, SPEED
+        experiment = AtBat(args.trial, regulation_ball=args.regulation_ball)
+        profile = '145 g stress test' if args.regulation_ball else '20 g practice ball'
+        pitch_label = f'60 ft | {SPEED:.2f} m/s | {profile}'
+        print(f"At-bat: {pitch_label}. Z overhead, L full lane, R reset.")
     elif args.task == "batting":
         if args.config or args.estimator_backend != "python":
             parser.error("Batting uses standard slow pitches and Python MPC")
@@ -110,7 +116,7 @@ def main() -> None:
                 viewer.cam.distance = 4.
                 viewer.cam.azimuth = 95
             if args.task == "at-bat":
-                set_at_bat_camera(viewer.cam, False)
+                set_at_bat_camera(viewer.cam)
             if experiment.target is not None:
                 mujoco.mjv_initGeom(viewer.user_scn.geoms[0], mujoco.mjtGeom.mjGEOM_SPHERE,
                                    np.array([.015, .015, .015]), experiment.target,
@@ -120,21 +126,26 @@ def main() -> None:
         deadline = start
         paused = args.start_paused
         close = False
+        at_bat_view = 'field'
         while viewer.is_running():
             if args.duration is not None and time.monotonic() - start >= args.duration:
                 break
             while not keys.empty():
                 key = keys.get()
                 if key == 82:  # GLFW R
+                    if args.task == "at-bat" and experiment.failure:
+                        paused = False
                     experiment.reset()
                     if policy is not None:
                         apply_policy(policy, experiment)
                 elif key == 80:  # GLFW P
-                    paused = not paused
-                elif args.task == "at-bat" and key == ord('Z'):
-                    close = not close
+                    if args.task != "at-bat" or not experiment.failure:
+                        paused = not paused
+                elif args.task == "at-bat" and key in (ord('Z'), ord('L')):
+                    view = 'lane' if key == ord('L') else 'overhead'
+                    at_bat_view = 'field' if view == at_bat_view else view
                     with viewer.lock():
-                        set_at_bat_camera(viewer.cam, close)
+                        set_at_bat_camera(viewer.cam, at_bat_view)
                 elif args.task == "grip" and key == ord('G'):
                     experiment.set_open(True)
                 elif args.task == "grip" and key == ord('Z'):
@@ -145,7 +156,13 @@ def main() -> None:
             if not paused:
                 if args.task == "at-bat" and experiment.data.time >= experiment.replay_time:
                     experiment.reset()
-                experiment.step()
+                try:
+                    experiment.step()
+                except RuntimeError:
+                    if args.task != "at-bat" or not experiment.failure:
+                        raise
+                    paused = True
+                    print(f'At-bat stopped: {experiment.failure}. Press R to reset.')
             # Render around 50 Hz while physics stays fixed-step. Wall-clock
             # pacing is best-effort only, with no real-time guarantee.
             if experiment.step_count % 10 == 0 or paused:
@@ -156,7 +173,9 @@ def main() -> None:
                     if experiment.exit is not None:
                         label += f'\nBarrel contact | Exit {np.linalg.norm(experiment.exit):.2f} m/s'
                     if args.task == "at-bat":
-                        label += f'\nZ overhead | MPC | Pitch timing {1000*experiment.swing.delay:+.1f} ms'
+                        label += f'\n{pitch_label}\nZ overhead | L lane | MPC | Timing {1000*experiment.swing.delay:+.1f} ms'
+                        if experiment.failure:
+                            label += f'\nStopped: {experiment.failure} | R reset'
                     viewer.set_texts([(None, None, label, '')])
                 if args.task == "grip":
                     pos, angle, gap, twist = experiment.errors()
@@ -174,7 +193,15 @@ def main() -> None:
     print(f"Viewer closed; simulated {experiment.data.time:.3f} seconds.")
 
 
-def set_at_bat_camera(camera, overhead):
+def set_at_bat_camera(camera, view='field'):
+    if view == 'lane':
+        from .at_bat import CONTACT_Y, LAUNCH_Y, PLATE_X
+        camera.lookat[:] = [PLATE_X, (LAUNCH_Y+CONTACT_Y)/2, .8]
+        camera.distance = 21.
+        camera.azimuth = 180
+        camera.elevation = -14
+        return
+    overhead = view == 'overhead'
     camera.lookat[:] = [.35, .34, .85] if overhead else [.36, .32, .87]
     camera.distance = 3.27 if overhead else 2.95
     camera.azimuth = 180 if overhead else 155

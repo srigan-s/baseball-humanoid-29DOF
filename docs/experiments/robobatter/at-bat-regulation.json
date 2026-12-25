@@ -1,0 +1,71 @@
+{
+  "passed": false,
+  "failure": "Grasp lost during impact",
+  "phases": [
+    "READY",
+    "WINDUP",
+    "SWING",
+    "CONTACT"
+  ],
+  "fair": false,
+  "landing_xy": null,
+  "bat_rmse_m": 0.0037346568625904707,
+  "ball_rmse_m": 0.00895859795444857,
+  "peak_slip_m": 0.0008164262605489327,
+  "latency_us": [
+    1770.084,
+    2027.2875,
+    2246.25862
+  ],
+  "missed_deadlines": 0,
+  "ticks": 283,
+  "torque_violation": false,
+  "joint_violation": false,
+  "fell": false,
+  "effort": 0.06367274449686025,
+  "slew": 0.00024017976754341224,
+  "self_contact": false,
+  "min_normal_n": 0.0,
+  "recovery_s": null,
+  "start_s": null,
+  "timing_error_s": null,
+  "first_collision": {
+    "time_s": 2.825259999999835,
+    "geom": "barrel"
+  },
+  "contact": {
+    "time_s": 2.825259999999835,
+    "position_m": [
+      0.7409012249305156,
+      0.023169318534754915,
+      0.9832663178057373
+    ],
+    "velocity_m_s": [
+      -0.07480072993463902,
+      2.0500226134434403,
+      0.0691817262031735
+    ]
+  },
+  "exit_m_s": null,
+  "duration_s": 2.8253399999998354,
+  "recovered": false,
+  "peak_grip_m": 0.0017439244159614068,
+  "peak_grip_rad": 0.012679251622686932,
+  "final_support": {
+    "height_m": 0.7409051301566517,
+    "tilt_rad": 0.042762253474364735,
+    "foot_slip_m": 0.0008133698629732344,
+    "com_error_m": 0.03312291249410277,
+    "left_load_n": 159.67087549017168,
+    "right_load_n": 155.15024412418234,
+    "left_contacts": 4,
+    "right_contacts": 4
+  },
+  "ball_mass_kg": 0.145,
+  "camera_seed": 0,
+  "distance_to_crossing_plane_m": 18.288,
+  "approach_speed_m_s": 40.64,
+  "impact_step_s": 1e-05,
+  "peak_overlap_m": 0.0016430711333794354,
+  "release_s": 2.375
+}

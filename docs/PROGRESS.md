@@ -2,6 +2,11 @@
 
 ## RoboBatter follow-up
 
+The [60-foot drill](ROBOBATTER.md#the-60-foot-swing-same-timing-different-load)
+uses a 450 ms machine pitch and a model-based swing. The 20 g practice
+ball produced fair returns and recovery for eight camera seeds. The 145 g
+ball triggered the grip guard at impact. Neither case uses PPO.
+
 [Illustrated results and reproduction](ROBOBATTER.md). The timing and
 lateral targeting fixes restored both failed L3 pitches with MPC alone.
 The revised curriculum cleared every gate. On 24 new stress pitches,
