@@ -1,34 +1,52 @@
-# Humanoid whole-body control in MuJoCo
+# RoboBatter: two-handed batting with a 29-DOF humanoid
 
-Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
-evaluation, contact-aided state estimation and **RoboBatter batting**.
+[![Field, overhead and full-lane views of the simulated Unitree G1 hitting a 60-foot practice pitch](docs/experiments/robobatter/at-bat.gif)](https://srigan.ca/projects/robobatter/)
 
-**[Read RoboBatter in five minutes](docs/ROBOBATTER.md)** ·
-[Watch the cross-plate swing](docs/experiments/robobatter/at-bat.gif) ·
-[Compare two hits on the same lob](docs/experiments/robobatter/paired-contact.gif)
+**60 feet. 90.9 mph. 450 ms to contact.** In MuJoCo, a Unitree G1 swings
+a free bat through 190°, sends a **20 g practice ball** 8.87 m upfield and
+recovers without stepping. This swing uses whole-body control, not a neural
+network. At the same speed, a [145 g baseball breaks the grip](docs/ROBOBATTER.md#the-60-foot-swing-same-timing-different-load).
 
-On [512 unseen slow lobs](docs/ROBOBATTER.md#what-if-ppo-just-picks-where-to-aim),
-three PPO aim policies landed **206–216 controlled returns within 5 cm**
-of center, versus 138 for fixed center and 196 for the nearest forecast.
-Fixed center returned more pitches overall: 500 versus 481–483 for PPO.
-The 60-foot practice swing below is a separate, model-based experiment.
+**[Watch the videos](https://srigan.ca/projects/robobatter/)** ·
+[Five-minute article](docs/ROBOBATTER.md) ·
+[Run the swing](#try-the-torque-driven-batter) ·
+[Reproduce the study](docs/ROBOBATTER_TECHNICAL.md#reproduce-the-study) ·
+[Explore the Python and C++ control stack](#humanoid-wbc-baseline)
+
+## Can learning improve aim?
+
+For a separate experiment, the G1 used a shorter stroke against **145 g
+slow lobs from 1.2 m**. A policy trained with proximal policy optimization
+(PPO) picked one of three targets: 8 mm left, center or 8 mm right.
+The controller still handled timing, grip and balance.
+
+[![Same lob, same contact time: fixed aim lands 50.7 mm off center and PPO lands 1.8 mm off center](docs/experiments/robobatter/aim-pair.gif)](docs/ROBOBATTER.md#what-if-ppo-just-picks-where-to-aim)
+
+*Pitch 42003, slowed to 1/20 speed. Both swings made contact at 1.029 s.
+Moving the target 8 mm cut the landing error from 50.7 mm to 1.8 mm.*
+
+Across [512 unseen pitches](docs/experiments/robobatter/aim-512.json),
+three PPO policies placed **206–216 controlled returns within 5 cm** of
+center, versus **138** for fixed aim and **196** for the nearest forecast.
+The trade-off was fewer controlled returns overall: **481–483** for PPO
+versus **500** for fixed aim. A fair hit only counts if the robot keeps
+both grips, maintains foot contact and returns to its ready pose.
+
+[![Eight controllers on the same 512 lobs. Dark green shows centered returns, light green other controlled returns, and orange failures.](docs/experiments/robobatter/aim-results.png)](docs/ROBOBATTER_TECHNICAL.md#a-second-ppo-experiment-choose-where-to-aim)
 
 ## Try the torque-driven batter
 
-For **side-on batting practice**, run:
+From the repository root with [uv](https://docs.astral.sh/uv/), run
+the opening swing on macOS. On Linux, replace `mjpython` with `python`.
 
 ```sh
+uv sync --frozen
 uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat
 ```
 
-![Field, overhead and full-lane replay of the 60-foot practice pitch](docs/experiments/robobatter/at-bat.gif)
-
-The G1 loads high, turns its hips ahead of its torso, drives the barrel
-across home plate and finishes high on the other side. In the
-[recorded swing](docs/experiments/robobatter/at-bat.json), the bat swept
-190° in yaw. Both feet stayed planted. **L** shows the full lane,
-**Z** switches to overhead, **P** pauses and **R** resets. The drill repeats every 6.25 simulated
-seconds. Use `python` instead of `mjpython` on Linux.
+**L** shows the full lane, **Z** switches to overhead, **P** pauses and
+**R** resets. The [recorded drill](docs/experiments/robobatter/at-bat.json)
+repeats every 6.25 simulated seconds.
 
 The machine releases a **20 g practice ball 60 ft (18.288 m)** from the
 crossing plane at 40.64 m/s horizontally (90.9 mph). Flight is gravity-only.
@@ -40,10 +58,12 @@ MPC plans balance, a whole-body controller commands joint torques, and
 both grippers hold a free bat by contact. The machine throws the same
 pitch each time. `--trial 1` changes the camera noise seed, not the pitch.
 The ball tracker adjusts swing timing by up to 4 ms. No checkpoint is
-required. The M21–M24 PPO study below uses separate 1.2 m slow lobs.
+required.
+
+<details>
+<summary>More batting demos: tee, tracked lobs, grip release and the ball-tracking lab</summary>
 
 ```sh
-uv sync --frozen
 uv run mjpython -m humanoid_wbc.simulation.viewer --task tee
 uv run mjpython -m humanoid_wbc.simulation.viewer --task batting --trial 43
 uv run mjpython -m humanoid_wbc.simulation.viewer --task batting --validation-level 3 --trial 3
@@ -53,7 +73,7 @@ uv run humanoid-wbc demo --task tee
 The first viewer hits from a stationary tee. The second tracks a slow,
 descending lob with noisy measurements and uses whole-body MPC. The third
 replays the former support-loss case (seed 20033) without training. Press
-**P** to pause or **R** to replay. Use `python` on Linux. Both use the
+**P** to pause or **R** to replay. Use `python` on Linux. All three use the
 physical grip below. These are short, upright strokes, not full-speed
 baseball swings. The separate `baseball` task is still the M15 fixture.
 
@@ -73,6 +93,9 @@ uv run humanoid-wbc demo --task grip
 
 Use `python` instead of `mjpython` on Linux. **P** pauses, **Z** zooms,
 **G** opens both grippers and drops the bat, and **R** resets.
+
+[![Open both grippers and the free bat falls, shown in close-up and full-body views](docs/experiments/robobatter/grip-release.gif)](docs/ROBOBATTER.md#how-do-you-know-the-robot-is-holding-the-bat)
+
 The G1 starts with an upright bat, shifts and tilts it, then returns to
 ready. The free bat is held by friction between opposed spring-loaded
 finger pads on both wrists, not a weld. The grippers are simplified
@@ -107,6 +130,8 @@ uv run humanoid-wbc benchmark --scenario tracking --seed 16000 --seeds 50
 See [physics](docs/math/M15.md), [tracking](docs/math/M16.md) and
 [measured results](docs/BENCHMARKS.md). No GPU or
 new package is required.
+
+</details>
 
 ## Humanoid-WBC baseline
 
@@ -155,6 +180,9 @@ uv run python benchmarks/replay.py  # requires ffmpeg with libx264 and offscreen
 The replay is a five-second MuJoCo run at half speed. The model comes from
 [MuJoCo Menagerie](assets/provenance.md); no proprietary challenge assets
 are required. See [release evidence and limitations](docs/release.md).
+
+<details>
+<summary>Earlier experiments: native runtime, reaching, balance, standing and kinematics</summary>
 
 ## Run M12 headlessly
 
@@ -214,7 +242,7 @@ uv run humanoid-wbc benchmark --scenario motion --seed 42 --seeds 5
 uv run humanoid-wbc benchmark --scenario balance --seed 42 --seeds 5
 ```
 
-# Optional C++17 core — M7
+## Optional C++17 core — M7
 
 M7 adds Eigen-based FK, bounded LQR feedback and exact LIPM propagation behind a
 checked Python/native interface. Whole-body standing/reaching remains Python.
@@ -232,7 +260,7 @@ latency results](docs/math/M7.md). No interactive testing is required for this p
 
 ---
 
-# Coordinated reaching and disturbance evaluation — M5/M6
+## Coordinated reaching and disturbance evaluation — M5/M6
 
 M5 adds a live, floating-base one-hand reaching task. M6 adds reproducible paired
 push, mass-mismatch and measurement-noise evaluation, with explicit abort/censoring
@@ -263,14 +291,13 @@ uv run python -m humanoid_wbc.simulation.replay artifacts/m5/integrated_reach_0.
 
 ---
 
-# Live standing controller — M4
+## Live standing controller — M4
 
 The floating-base G1 standing controller is ready for visual testing. It uses
 29 explicit joint torque motors, actual simulated foot contact, and no welds,
 external support forces, or direct optimized-force injection.
 
 ```sh
-cd /Users/srigan/Documents/ChatGPT/humanoid-proj
 uv run mjpython -m humanoid_wbc.simulation.viewer --task stand --start-paused
 ```
 
@@ -293,7 +320,7 @@ maximum foot slip was about 1.2 mm. All 56 tests passed. See
 
 ---
 
-# Humanoid WBC — simulation foundations
+## Humanoid WBC — simulation foundations
 
 M0, M1 and M2 are implemented: a pinned Unitree G1 MuJoCo model, tested
 kinematics/IK, fixed-base reaching, torque PD with gravity compensation, and
@@ -308,7 +335,6 @@ successfully on this Apple Silicon Mac.
 From a terminal:
 
 ```sh
-cd /Users/srigan/Documents/ChatGPT/humanoid-proj
 uv sync --locked
 uv run mjpython -m humanoid_wbc.simulation.viewer --task fixed-base-reach --start-paused
 ```
@@ -394,6 +420,16 @@ for interfaces and variants; [`docs/PROGRESS.md`](docs/PROGRESS.md) for commands
 actual results and the next milestone. The supplied plan is preserved at
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 
+## M3 static contact-force allocation
+
+Run `uv run python -m humanoid_wbc.tasks.force_allocation` and open
+`artifacts/m3/allocation.png`. This demonstrates constrained load sharing over
+eight synthetic foot corners, shifted CoM redistribution, and explicit
+infeasibility reporting. It does not yet drive the G1. The cumulative test suite
+now has 49 passing tests. See `docs/PROGRESS.md` for equations and measured results.
+
+</details>
+
 ## Attribution
 
 Robot assets are from [MuJoCo Menagerie at the pinned revision](https://github.com/google-deepmind/mujoco_menagerie/tree/0b8773ab17a2472e819ac366cd9f73d4df352435/unitree_g1),
@@ -403,12 +439,3 @@ See [`assets/provenance.md`](assets/provenance.md) and the SHA-256 manifest.
 MuJoCo, NumPy, SciPy and Matplotlib provide existing simulation/numerical tools;
 the adapters, controllers and tests here are implemented independently. No private
 Nimble challenge source is included.
-
-
-## M3 static contact-force allocation
-
-Run `uv run python -m humanoid_wbc.tasks.force_allocation` and open
-`artifacts/m3/allocation.png`. This demonstrates constrained load sharing over
-eight synthetic foot corners, shifted CoM redistribution, and explicit
-infeasibility reporting. It does not yet drive the G1. The cumulative test suite
-now has 49 passing tests. See `docs/PROGRESS.md` for equations and measured results.
