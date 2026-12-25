@@ -7,10 +7,11 @@ evaluation, contact-aided state estimation and **RoboBatter batting**.
 [Watch the cross-plate swing](docs/experiments/robobatter/at-bat.gif) ·
 [Compare two hits on the same lob](docs/experiments/robobatter/paired-contact.gif)
 
-On [128 unseen slow lobs](docs/ROBOBATTER.md#four-controllers-128-unseen-pitches),
-predictive aiming returned 112 (87.5%) with grip and recovery, versus
-92 (71.9%) with fixed timing. Whole-body MPC passed 107 (83.6%) with
-or without PPO. The 60-foot practice swing below is a separate experiment.
+On [512 unseen slow lobs](docs/ROBOBATTER.md#what-if-ppo-just-picks-where-to-aim),
+three PPO aim policies landed **206–216 controlled returns within 5 cm**
+of center, versus 138 for fixed center and 196 for the nearest forecast.
+Fixed center returned more pitches overall: 500 versus 481–483 for PPO.
+The 60-foot practice swing below is a separate, model-based experiment.
 
 ## Try the torque-driven batter
 
@@ -56,9 +57,11 @@ replays the former support-loss case (seed 20033) without training. Press
 physical grip below. These are short, upright strokes, not full-speed
 baseball swings. The separate `baseball` task is still the M15 fixture.
 
-[Training and replay](docs/math/M18_M24.md) · [Paired results](docs/BENCHMARKS.md)
-· [Failures](docs/FAILURE_ANALYSIS.md). PPO is optional and did not improve
-the held-out pass rate over the model-based controller.
+[Training and replay](docs/ROBOBATTER_TECHNICAL.md#reproduce-the-study) ·
+[Paired results](docs/BENCHMARKS.md) · [Failures](docs/FAILURE_ANALYSIS.md).
+The [original PPO correction](docs/ROBOBATTER.md#four-controllers-128-unseen-pitches)
+and MPC alone both passed 107 of 128 lobs. The newer aim policy changes
+placement on a different, compact stroke.
 
 ## Try the G1 grip demo
 

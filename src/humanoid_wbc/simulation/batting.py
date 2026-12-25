@@ -220,3 +220,38 @@ class Pitched(Batting):
                 if self.proposal and self.proposal.start-t <= .04+2*self.sensor.period_ms/1000:
                     self.commit(self.proposal)
         super().step()
+
+
+class AimPitch(Pitched):
+    """Compact MPC stroke. Choose a lateral target at the last pre-commit observation."""
+
+    targets = (-.008, 0., .008)
+    observation_scale = (.02, .04, .015)
+
+    def __init__(self, pitch, seed, selector=None):
+        self.selector = selector
+        super().__init__(pitch, seed, 'mpc')
+
+    def reset(self):
+        super().reset()
+        self.swing.windup, self.swing.duration = .26, .50
+        # Keep MPC balance and the torque QP, without the extra waist/leg and barrel targets.
+        self.swing.whole_body = False
+        self.aim_observation = self.aim_action = None
+
+    def commit(self, plan):
+        forecast, _ = self.filter.predict(plan.contact)
+        self.aim_observation = np.divide([forecast[1], forecast[4], plan.sigma],
+                                         self.observation_scale).astype(np.float32)
+        if self.selector is not None:
+            action = self.selector(self.aim_observation.copy())
+            if (isinstance(action, bool) or not isinstance(action, (int, np.integer))
+                    or not 0 <= action < len(self.targets)):
+                raise ValueError('Expected a discrete aim index')
+            self.aim_action = int(action)
+            candidate = replace(plan, lateral=self.targets[action])
+            if feasible(self.swing, candidate, self.data.body('pelvis').subtree_com):
+                plan = candidate
+            else:
+                self.residual_rejected = True
+        super().commit(plan)

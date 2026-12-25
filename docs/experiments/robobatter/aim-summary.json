@@ -1,0 +1,920 @@
+{
+  "steps": 32768,
+  "train": {
+    "minus": {
+      "n": 1024,
+      "hit": 968,
+      "fair": 967,
+      "passed": 961,
+      "success": 961,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 262,
+      "failures": {
+        "Double-support corner contact assumption lost": 56,
+        "No swing": 1,
+        "Grasp lost": 6
+      },
+      "actions": [
+        1023,
+        0,
+        0
+      ],
+      "median_error_mm": 85.89257335471362,
+      "ci95": {
+        "success": [
+          0.9220564997553096,
+          0.9516189770885932
+        ],
+        "centered": [
+          0.23008023165881603,
+          0.2834634894748684
+        ]
+      }
+    },
+    "center": {
+      "n": 1024,
+      "hit": 1023,
+      "fair": 1018,
+      "passed": 1017,
+      "success": 1017,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 283,
+      "failures": {
+        "No swing": 1,
+        "Double-support corner contact assumption lost": 5,
+        "Grasp lost": 1
+      },
+      "actions": [
+        0,
+        1023,
+        0
+      ],
+      "median_error_mm": 87.5292795351745,
+      "ci95": {
+        "success": [
+          0.985956850275924,
+          0.9966848330340337
+        ],
+        "centered": [
+          0.24985045010716184,
+          0.30455559845129304
+        ]
+      }
+    },
+    "plus": {
+      "n": 1024,
+      "hit": 1023,
+      "fair": 1009,
+      "passed": 1002,
+      "success": 1002,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 275,
+      "failures": {
+        "No swing": 1,
+        "Grasp lost": 7,
+        "Double-support corner contact assumption lost": 14
+      },
+      "actions": [
+        0,
+        0,
+        1023
+      ],
+      "median_error_mm": 92.70475891712107,
+      "ci95": {
+        "success": [
+          0.967684355441067,
+          0.9857699511369116
+        ],
+        "centered": [
+          0.2423102253439519,
+          0.29652922229078094
+        ]
+      }
+    },
+    "nearest": {
+      "n": 1024,
+      "hit": 1003,
+      "fair": 991,
+      "passed": 991,
+      "success": 991,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 382,
+      "failures": {
+        "Double-support corner contact assumption lost": 32,
+        "No swing": 1
+      },
+      "actions": [
+        426,
+        181,
+        416
+      ],
+      "median_error_mm": 63.23787261938516,
+      "ci95": {
+        "success": [
+          0.9550878806866112,
+          0.9769623496212494
+        ],
+        "centered": [
+          0.34395158463158104,
+          0.40309115035793486
+        ]
+      }
+    },
+    "edge": {
+      "n": 1024,
+      "hit": 1015,
+      "fair": 1005,
+      "passed": 1004,
+      "success": 1004,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 348,
+      "failures": {
+        "Double-support corner contact assumption lost": 18,
+        "No swing": 1,
+        "Grasp lost": 1
+      },
+      "actions": [
+        178,
+        669,
+        176
+      ],
+      "median_error_mm": 70.9117279816761,
+      "ci95": {
+        "success": [
+          0.9700244015115459,
+          0.9873215552973632
+        ],
+        "centered": [
+          0.31147899272457874,
+          0.36940568833911824
+        ]
+      }
+    },
+    "ppo_210": {
+      "n": 1024,
+      "hit": 1004,
+      "fair": 992,
+      "passed": 992,
+      "success": 992,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 436,
+      "failures": {
+        "Double-support corner contact assumption lost": 31,
+        "No swing": 1
+      },
+      "actions": [
+        382,
+        286,
+        355
+      ],
+      "median_error_mm": 56.652362826918875,
+      "ci95": {
+        "success": [
+          0.9562176002068032,
+          0.9777784552165227
+        ],
+        "centered": [
+          0.3958282930975002,
+          0.45628899812713986
+        ]
+      }
+    },
+    "ppo_211": {
+      "n": 1024,
+      "hit": 1002,
+      "fair": 989,
+      "passed": 989,
+      "success": 989,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 433,
+      "failures": {
+        "Double-support corner contact assumption lost": 34,
+        "No swing": 1
+      },
+      "actions": [
+        426,
+        235,
+        362
+      ],
+      "median_error_mm": 57.03614989707898,
+      "ci95": {
+        "success": [
+          0.9528359474502368,
+          0.9753226326266934
+        ],
+        "centered": [
+          0.39293687889483325,
+          0.453342936983411
+        ]
+      }
+    },
+    "ppo_212": {
+      "n": 1024,
+      "hit": 1002,
+      "fair": 989,
+      "passed": 989,
+      "success": 989,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 425,
+      "failures": {
+        "Double-support corner contact assumption lost": 34,
+        "No swing": 1
+      },
+      "actions": [
+        410,
+        216,
+        397
+      ],
+      "median_error_mm": 57.89578554764436,
+      "ci95": {
+        "success": [
+          0.9528359474502368,
+          0.9753226326266934
+        ],
+        "centered": [
+          0.3852317483690016,
+          0.44548146658552057
+        ]
+      }
+    }
+  },
+  "final": {
+    "original": {
+      "n": 512,
+      "hit": 448,
+      "fair": 448,
+      "passed": 446,
+      "success": 446,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 153,
+      "failures": {
+        "Grasp lost": 2,
+        "No swing": 55,
+        "Double-support corner contact assumption lost": 9
+      },
+      "actions": null,
+      "median_error_mm": 70.93903081992453,
+      "ci95": {
+        "success": [
+          0.8392804279211115,
+          0.8973798181699367
+        ],
+        "centered": [
+          0.2607957393995692,
+          0.33985686403528365
+        ]
+      }
+    },
+    "compact": {
+      "n": 512,
+      "hit": 483,
+      "fair": 474,
+      "passed": 473,
+      "success": 473,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 183,
+      "failures": {
+        "Double-support corner contact assumption lost": 34,
+        "No swing": 4,
+        "Grasp lost": 1
+      },
+      "actions": null,
+      "median_error_mm": 64.44249222316067,
+      "ci95": {
+        "success": [
+          0.8975628284012761,
+          0.9437807158184999
+        ],
+        "centered": [
+          0.3171128331195915,
+          0.3998545460138479
+        ]
+      }
+    },
+    "minus": {
+      "n": 512,
+      "hit": 475,
+      "fair": 475,
+      "passed": 467,
+      "success": 467,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 128,
+      "failures": {
+        "Double-support corner contact assumption lost": 33,
+        "Grasp lost": 8,
+        "No swing": 4
+      },
+      "actions": [
+        508,
+        0,
+        0
+      ],
+      "median_error_mm": 92.62713999165517,
+      "ci95": {
+        "success": [
+          0.884414408409741,
+          0.9336661806703177
+        ],
+        "centered": [
+          0.21444757356932703,
+          0.2892760501167037
+        ]
+      }
+    },
+    "center": {
+      "n": 512,
+      "hit": 508,
+      "fair": 502,
+      "passed": 500,
+      "success": 500,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 138,
+      "failures": {
+        "Grasp lost": 2,
+        "Double-support corner contact assumption lost": 6,
+        "No swing": 4
+      },
+      "actions": [
+        0,
+        508,
+        0
+      ],
+      "median_error_mm": 88.55393760637129,
+      "ci95": {
+        "success": [
+          0.959483826737197,
+          0.9865430156113069
+        ],
+        "centered": [
+          0.23291758180748345,
+          0.3095776337780761
+        ]
+      }
+    },
+    "plus": {
+      "n": 512,
+      "hit": 508,
+      "fair": 492,
+      "passed": 492,
+      "success": 491,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 135,
+      "failures": {
+        "Double-support corner contact assumption lost": 15,
+        "Grasp lost": 1,
+        "No swing": 4,
+        "Outside target": 1
+      },
+      "actions": [
+        0,
+        0,
+        508
+      ],
+      "median_error_mm": 86.18177500033305,
+      "ci95": {
+        "success": [
+          0.938113152752805,
+          0.9730192568861229
+        ],
+        "centered": [
+          0.22736648659762757,
+          0.3034972514180734
+        ]
+      }
+    },
+    "nearest": {
+      "n": 512,
+      "hit": 491,
+      "fair": 481,
+      "passed": 481,
+      "success": 481,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 196,
+      "failures": {
+        "Double-support corner contact assumption lost": 27,
+        "No swing": 4
+      },
+      "actions": [
+        202,
+        88,
+        218
+      ],
+      "median_error_mm": 62.16554898158754,
+      "ci95": {
+        "success": [
+          0.9153401309640079,
+          0.9570206867753912
+        ],
+        "centered": [
+          0.3417292817944245,
+          0.4256411668084024
+        ]
+      }
+    },
+    "edge": {
+      "n": 512,
+      "hit": 503,
+      "fair": 494,
+      "passed": 493,
+      "success": 493,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 175,
+      "failures": {
+        "Double-support corner contact assumption lost": 14,
+        "No swing": 4,
+        "Grasp lost": 1
+      },
+      "actions": [
+        76,
+        329,
+        103
+      ],
+      "median_error_mm": 70.2553771553378,
+      "ci95": {
+        "success": [
+          0.9427703121926854,
+          0.9761164158261484
+        ],
+        "centered": [
+          0.3020262001355384,
+          0.3839239054782779
+        ]
+      }
+    },
+    "ppo_210": {
+      "n": 512,
+      "hit": 494,
+      "fair": 484,
+      "passed": 483,
+      "success": 483,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 212,
+      "failures": {
+        "Double-support corner contact assumption lost": 24,
+        "No swing": 4,
+        "Grasp lost": 1
+      },
+      "actions": [
+        175,
+        146,
+        187
+      ],
+      "median_error_mm": 57.737045618494136,
+      "ci95": {
+        "success": [
+          0.9198381044010007,
+          0.9602770317183043
+        ],
+        "centered": [
+          0.37219106844632627,
+          0.4572139271957468
+        ]
+      }
+    },
+    "ppo_211": {
+      "n": 512,
+      "hit": 492,
+      "fair": 482,
+      "passed": 481,
+      "success": 481,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 206,
+      "failures": {
+        "Double-support corner contact assumption lost": 26,
+        "No swing": 4,
+        "Grasp lost": 1
+      },
+      "actions": [
+        201,
+        119,
+        188
+      ],
+      "median_error_mm": 58.447262575086405,
+      "ci95": {
+        "success": [
+          0.9153401309640079,
+          0.9570206867753912
+        ],
+        "centered": [
+          0.3607470521058464,
+          0.4453949883965094
+        ]
+      }
+    },
+    "ppo_212": {
+      "n": 512,
+      "hit": 492,
+      "fair": 482,
+      "passed": 482,
+      "success": 482,
+      "unsafe": 0,
+      "rejected": 0,
+      "centered": 216,
+      "failures": {
+        "Double-support corner contact assumption lost": 26,
+        "No swing": 4
+      },
+      "actions": [
+        190,
+        105,
+        213
+      ],
+      "median_error_mm": 56.24459855626862,
+      "ci95": {
+        "success": [
+          0.9175860845214834,
+          0.9586518924078686
+        ],
+        "centered": [
+          0.3798340996942667,
+          0.4650795327076179
+        ]
+      }
+    }
+  },
+  "paired": {
+    "ppo_210": {
+      "minus": {
+        "success": {
+          "wins": 27,
+          "losses": 11,
+          "delta": 0.03125,
+          "ci95": [
+            0.0078125,
+            0.0546875
+          ]
+        },
+        "centered": {
+          "wins": 110,
+          "losses": 26,
+          "delta": 0.1640625,
+          "ci95": [
+            0.123046875,
+            0.20703125
+          ]
+        }
+      },
+      "center": {
+        "success": {
+          "wins": 3,
+          "losses": 20,
+          "delta": -0.033203125,
+          "ci95": [
+            -0.052734375,
+            -0.015625
+          ]
+        },
+        "centered": {
+          "wins": 98,
+          "losses": 24,
+          "delta": 0.14453125,
+          "ci95": [
+            0.10546875,
+            0.185546875
+          ]
+        }
+      },
+      "plus": {
+        "success": {
+          "wins": 7,
+          "losses": 15,
+          "delta": -0.015625,
+          "ci95": [
+            -0.033203125,
+            0.001953125
+          ]
+        },
+        "centered": {
+          "wins": 112,
+          "losses": 35,
+          "delta": 0.150390625,
+          "ci95": [
+            0.10546875,
+            0.1953125
+          ]
+        }
+      },
+      "nearest": {
+        "success": {
+          "wins": 4,
+          "losses": 2,
+          "delta": 0.00390625,
+          "ci95": [
+            -0.005859375,
+            0.013671875
+          ]
+        },
+        "centered": {
+          "wins": 34,
+          "losses": 18,
+          "delta": 0.03125,
+          "ci95": [
+            0.00390625,
+            0.05859375
+          ]
+        }
+      },
+      "edge": {
+        "success": {
+          "wins": 2,
+          "losses": 12,
+          "delta": -0.01953125,
+          "ci95": [
+            -0.03515625,
+            -0.005859375
+          ]
+        },
+        "centered": {
+          "wins": 59,
+          "losses": 22,
+          "delta": 0.072265625,
+          "ci95": [
+            0.0390625,
+            0.107421875
+          ]
+        }
+      },
+      "compact": {
+        "success": {
+          "wins": 25,
+          "losses": 15,
+          "delta": 0.01953125,
+          "ci95": [
+            -0.00390625,
+            0.04296875
+          ]
+        },
+        "centered": {
+          "wins": 71,
+          "losses": 42,
+          "delta": 0.056640625,
+          "ci95": [
+            0.017578125,
+            0.09575195312499929
+          ]
+        }
+      }
+    },
+    "ppo_211": {
+      "minus": {
+        "success": {
+          "wins": 25,
+          "losses": 11,
+          "delta": 0.02734375,
+          "ci95": [
+            0.00390625,
+            0.05078125
+          ]
+        },
+        "centered": {
+          "wins": 103,
+          "losses": 25,
+          "delta": 0.15234375,
+          "ci95": [
+            0.11328125,
+            0.193359375
+          ]
+        }
+      },
+      "center": {
+        "success": {
+          "wins": 3,
+          "losses": 22,
+          "delta": -0.037109375,
+          "ci95": [
+            -0.056640625,
+            -0.01953125
+          ]
+        },
+        "centered": {
+          "wins": 98,
+          "losses": 30,
+          "delta": 0.1328125,
+          "ci95": [
+            0.091796875,
+            0.173828125
+          ]
+        }
+      },
+      "plus": {
+        "success": {
+          "wins": 7,
+          "losses": 17,
+          "delta": -0.01953125,
+          "ci95": [
+            -0.0390625,
+            -0.001953125
+          ]
+        },
+        "centered": {
+          "wins": 110,
+          "losses": 39,
+          "delta": 0.138671875,
+          "ci95": [
+            0.09375,
+            0.18359375
+          ]
+        }
+      },
+      "nearest": {
+        "success": {
+          "wins": 2,
+          "losses": 2,
+          "delta": 0.0,
+          "ci95": [
+            -0.0078125,
+            0.0078125
+          ]
+        },
+        "centered": {
+          "wins": 29,
+          "losses": 19,
+          "delta": 0.01953125,
+          "ci95": [
+            -0.0078125,
+            0.046875
+          ]
+        }
+      },
+      "edge": {
+        "success": {
+          "wins": 2,
+          "losses": 14,
+          "delta": -0.0234375,
+          "ci95": [
+            -0.0390625,
+            -0.009765625
+          ]
+        },
+        "centered": {
+          "wins": 58,
+          "losses": 27,
+          "delta": 0.060546875,
+          "ci95": [
+            0.02734375,
+            0.095703125
+          ]
+        }
+      },
+      "compact": {
+        "success": {
+          "wins": 25,
+          "losses": 17,
+          "delta": 0.015625,
+          "ci95": [
+            -0.009765625,
+            0.041015625
+          ]
+        },
+        "centered": {
+          "wins": 70,
+          "losses": 47,
+          "delta": 0.044921875,
+          "ci95": [
+            0.00390625,
+            0.0859375
+          ]
+        }
+      }
+    },
+    "ppo_212": {
+      "minus": {
+        "success": {
+          "wins": 25,
+          "losses": 10,
+          "delta": 0.029296875,
+          "ci95": [
+            0.0078125,
+            0.052734375
+          ]
+        },
+        "centered": {
+          "wins": 116,
+          "losses": 28,
+          "delta": 0.171875,
+          "ci95": [
+            0.12890625,
+            0.2148925781249993
+          ]
+        }
+      },
+      "center": {
+        "success": {
+          "wins": 4,
+          "losses": 22,
+          "delta": -0.03515625,
+          "ci95": [
+            -0.0546875,
+            -0.015625
+          ]
+        },
+        "centered": {
+          "wins": 109,
+          "losses": 31,
+          "delta": 0.15234375,
+          "ci95": [
+            0.109375,
+            0.1953125
+          ]
+        }
+      },
+      "plus": {
+        "success": {
+          "wins": 7,
+          "losses": 16,
+          "delta": -0.017578125,
+          "ci95": [
+            -0.037109375,
+            0.0
+          ]
+        },
+        "centered": {
+          "wins": 107,
+          "losses": 26,
+          "delta": 0.158203125,
+          "ci95": [
+            0.1171875,
+            0.201171875
+          ]
+        }
+      },
+      "nearest": {
+        "success": {
+          "wins": 2,
+          "losses": 1,
+          "delta": 0.001953125,
+          "ci95": [
+            -0.00390625,
+            0.0078125
+          ]
+        },
+        "centered": {
+          "wins": 31,
+          "losses": 11,
+          "delta": 0.0390625,
+          "ci95": [
+            0.015625,
+            0.0625
+          ]
+        }
+      },
+      "edge": {
+        "success": {
+          "wins": 3,
+          "losses": 14,
+          "delta": -0.021484375,
+          "ci95": [
+            -0.037109375,
+            -0.005859375
+          ]
+        },
+        "centered": {
+          "wins": 64,
+          "losses": 23,
+          "delta": 0.080078125,
+          "ci95": [
+            0.046875,
+            0.115234375
+          ]
+        }
+      },
+      "compact": {
+        "success": {
+          "wins": 26,
+          "losses": 17,
+          "delta": 0.017578125,
+          "ci95": [
+            -0.0078125,
+            0.04296875
+          ]
+        },
+        "centered": {
+          "wins": 76,
+          "losses": 43,
+          "delta": 0.064453125,
+          "ci95": [
+            0.0234375,
+            0.10546875
+          ]
+        }
+      }
+    }
+  }
+}

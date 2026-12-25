@@ -19,6 +19,8 @@ def main() -> None:
                         help="At-bat only: stress the grip with a 145 g baseball instead of a 20 g practice ball")
     parser.add_argument("--validation-level", type=int, choices=range(2, 9),
                         help="Replay curriculum validation pitch 0..3 selected by --trial")
+    parser.add_argument("--aim", action="store_true",
+                        help="Replay compact aim study pitch --trial (0-based), fixed center unless --checkpoint")
     parser.add_argument("--checkpoint", type=Path, help="Trusted local batting PPO .zip (requires batting extra)")
     parser.add_argument("--gravity-compensation", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--config", type=Path)
@@ -29,8 +31,10 @@ def main() -> None:
     args = parser.parse_args()
     if args.regulation_ball and args.task != "at-bat":
         parser.error("--regulation-ball requires --task at-bat")
-    if args.task != "batting" and (args.validation_level or args.checkpoint):
-        parser.error("--validation-level and --checkpoint require --task batting")
+    if args.task != "batting" and (args.validation_level or args.checkpoint or args.aim):
+        parser.error("--validation-level, --checkpoint and --aim require --task batting")
+    if args.aim and args.validation_level:
+        parser.error("--aim uses the held-out bank, not --validation-level")
     policy = None
     if args.duration is not None and (not np.isfinite(args.duration) or args.duration <= 0):
         parser.error("duration must be positive and finite")
@@ -71,19 +75,28 @@ def main() -> None:
             if args.trial not in range(4):
                 parser.error("Curriculum validation requires --trial 0..3")
             seed, pitch = scenario(args.validation_level, 'validation', 10*args.validation_level+args.trial)
-        if args.checkpoint:
-            if not args.checkpoint.is_file():
+        if args.checkpoint or args.aim:
+            if args.checkpoint and not args.checkpoint.is_file():
                 parser.error(f"Missing batting checkpoint: {args.checkpoint}")
             try:
                 from stable_baselines3 import PPO
+                from ..tasks.batting_aim import replay
             except ModuleNotFoundError as exc:
                 parser.error(f"{exc}. Run with uv run --extra batting")
-            from ..tasks.batting_rl import apply_policy
-            policy = PPO.load(args.checkpoint, device='cpu')
-        experiment = Pitched(pitch, seed, 'learned' if policy is not None else 'mpc')
-        if policy is not None:
-            apply_policy(policy, experiment)
-        print(f"Pitch seed {seed}, controller: {experiment.mode}")
+            if args.checkpoint:
+                policy = PPO.load(args.checkpoint, device='cpu')
+        if args.aim:
+            try:
+                experiment = replay(args.trial, policy)
+            except ValueError as exc:
+                parser.error(str(exc))
+            print(f"Pitch seed {experiment.seed}, compact MPC: {'PPO aim' if policy else 'center'}")
+        else:
+            experiment = Pitched(pitch, seed, 'learned' if policy is not None else 'mpc')
+            if policy is not None:
+                from ..tasks.batting_rl import apply_policy
+                apply_policy(policy, experiment)
+            print(f"Pitch seed {seed}, controller: {experiment.mode}")
     elif args.task in ("grip", "tee"):
         if args.trial or args.estimator_backend != "python":
             parser.error("Grip uses the Python oracle controller and one pose sequence")
@@ -136,7 +149,7 @@ def main() -> None:
                     if args.task == "at-bat" and experiment.failure:
                         paused = False
                     experiment.reset()
-                    if policy is not None:
+                    if policy is not None and not args.aim:
                         apply_policy(policy, experiment)
                 elif key == 80:  # GLFW P
                     if args.task != "at-bat" or not experiment.failure:
@@ -170,6 +183,8 @@ def main() -> None:
                     label = f'{args.task} | {experiment.phase} | {experiment.data.time:.2f} s | P pause   R reset'
                     if args.task == "batting" and experiment.plan is None and experiment.data.time > .55:
                         label += '\nNo swing'
+                    if args.aim and experiment.plan is not None:
+                        label += f'\nLateral aim: {1000*experiment.plan.lateral:+.1f} mm'
                     if experiment.exit is not None:
                         label += f'\nBarrel contact | Exit {np.linalg.norm(experiment.exit):.2f} m/s'
                     if args.task == "at-bat":

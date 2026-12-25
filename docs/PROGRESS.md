@@ -9,6 +9,12 @@ ball triggered the grip guard at impact. Neither case uses PPO.
 
 [Illustrated results](ROBOBATTER.md) · [Reproduction](ROBOBATTER_TECHNICAL.md#reproduce-the-study)
 
+The [compact aim study](ROBOBATTER_TECHNICAL.md#a-second-ppo-experiment-choose-where-to-aim)
+trained three PPO policies on 1,024 lobs. On 512 separate pitches they
+centered 206–216 controlled returns versus 138 for fixed center and
+196 for nearest forecast. Fixed center had fewer foot-contact stops
+and more controlled returns overall (500 vs 481–483).
+
 The timing and lateral targeting fixes restored both failed L3 pitches with MPC alone.
 The revised curriculum cleared every gate. On the first 24 stress pitches,
 predictive, MPC and MPC + PPO each passed 22; fixed timing passed 17.

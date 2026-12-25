@@ -3,6 +3,7 @@
 [Five-minute article](ROBOBATTER.md) ·
 [PPO architecture and reward](#m21-what-the-ppo-policy-actually-controls) ·
 [Matched evaluation](#m24-compare-controllers-on-the-same-pitches) ·
+[PPO aim selection](#a-second-ppo-experiment-choose-where-to-aim) ·
 [60-foot impact](#the-60-foot-swing-same-timing-different-load) ·
 [Reproduction commands](#reproduce-the-study)
 
@@ -66,8 +67,9 @@ filter](math/eskf.md) integrates timestamped gyroscope and accelerometer
 readings. Its 21 error coordinates cover position, velocity, orientation,
 two sensor biases and two foot anchors. Encoders and trusted contact
 limit drift relative to those anchors; they cannot recover absolute
-world yaw. This estimator supplies features to PPO. The batting torque
-controller itself reads simulator robot state.
+world yaw. This estimator supplies features to the original residual
+policy, not the later aim selector. The batting torque controller
+itself reads simulator robot state.
 
 **M9 — Look ahead.** [MPC](math/M9.md) predicts horizontal center-of-mass
 position and velocity over 20 steps of 40 ms. It penalizes large pressure
@@ -219,6 +221,8 @@ would you adjust a feasible swing?** The [Gymnasium environment](../src/humanoid
 accepts one action, simulates the remaining 2.76 seconds, then returns
 one reward and ends the episode. This is a contextual bandit: the policy
 gets no second chance after it sees the ball descend.
+
+![The original PPO actor sees 94 features at 140 ms and proposes five offsets. The planner checks feasibility before applying them.](experiments/robobatter/control-loop.png)
 
 ### What the network sees
 
@@ -372,7 +376,7 @@ The [six-pitch pilot](BENCHMARKS.md#m18m24-batting) gave fixed timing
 gave them 17/24 and 22/24 respectively. The tie between the three
 adaptive controllers didn't hold up on a larger sample.
 
-For the headline result, I kept the last curriculum checkpoint and ran
+For the first large comparison, I kept the last curriculum checkpoint and ran
 **128 new pitches through four controllers**. Seeds 40200–40327 do not
 overlap the earlier evaluations. The two speed bands sit on either side
 of the training range. Every controller got the same pitch parameters
@@ -469,6 +473,125 @@ exactly the same pitches as MPC alone. None of its proposed corrections
 was flagged as rejected. That doesn't mean every proposal ran: without
 a committed swing, there's nothing to adjust.
 
+## A second PPO experiment: choose where to aim
+
+The first policy barely changed its mind between pitches. In this
+[follow-up](../src/humanoid_wbc/tasks/batting_aim.py) the actor chooses
+one of three absolute lateral targets **at the moment the planner
+commits**. It cannot change the timing, command a torque, override a
+decline or bypass the original feasibility check. If a proposed aim is
+infeasible, the original plan stands. The [simulation](../src/humanoid_wbc/simulation/batting.py)
+still checks the grip, arm limits and support.
+
+### Separating the stroke from the network
+
+| Controller | Windup / forward stroke | Lateral target |
+|---|---|---|
+| Original MPC | 290 / 650 ms | Nearest edge of the forecast's one-sigma interval to zero, capped at 12 mm either way |
+| Compact MPC | 260 / 500 ms | Same continuous rule, using the new commitment time |
+| Fixed aim | Compact | Always −8, 0 or +8 mm, evaluated separately |
+| Nearest forecast | Compact | Round the predicted crossing to the nearest of those three targets |
+| Uncertainty rule | Compact | Round the continuous rule to the same three targets |
+| PPO | Compact | Actor's most likely target from the same three |
+
+The compact swing keeps MPC balance, the two-hand reference and the
+whole-body torque solve. It removes the extra barrel tracking objective
+and scripted waist and leg targets. The shorter stroke also changes
+how many camera frames the planner can use before committing. Comparing
+original and compact MPC measures these changes together. **Only the
+last four rows share the same stroke and the same three choices.**
+
+### Training without showing the answer
+
+The synthetic camera and physics randomization are the same as in the
+earlier lob study. I drew 1,024 training pitches (seeds 5000–6023,
+1.18–1.32 m/s) and reserved 512 new pitches (42000–42511, 1.14–1.18
+or 1.32–1.38 m/s). The test speeds lie outside the training range.
+Those are horizontal speeds, not the ball's total speed at impact.
+Bat mass varies by ±5% and pad friction by ±15%.
+
+For each pitch with a feasible plan, MuJoCo runs all three choices
+from the same initial conditions with the same camera noise. The code
+checks that the three actor inputs match exactly before the choice.
+That lets training reuse a simulated outcome without rerunning the
+physics. Each episode samples one training pitch with replacement.
+The actor sees **only** predicted lateral position, lateral velocity
+and lateral crossing uncertainty, divided by 20 mm, 40 mm/s and 15 mm
+respectively. It never sees the seed, true landing or other actions'
+rewards. A declined pitch offers no choice and is skipped in training,
+but counts as a failure in the reported rates.
+
+| CPU training setting | Value |
+|---|---|
+| Actor / critic | Separate tanh networks, 3 → 16 → 16 → 3 logits / 1 value |
+| Optimizer | Adam, learning rate 0.001, PPO clip 0.2, discount 1 |
+| Updates | 256 decisions per rollout, 64 per minibatch, four epochs |
+| Budget | 32,768 sampled decisions per policy, seeds 210, 211 and 212 |
+| Reward | −1 for failure; otherwise 1 at center, falling linearly to 0 at 25 cm |
+
+**Controlled return** requires the earlier pass criteria, an active hit,
+a fair landing and no recorded fall, joint or torque violation or
+self-contact. **Centered** additionally requires the first landing
+within 5 cm of the centerline, inclusive. Both use all pitches as the
+denominator. The median absolute lateral miss uses controlled returns
+only, so it can look better when a controller fails more often.
+
+The test bank is shared, not three independent sets of 512 pitches.
+The summary reports 95% Wilson intervals for individual rates and
+percentile intervals for paired differences (10,000 bootstrap samples
+of whole pitches, seed 24). A win means only PPO met that criterion;
+a loss means only its comparator did. The intervals describe pitch
+sampling for a fixed policy, not training variability or simultaneous
+coverage across comparisons.
+
+### Placement and recovery on 512 unseen pitches
+
+The [per-pitch log](experiments/robobatter/aim-512.json) contains 267
+slower and 245 faster lobs. The [summary](experiments/robobatter/aim-summary.json)
+includes the training scores, all three fixed actions and all three
+training seeds. The compact planner declined four pitches, leaving
+508 decisions. None of the chosen corrections was rejected.
+
+| Method | Active hits | Controlled | Centered | Median miss | Declines / support stops / grip losses / outside target |
+|---|---:|---:|---:|---:|---:|
+| Original MPC | 448 | 446 | 153 | 70.9 mm | 55 / 9 / 2 / 0 |
+| Compact MPC | 483 | 473 | 183 | 64.4 mm | 4 / 34 / 1 / 0 |
+| Fixed −8 mm | 475 | 467 | 128 | 92.6 mm | 4 / 33 / 8 / 0 |
+| Fixed center | 508 | **500** | 138 | 88.6 mm | 4 / 6 / 2 / 0 |
+| Fixed +8 mm | 508 | 491 | 135 | 86.2 mm | 4 / 15 / 1 / 1 |
+| Nearest forecast | 491 | 481 | 196 | 62.2 mm | 4 / 27 / 0 / 0 |
+| Uncertainty rule | 503 | 493 | 175 | 70.3 mm | 4 / 14 / 1 / 0 |
+| PPO 210 | 494 | 483 | 212 | 57.7 mm | 4 / 24 / 1 / 0 |
+| PPO 211 | 492 | 481 | 206 | 58.4 mm | 4 / 26 / 1 / 0 |
+| PPO 212 | 492 | 482 | **216** | **56.2 mm** | 4 / 26 / 0 / 0 |
+
+There were no recorded falls, joint-limit violations, torque violations
+or self-contacts. That **does not** mean zero support stops. Those end
+the trial as soon as a foot corner lifts, before a fall can play out.
+
+Seed 210 chose −8 / 0 / +8 mm **175 / 146 / 187** times. It centered
+98 pitches that fixed center did not, but lost 24 that fixed center
+centered: **+14.5 percentage points** (paired 95% interval +10.5 to
++18.6). On controlled returns it gained three and lost 20, all 20 to
+foot contact: **−3.3 points** (−5.3 to −1.6). Among the 480 returns
+both completed, PPO landed closer 290 times, farther 46 times and at
+the same distance 144 times. The two medians on that common subset
+were 57.5 and 88.6 mm.
+
+The stronger placement baseline is **nearest forecast**. PPO 210 gained
+34 centered shots and lost 18, a difference of **+3.1 points** (+0.4
+to +5.9). For seeds 211 and 212 the differences were +2.0 (−0.8 to
++4.7) and +3.9 (+1.6 to +6.2). One interval includes zero. The
+controlled-return differences against this rule were only 0–2 pitches,
+and all three intervals include zero. This is evidence for better
+placement than aiming straight ahead, not a general increase in hit rate.
+
+On seed **42003**, all three policies chose −8 mm. Fixed center and
+PPO hit at 1.029 s; the ball landed at −50.75 and +1.85 mm respectively.
+On **42024**, fixed center returned the ball 29.8 mm off center, but
+the same −8 mm choice lost support at 599 ms, before contact. These
+examples illustrate both sides of the tradeoff.
+
 ## The 60-foot swing: same timing, different load
 
 The [opening replay](ROBOBATTER.md) comes from a separate [cross-plate simulation](../src/humanoid_wbc/simulation/at_bat.py).
@@ -558,15 +681,14 @@ Camera seeds 0–7 all produced fair returns and recovery **on the same
 machine pitch**. This tests sensitivity to measurement noise, not a range
 of pitches. The planted feet rule out a stride or rear-foot pivot. This
 is a model-based practice swing, not a learned result or part of the
-128-pitch comparison. The slow-lob policy has not been trained or evaluated
-on this flight time, swing geometry or impact load.
+slow-lob comparisons. Neither policy has been trained or evaluated on
+this flight time, swing geometry or impact load.
 
 ## What remains open
 
-For slow lobs, the next experiment is to compare the network against
-its own average correction on fresh pitches and multiple training
-seeds. For the 16 declines, the first question is which feasibility
-check ruled out the swing. The current policy cannot override that decision.
+For slow lobs, neither policy can recover a swing the planner has already
+declined. The compact action set does not test whether learning can choose
+a better time to commit or cope with a moving base.
 
 For the full swing, the immediate problem is the grip. The robot starts
 with the bat in hand, cannot step, and uses simulated pads and springs
@@ -610,6 +732,26 @@ The 128-pitch command runs the same bank in one process. The published
 batches starting at indices 200, 232, 264 and 296, in that order. Compare
 outcomes by `seed` and `mode`, not wall-clock timings. The earlier
 [24-pitch scorecard](experiments/robobatter/outcomes.png) uses indices 100–123.
+
+To reproduce the **separate aim study**, use the commands below. The
+first builds the training bank, saves all three checkpoints, then
+evaluates them. Lower `--workers` on smaller machines. For a plumbing
+check only, use `--train-count 8 --test-count 4 --steps 512` and a
+different output directory. The smoke run is not a performance estimate.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run --frozen --extra batting python -m humanoid_wbc.tasks.batting_aim --workers 6 --output artifacts/aim-study
+uv run --frozen --extra batting python -m humanoid_wbc.tasks.batting_figures artifacts/figures --aim-summary artifacts/aim-study/summary.json
+uv run --frozen --extra batting mjpython -m humanoid_wbc.simulation.viewer --task batting --aim --trial 3
+uv run --frozen --extra batting mjpython -m humanoid_wbc.simulation.viewer --task batting --aim --trial 3 --checkpoint artifacts/aim-study/aim-210.zip
+```
+
+The viewers run the same pitch with fixed center and live PPO inference.
+`--trial 0` is seed 42000; use 0–511 for the published set. A logged
+`options` array is ordered −8, 0, +8 mm; `actions` contains zero-based
+indices, not distances. A null observation means the planner never
+committed. The single no-choice outcome is repeated in the three slots,
+not counted as three pitches.
 
 The evaluation design was inspired by [Pioneer's bimanual badminton
 study](https://pioneerhumanoid.ca/blog/badminton-bimanual-rl/). Here the
