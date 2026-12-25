@@ -76,6 +76,9 @@ class EstimatedExperiment:
             c.core.reference[c.arm_ids]=(1-blend)*c.initial[c.arm_ids]+blend*c.goal[c.arm_ids]
         return c.core.solve(c.data)
 
+    def _advance_plant(self):
+        mujoco.mj_step(self.model,self.data)
+
     def step(self):
         m=self.model;d=self.data
         try:
@@ -111,7 +114,7 @@ class EstimatedExperiment:
                 self.rows.append([d.time,*position,*velocity,*angle,*np.sqrt(np.maximum(0,np.diag(cov)[:9])),
                                   *state.bg,*state.ba,filt.nis[-1] if filt.nis else 0.,filt.accepted,filt.rejected,
                                   *state.p,*truth.position,*state.q,*truth.qpos[3:7],yaw_error(state.r,truth.rotation)])
-            mujoco.mj_step(m,d);mujoco.mj_forward(m,d);self.step_count+=1
+            self._advance_plant();mujoco.mj_forward(m,d);self.step_count+=1
             if not all(np.isfinite(x).all() for x in (d.qpos,d.qvel,d.qacc)) or any(w.number for w in d.warning):
                 raise RuntimeError('Simulator numerical failure')
             if abs(d.time-self.step_count*m.opt.timestep)>1e-7:raise RuntimeError('Simulation clock reset')

@@ -4,6 +4,7 @@ from time import perf_counter
 import numpy as np
 
 from ..control.balance import BalancePlanner
+from ..control.disturbance import DisturbanceObserver
 from ..control.motion import MotionPlanner, Pose, Status, TaskGoal, hand_pose
 from ..estimation.so3 import exp, log
 from ..kinematics.jacobian import site_jacobian
@@ -14,16 +15,19 @@ from ..telemetry.files import write_json
 class MotionExperiment(EstimatedExperiment):
     scenarios = ('both', 'static', 'moving', 'cancel', 'stand', 'unreachable')
 
-    def __init__(self, scenario, seed=42):
+    def __init__(self, scenario, seed=42, *, compensate=False):
         if scenario not in self.scenarios:
             raise ValueError('Unknown motion scenario')
         self.scenario = scenario
+        self.compensate = compensate
         super().__init__(seed=seed)
 
     def reset(self):
         super().reset()
         core = self.feedback.core
         core.balance = BalancePlanner('mpc', core.com_reference)
+        if self.compensate:
+            core.observer = DisturbanceObserver()
         self.planner = MotionPlanner(self.feedback.model)
         core.motion = self.planner
         left, right = (hand_pose(self.feedback.data, side) for side in ('left','right'))

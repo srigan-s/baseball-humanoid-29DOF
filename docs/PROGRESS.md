@@ -356,3 +356,14 @@ An early cancellation that removed the hand task hit the WBC iteration cap
 at 1.52 s (seed 42); the replacement preserves command derivatives and keeps
 the task active. See [design and results](math/M10.md) and
 [per-trial evidence](experiments/m10_motion.json). M11 not started.
+
+## M11 validation
+
+Added a bounded horizontal acceleration observer before the constrained WBC
+solve. `uv run pytest -q` passed 123 tests and `ctest --test-dir build
+--output-on-failure` passed 9/9. Reproduce the 70 held-out trials with
+`uv run humanoid-wbc benchmark --scenario disturbance --seed 100 --seeds 5`.
+Both modes recovered 33/35 each. Moderate push tracking improved with slightly
+higher torque RMS; 15 N survivor settling slowed. See [derivation and
+trade-offs](math/M11.md) and [summary](experiments/m11_disturbance.json).
+No online parameter identification or hardware deployment. M12 not started.

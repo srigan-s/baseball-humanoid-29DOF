@@ -18,6 +18,8 @@ class WholeBodyQP:
         self.hand_reference=None
         self.balance=None
         self.motion=None
+        self.observer=None
+        self.predicted_acceleration=None
         self.last=None
         self.status='not run'
         self.residual=np.inf
@@ -57,6 +59,9 @@ class WholeBodyQP:
         if self.balance is not None:
             xy=data.subtree_com[m.body('pelvis').id,:2]
             com_acc[:2]=self.balance.acceleration(data.time,xy,jcom[:2]@data.qvel)-comdot[:2]
+        if self.observer is not None:
+            com_acc[:2] -= self.observer.update(data.time, jcom[:2]@data.qvel,
+                                                self.predicted_acceleration)
         H[:n,:n]+=100*jcom.T@jcom
         linear[:n]-=100*jcom.T@com_acc
         if self.hand_reference is not None:
@@ -111,4 +116,6 @@ class WholeBodyQP:
         self.residual=float(max(np.max(l-values),np.max(values-h),0))
         if not np.isfinite(x).all() or self.residual>0.005:raise RuntimeError('Standing QP residual rejected')
         self.last=x.copy()
+        if self.observer is not None:
+            self.predicted_acceleration = jcom[:2]@x[:n] + comdot[:2]
         return np.clip(x[n:n+u],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])

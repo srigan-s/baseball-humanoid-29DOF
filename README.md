@@ -3,12 +3,23 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M10 fixed-foot motion planning passed all 15 simulated
-static, moving-target and two-hand reaches. Five unreachable goals were
-rejected and five interrupted reaches transitioned to a hold. M11 has not
-started. See [M10 results and limits](docs/math/M10.md),
+**Current status:** M11 adds opt-in disturbance compensation. In paired
+simulation trials it reduced average CoM tracking error during moderate
+push trials, but did not improve the 15 N recovery rate. M12 has not started.
+See [M11 results and limits](docs/math/M11.md), [M10 motion](docs/math/M10.md),
 [M9 balance design](docs/math/M9.md) and
 [M8 estimator validation](docs/PROGRESS.md#m8-validation).
+
+## Watch M11 in 3D
+
+Press **B** during standing to apply a 5 N simulated push. The overlay shows
+estimated horizontal acceleration mismatch. Omit `--observer` for the fixed
+controller. The interactive push lasts 100 ms; the benchmark uses 200 ms.
+
+```sh
+uv run mjpython -m humanoid_wbc.simulation.viewer --task motion --scenario stand --observer
+uv run humanoid-wbc benchmark --scenario disturbance --seed 100 --seeds 5
+```
 
 ## Watch M10 in 3D
 

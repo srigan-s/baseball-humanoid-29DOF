@@ -34,8 +34,12 @@ def overlay(e, paused, pushing):
     slip = np.linalg.norm(e.data.site_xpos[core.sites,:2]-e.truth_initial_feet[:,:2],axis=1).max()
     com = e.data.body('pelvis').subtree_com[:2]
     error = np.linalg.norm(com-core.com_reference[:2])
-    lines = [f'M10  |  {e.scenario}  |  {e.data.time:.2f} s  |  {status}',
+    mode = 'M11' if core.observer is not None else 'M10'
+    lines = [f'{mode}  |  {e.scenario}  |  {e.data.time:.2f} s  |  {status}',
              f'CoM error {1000*error:.2f} mm   Foot slip {1000*slip:.2f} mm']
+    if core.observer is not None:
+        x,y = core.observer.estimate
+        lines.append(f'Estimated disturbance XY: {x:+.3f}, {y:+.3f} m/s^2')
     for side, path in e.planner.paths.items():
         position = e.data.site(side+'_hand').xpos
         tracking = np.linalg.norm(position-path.curve(e.planner.elapsed(e.data.time))[:3])
@@ -58,8 +62,8 @@ def _camera(cam, close, scenario):
         cam.distance = .42 if single else 1.
 
 
-def show_motion(scenario, paused, duration):
-    e = MotionExperiment(scenario)
+def show_motion(scenario, paused, duration, compensate=False):
+    e = MotionExperiment(scenario, compensate=compensate)
     keys = queue.SimpleQueue()
     help_text = ('P pause   R replay   N next scenario   Z zoom   B push\n'
                  'Hands: orange goal / cyan path / green actual\n'

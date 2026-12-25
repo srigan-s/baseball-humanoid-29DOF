@@ -13,6 +13,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion"], default="fixed-base-reach")
     parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
+    parser.add_argument("--observer", action="store_true", help="Enable M11 compensation in motion mode")
     parser.add_argument("--trial", type=int, default=0)
     parser.add_argument("--gravity-compensation", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--config", type=Path)
@@ -27,10 +28,10 @@ def main() -> None:
         if args.config or args.trial or args.estimator == "imu" or args.estimator_backend != "python":
             parser.error("Motion uses the benchmark's Python ESKF and standard configuration")
         from .motion_viewer import show_motion
-        show_motion(args.scenario or "both", args.start_paused, args.duration)
+        show_motion(args.scenario or "both", args.start_paused, args.duration, args.observer)
         return
-    if args.scenario:
-        parser.error("--scenario requires --task motion")
+    if args.scenario or args.observer:
+        parser.error("--scenario and --observer require --task motion")
     if args.estimator != "oracle":
         if args.task not in ("stand", "reach"):
             parser.error("Estimated feedback supports stand/reach only")

@@ -21,7 +21,7 @@ def main() -> None:
     demo.add_argument("--estimator", choices=["oracle","imu","eskf"], default="oracle")
     demo.add_argument("--estimator-config", type=Path)
     benchmark = commands.add_parser("benchmark")
-    benchmark.add_argument("--scenario", choices=["push-recovery","estimation","balance","motion"], required=True)
+    benchmark.add_argument("--scenario", choices=["push-recovery","estimation","balance","motion","disturbance"], required=True)
     benchmark.add_argument("--seed", type=int, default=0)
     benchmark.add_argument("--config", type=Path)
     benchmark.add_argument("--seeds", type=int)
@@ -29,10 +29,13 @@ def main() -> None:
     benchmark.add_argument("--output", type=Path, default=Path("artifacts/m6"))
     args = parser.parse_args()
     if args.command == "benchmark":
-        if args.scenario in ("balance","motion"):
+        if args.scenario in ("balance","motion","disturbance"):
             if args.config or args.backend != "python":
-                parser.error("Balance and motion use the standard Python ESKF configuration")
-            if args.scenario == "motion":
+                parser.error("This benchmark uses the standard Python ESKF configuration")
+            if args.scenario == "disturbance":
+                from .tasks.disturbance import benchmark as evaluate
+                default = Path("artifacts/m11")
+            elif args.scenario == "motion":
                 from .tasks.motion import benchmark as evaluate
                 default = Path("artifacts/m10")
             else:
