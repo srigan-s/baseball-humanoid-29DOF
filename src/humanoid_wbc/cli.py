@@ -21,7 +21,7 @@ def main() -> None:
     demo.add_argument("--estimator", choices=["oracle","imu","eskf"], default="oracle")
     demo.add_argument("--estimator-config", type=Path)
     benchmark = commands.add_parser("benchmark")
-    benchmark.add_argument("--scenario", choices=["push-recovery","estimation"], required=True)
+    benchmark.add_argument("--scenario", choices=["push-recovery","estimation","balance"], required=True)
     benchmark.add_argument("--seed", type=int, default=0)
     benchmark.add_argument("--config", type=Path)
     benchmark.add_argument("--seeds", type=int)
@@ -29,13 +29,20 @@ def main() -> None:
     benchmark.add_argument("--output", type=Path, default=Path("artifacts/m6"))
     args = parser.parse_args()
     if args.command == "benchmark":
+        if args.scenario == "balance":
+            if args.config or args.backend != "python":
+                parser.error("Balance uses the standard Python ESKF configuration")
+            from .tasks.balance import benchmark as evaluate
+            output = args.output if args.output != Path("artifacts/m6") else Path("artifacts/m9")
+            print(json.dumps(evaluate(output, 5 if args.seeds is None else args.seeds, args.seed), indent=2))
+            return
         if args.scenario == "estimation":
             from .tasks.estimation import benchmark as evaluate
             output = args.output if args.output != Path("artifacts/m6") else Path("artifacts/m8/benchmark")
             print(json.dumps(evaluate(output, args.config, args.seeds, args.seed, args.backend), indent=2))
             return
         if args.seeds is not None or args.backend != "python":
-            parser.error("--seeds/--backend apply to the estimation benchmark; push-recovery uses its YAML config")
+            parser.error("push-recovery uses its YAML config instead of --seeds/--backend")
         from .tasks.push_recovery import run
         print(json.dumps(run(args.output, args.config, args.seed), indent=2))
         return

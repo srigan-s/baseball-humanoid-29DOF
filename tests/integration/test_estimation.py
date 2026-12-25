@@ -5,6 +5,16 @@ from humanoid_wbc.estimation.eskf import ESKF
 from humanoid_wbc.estimation.so3 import exp
 from humanoid_wbc.estimation.cpp_eskf import CppESKF
 from humanoid_wbc.simulation.estimated import EstimatedExperiment,estimator_config,yaw_error
+from humanoid_wbc.tasks.balance import trial
+
+
+def test_mpc_estimated_feedback_recovers_planted_push():
+    result=trial('mpc',42,5.)
+    assert result['completed'] and result['recovery_s'] is not None
+    assert result['max_slip_m'] < .02
+    assert result['min_command_margin_m'] >= 0
+    assert len(result['solves']) == 100
+    assert all(s['feasible'] for s in result['solves'])
 
 
 def test_initial_encoder_is_not_an_independent_contact_update():

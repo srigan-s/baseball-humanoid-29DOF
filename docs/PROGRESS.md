@@ -332,3 +332,14 @@ Silicon). These are kernel timings, not control-loop deadlines.
 
 [Campaign](experiments/m8_campaign.json) · [Replay](experiments/m8_replay.json) ·
 [Latency percentiles](experiments/m8_kernels.json) · [Derivation and limitations](math/eskf.md)
+
+## M9 validation
+
+Implemented bounded LQR and sparse receding-horizon CoP control on the same
+estimated-state WBC. `uv run pytest -q` passed 104 tests, including analytic
+prediction, support containment, saturation, rejected solves and push recovery.
+Run `uv run humanoid-wbc benchmark --scenario balance --seed 42 --seeds 5`
+to regenerate `artifacts/m9/{trials,summary}.json`. Both controllers completed
+standing and 5 N pushes; at 15 N only 3/5 MPC and 1/5 LQR trials recovered.
+All 30 N trials stopped at the WBC iteration limit. See [design and measured
+limits](math/M9.md) and [summary](experiments/m9_balance.json). M10 not started.

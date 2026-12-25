@@ -14,6 +14,7 @@ class WholeBodyQP:
         self.scratch=mujoco.MjData(model)
         self.com_reference=data.subtree_com[model.body('pelvis').id].copy()
         self.hand_reference=None
+        self.balance=None
         self.last=None
         self.status='not run'
         self.residual=np.inf
@@ -49,6 +50,9 @@ class WholeBodyQP:
         H[:n,:n]+=np.diag(weights)
         linear[:n]-=weights*desired
         com_acc=60*(self.com_reference-data.subtree_com[m.body('pelvis').id])-15*jcom@data.qvel-comdot
+        if self.balance is not None:
+            xy=data.subtree_com[m.body('pelvis').id,:2]
+            com_acc[:2]=self.balance.acceleration(data.time,xy,jcom[:2]@data.qvel)-comdot[:2]
         H[:n,:n]+=100*jcom.T@jcom
         linear[:n]-=100*jcom.T@com_acc
         if self.hand_reference is not None:

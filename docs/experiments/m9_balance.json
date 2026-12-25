@@ -1,0 +1,165 @@
+{
+  "seed_start": 42,
+  "horizon": 20,
+  "dt_s": 0.04,
+  "tolerance": 1e-06,
+  "summary": [
+    {
+      "mode": "lqr",
+      "force_n": 0.0,
+      "trials": 5,
+      "completed": 5,
+      "failures": {},
+      "observed_fall_rate": 0.0,
+      "recovered": 0,
+      "mean_recovery_s": null,
+      "statuses": {},
+      "mean_com_rmse_m": 0.0004837982871949352,
+      "peak_torso_tilt_rad": 0.001993514598643352,
+      "min_command_margin_m": 0.035607869637554454,
+      "max_slip_m": 0.0004324024252868552
+    },
+    {
+      "mode": "mpc",
+      "force_n": 0.0,
+      "trials": 5,
+      "completed": 5,
+      "failures": {},
+      "observed_fall_rate": 0.0,
+      "recovered": 0,
+      "mean_recovery_s": null,
+      "statuses": {
+        "solved": 500
+      },
+      "mean_com_rmse_m": 0.000505862769058954,
+      "peak_torso_tilt_rad": 0.0019977232605597273,
+      "min_command_margin_m": 0.035598108506324826,
+      "max_slip_m": 0.0004323122061567995,
+      "feasible_rate": 1.0,
+      "mean_iterations": 25.3,
+      "solve_us_p50_p95_p99": [
+        58.125,
+        64.50415,
+        114.64040999999999
+      ]
+    },
+    {
+      "mode": "lqr",
+      "force_n": 5.0,
+      "trials": 5,
+      "completed": 5,
+      "failures": {},
+      "observed_fall_rate": 0.0,
+      "recovered": 5,
+      "mean_recovery_s": 6.661338147750939e-16,
+      "statuses": {},
+      "mean_com_rmse_m": 0.0005724434206339315,
+      "peak_torso_tilt_rad": 0.003677208302669186,
+      "min_command_margin_m": 0.02770257751726913,
+      "max_slip_m": 0.0004625811104320021
+    },
+    {
+      "mode": "mpc",
+      "force_n": 5.0,
+      "trials": 5,
+      "completed": 5,
+      "failures": {},
+      "observed_fall_rate": 0.0,
+      "recovered": 5,
+      "mean_recovery_s": 0.0012000000000006671,
+      "statuses": {
+        "solved": 500
+      },
+      "mean_com_rmse_m": 0.000613053706108874,
+      "peak_torso_tilt_rad": 0.003813183301742309,
+      "min_command_margin_m": 0.028684600471030004,
+      "max_slip_m": 0.0004655235170381393,
+      "feasible_rate": 1.0,
+      "mean_iterations": 26.4,
+      "solve_us_p50_p95_p99": [
+        58.583,
+        109.67849999999999,
+        124.84757999999998
+      ]
+    },
+    {
+      "mode": "lqr",
+      "force_n": 15.0,
+      "trials": 5,
+      "completed": 1,
+      "failures": {
+        "Measured double-support pressure unavailable": 1,
+        "Standing QP: maximum iterations reached": 3
+      },
+      "observed_fall_rate": 0.0,
+      "recovered": 1,
+      "mean_recovery_s": 0.0400000000000007,
+      "statuses": {},
+      "mean_com_rmse_m": 0.0011214195507635416,
+      "peak_torso_tilt_rad": 0.009180172613128541,
+      "min_command_margin_m": 0.037142165782930656,
+      "max_slip_m": 0.0006359974170231284
+    },
+    {
+      "mode": "mpc",
+      "force_n": 15.0,
+      "trials": 5,
+      "completed": 3,
+      "failures": {
+        "Measured double-support pressure unavailable": 2
+      },
+      "observed_fall_rate": 0.0,
+      "recovered": 3,
+      "mean_recovery_s": 0.04933333333333404,
+      "statuses": {
+        "solved": 356
+      },
+      "mean_com_rmse_m": 0.0010435203388212567,
+      "peak_torso_tilt_rad": 0.01029702869935052,
+      "min_command_margin_m": 0.03715520238710199,
+      "max_slip_m": 0.0006497975085326369,
+      "feasible_rate": 1.0,
+      "mean_iterations": 27.668539325842698,
+      "solve_us_p50_p95_p99": [
+        57.75,
+        113.44775,
+        208.57239999999982
+      ]
+    },
+    {
+      "mode": "lqr",
+      "force_n": 30.0,
+      "trials": 5,
+      "completed": 0,
+      "failures": {
+        "Standing QP: maximum iterations reached": 5
+      },
+      "observed_fall_rate": 0.0,
+      "recovered": 0,
+      "mean_recovery_s": null,
+      "statuses": {}
+    },
+    {
+      "mode": "mpc",
+      "force_n": 30.0,
+      "trials": 5,
+      "completed": 0,
+      "failures": {
+        "Standing QP: maximum iterations reached": 5
+      },
+      "observed_fall_rate": 0.0,
+      "recovered": 0,
+      "mean_recovery_s": null,
+      "statuses": {
+        "solved": 135
+      },
+      "feasible_rate": 1.0,
+      "mean_iterations": 27.962962962962962,
+      "solve_us_p50_p95_p99": [
+        57.125,
+        112.8873,
+        116.67728
+      ]
+    }
+  ]
+}

@@ -3,11 +3,15 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M0–M8 validated in simulation. Contact-aided feedback passed
-all 15 planted-foot standing, reaching and 5 N push trials. Long pressure and IMU
-outages stopped feedback rather than demonstrating continued balance. M9 has
-not started. See [M8 results and reproduction](docs/PROGRESS.md#m8-validation)
-and [estimator design](docs/math/eskf.md).
+**Current status:** M9 constrained balance control is implemented in simulation.
+Both bounded LQR and MPC recovered all five 5 N pushes. At 15 N, MPC recovered
+three of five versus one for LQR; neither completed a 30 N trial. M10 has not
+started. See [M9 design and limits](docs/math/M9.md) and
+[M8 estimator validation](docs/PROGRESS.md#m8-validation).
+
+```sh
+uv run humanoid-wbc benchmark --scenario balance --seed 42 --seeds 5
+```
 
 # Optional C++17 core — M7
 
@@ -92,8 +96,8 @@ maximum foot slip was about 1.2 mm. All 56 tests passed. See
 
 M0, M1 and M2 are implemented: a pinned Unitree G1 MuJoCo model, tested
 kinematics/IK, fixed-base reaching, torque PD with gravity compensation, and
-an isolated LIPM/LQR balance experiment. Full floating-base whole-body control,
-force allocation and humanoid push recovery are future milestones.
+an isolated LIPM/LQR balance experiment. This section records the original
+foundation tests, not the later full-body balance benchmarks.
 
 Final verification: **42 tests passed**; both live MuJoCo task viewers launched
 successfully on this Apple Silicon Mac.
