@@ -1,0 +1,76 @@
+{
+  "config": {
+    "seed": 210,
+    "n_steps": 4,
+    "batch_size": 4,
+    "n_epochs": 3,
+    "device": "cpu",
+    "gamma": 1.0
+  },
+  "steps": 8,
+  "bounds": [
+    0.008,
+    0.004,
+    0.003,
+    0.015,
+    0.02
+  ],
+  "episodes": [
+    {
+      "seed": 2693,
+      "speed": 1.2757235336557267,
+      "reward": 4.106819315435579,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 7218,
+      "speed": 1.2380958761701188,
+      "reward": 4.309105789031913,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 8470,
+      "speed": 1.1821776204885723,
+      "reward": 4.086165141311029,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 6167,
+      "speed": 1.2592644829661932,
+      "reward": 3.9775345788706398,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 60,
+      "speed": 1.244586720014819,
+      "reward": -2.131257079842995,
+      "passed": false,
+      "failure": "Double-support corner contact assumption lost"
+    },
+    {
+      "seed": 4115,
+      "speed": 1.2933612225674334,
+      "reward": 4.167163710959292,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 8488,
+      "speed": 1.2224965819104823,
+      "reward": 4.117787958812493,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 6240,
+      "speed": 1.3113160546571658,
+      "reward": 3.7742531305946567,
+      "passed": true,
+      "failure": null
+    }
+  ]
+}

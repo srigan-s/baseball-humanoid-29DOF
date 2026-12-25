@@ -1,0 +1,112 @@
+"""Optional CPU PPO. One pre-commit residual decision per physical episode."""
+import argparse
+from pathlib import Path
+
+import gymnasium as gym
+import mujoco
+import numpy as np
+
+from ..estimation.fusion import SensorFusion
+from ..estimation.sensors import SyntheticSensors
+from ..estimation.so3 import quaternion
+from ..kinematics.jacobian import site_jacobian
+from ..simulation.batting import Pitched, Pitch, PLATE
+from ..simulation.estimated import estimator_config
+from ..telemetry.files import write_json
+from .batting import evaluate
+
+
+BOUNDS = np.array([.008, .004, .003, .015, .02])
+
+
+def observe(scene, seed):
+    """Collect a causal 140 ms sensor prefix, then reconstruct barrel FK."""
+    cfg = estimator_config()
+    sensors = SyntheticSensors(scene.model, cfg['sensors'], seed)
+    fusion = SensorFusion(cfg)
+    for _ in range(140):
+        d = scene.data
+        fusion.receive(sensors.sample(scene.model, d), d.time)
+        scene.step()
+    state, _, q, v, feet, omega = fusion.snapshot(scene.data.time)
+    m = scene.robot.model
+    d = mujoco.MjData(m)
+    d.qpos[:7] = np.r_[state.p, state.q]
+    d.qvel[:6] = np.r_[state.v, omega]
+    d.qpos[m.jnt_qposadr[m.actuator_trnid[:, 0]]] = q
+    d.qvel[m.jnt_dofadr[m.actuator_trnid[:, 0]]] = v
+    mujoco.mj_forward(m, d)
+    bat = d.site('bat_target')
+    k = scene.filter
+    hit = k.intercept(PLATE[0], 1.1)
+    return np.r_[q, v, state.q, state.v, feet, k.state, np.sqrt(k.P.diagonal()),
+                 bat.xpos, quaternion(bat.xmat.reshape(3, 3)), site_jacobian(m, d, 'bat_target')@d.qvel,
+                 hit.time-scene.data.time if hit else -1., float(scene.phase != 'READY')].astype(np.float32)
+
+
+def correction(action):
+    action = np.asarray(action, dtype=float)
+    if action.shape != (5,) or not np.isfinite(action).all():
+        raise ValueError('Expected five finite corrections')
+    return np.clip(action, -1, 1)*BOUNDS
+
+
+def reward(result, action):
+    exit_v = result['exit_m_s'] or [0., 0., 0.]
+    contact = result['contact'] is not None and 'SWING' in result['phases']
+    unsafe = sum(result[k] for k in ('fell', 'joint_violation', 'torque_violation', 'self_contact'))
+    return float(2*contact + result['fair'] + exit_v[0] - abs(exit_v[1]) + result['recovered']
+                 - 10*abs(result['timing_error_s'] or 0.) - 3*unsafe - 50*result['peak_slip_m']
+                 - 100*result['peak_grip_m'] - (result['effort'] or 0.) - (result['slew'] or 0.)
+                 - .02*np.mean(np.square(action)) - ('SWING' in result['phases'] and not contact)
+                 - 2*(not result['passed']))
+
+
+class BattingEnv(gym.Env):
+    def __init__(self):
+        self.observation_space = gym.spaces.Box(-np.inf, np.inf, (94,), dtype=np.float32)
+        self.action_space = gym.spaces.Box(-1., 1., (5,), dtype=np.float32)
+        self.history = []
+        self.scene = None
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed)
+        key = int(self.np_random.integers(0, 10000))
+        self.scene = Pitched(Pitch(speed=self.np_random.uniform(1.18, 1.32)), key, 'learned')
+        obs = observe(self.scene, key)
+        return obs, {'pitch_seed': key}
+
+    def step(self, action):
+        if self.scene is None:
+            raise RuntimeError('Reset before taking a residual action')
+        scene = self.scene
+        scene.residual = correction(action)
+        result = evaluate(scene, 2.76)
+        score = reward(result, scene.residual/BOUNDS)
+        self.history.append(dict(seed=scene.seed, speed=scene.pitch.speed, reward=score,
+                                 passed=result['passed'], failure=result['failure']))
+        self.scene = None
+        return np.zeros(94, dtype=np.float32), score, True, False, {'passed': result['passed']}
+
+
+def train(output, seed, steps):
+    from stable_baselines3 import PPO
+    if steps < 4 or steps % 4:
+        raise ValueError('Use a positive multiple of four episodes')
+    env = BattingEnv()
+    config = dict(seed=seed, n_steps=4, batch_size=4, n_epochs=3, device='cpu', gamma=1.)
+    model = PPO('MlpPolicy', env, **config)
+    output.mkdir(parents=True, exist_ok=True)
+    model.learn(total_timesteps=steps)
+    model.save(output/'policy.zip')
+    write_json(output/'learning.json', dict(config=config, steps=steps, bounds=BOUNDS.tolist(),
+                                           episodes=env.history))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, default=Path('artifacts/m21'))
+    parser.add_argument('--seed', type=int, default=210)
+    parser.add_argument('--steps', type=int, default=8)
+    args = parser.parse_args()
+    train(args.output, args.seed, args.steps)

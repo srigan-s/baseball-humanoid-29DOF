@@ -1,5 +1,13 @@
 # Progress
 
+## M21 — bounded CPU PPO pilot
+
+Eight simulated training episodes, seven successful. On three unseen
+validation pitches both unchanged MPC and the restored residual policy
+passed 2/3. Both stopped on seed 11001 for foot contact loss. No
+demonstrated improvement. [Training](experiments/m21/learning.json) ·
+[Validation](experiments/m21/validation.json).
+
 ## M20 — slow whole-body stroke
 
 Added a barrel twist objective, waist/hip counter-rotation, knee and ankle

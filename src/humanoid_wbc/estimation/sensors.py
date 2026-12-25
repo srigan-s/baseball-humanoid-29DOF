@@ -35,12 +35,16 @@ class SensorPacket:
 
 def load_sensor_model():
     tree=ET.fromstring(variant_xml('floating-torque'))
+    add_estimator_imu(tree)
+    return mujoco.MjModel.from_xml_string(ET.tostring(tree,encoding='unicode'))
+
+
+def add_estimator_imu(tree):
     pelvis=tree.find(".//body[@name='pelvis']")
     ET.SubElement(pelvis,'site',name='estimator_imu',pos='0 0 0',quat='1 0 0 0',size='.005')
     sensor=tree.find('sensor')
     ET.SubElement(sensor,'gyro',name='estimator_gyro',site='estimator_imu',noise='0')
     ET.SubElement(sensor,'accelerometer',name='estimator_accel',site='estimator_imu',noise='0')
-    return mujoco.MjModel.from_xml_string(ET.tostring(tree,encoding='unicode'))
 
 
 class SyntheticSensors:

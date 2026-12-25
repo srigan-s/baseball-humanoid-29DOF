@@ -1,0 +1,58 @@
+{
+  "trials": [
+    {
+      "mode": "mpc",
+      "seed": 11000,
+      "speed": 1.19,
+      "passed": true,
+      "fair": true,
+      "reward": 4.154514358242177,
+      "failure": null
+    },
+    {
+      "mode": "learned",
+      "seed": 11000,
+      "speed": 1.19,
+      "passed": true,
+      "fair": true,
+      "reward": 4.188627715460682,
+      "failure": null
+    },
+    {
+      "mode": "mpc",
+      "seed": 11001,
+      "speed": 1.27,
+      "passed": false,
+      "fair": false,
+      "reward": -2.1259263598992013,
+      "failure": "Double-support corner contact assumption lost"
+    },
+    {
+      "mode": "learned",
+      "seed": 11001,
+      "speed": 1.27,
+      "passed": false,
+      "fair": false,
+      "reward": -2.1258682587636804,
+      "failure": "Double-support corner contact assumption lost"
+    },
+    {
+      "mode": "mpc",
+      "seed": 11002,
+      "speed": 1.33,
+      "passed": true,
+      "fair": true,
+      "reward": 4.052455777422929,
+      "failure": null
+    },
+    {
+      "mode": "learned",
+      "seed": 11002,
+      "speed": 1.33,
+      "passed": true,
+      "fair": true,
+      "reward": 4.08860073264418,
+      "failure": null
+    }
+  ]
+}

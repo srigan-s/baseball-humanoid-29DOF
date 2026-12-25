@@ -16,6 +16,21 @@ dependencies = [
     "scipy>=1.17.1",
 ]
 
+[project.optional-dependencies]
+batting = [
+    "gymnasium==1.4.0",
+    "stable-baselines3==2.9.2",
+    "torch==2.16.0",
+]
+
+[tool.uv.sources]
+torch = [{ index = "torch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "torch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [project.scripts]
 humanoid-wbc = "humanoid_wbc.cli:main"
 

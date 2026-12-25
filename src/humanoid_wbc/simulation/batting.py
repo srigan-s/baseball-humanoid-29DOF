@@ -1,6 +1,6 @@
 """Torque-driven, contact-only batting with a free bat and ball."""
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy as np
@@ -9,7 +9,8 @@ from .grip import GripExperiment, grip_xml
 from ..control.grip import GripMotion, GRASPS
 from ..control.motion import Pose, TrajectoryPoint, quintic
 from ..control.balance import BalancePlanner
-from ..control.interception import intercept, Plan
+from ..control.interception import feasible, intercept, Plan
+from ..estimation.sensors import add_estimator_imu
 from ..estimation.ball import BallFilter
 from .ball_sensor import BallSensor
 
@@ -25,6 +26,7 @@ class Swing(GripMotion):
         self.duration = .65
         self.recovery = 1.
         self.whole_body = False
+        self.yaw_scale = .35
         self.blend = quintic(np.zeros(1), np.ones(1), np.zeros(1), np.zeros(1), 1.)
         self.back = np.array([0., 0., 0., 0., -.06, 0.])
         self.end = np.array([0., 0., 0., 0., .14, 0.])
@@ -54,7 +56,7 @@ class Swing(GripMotion):
                 left.velocity+np.r_[tangent, np.zeros(3)],
                 left.acceleration+np.r_[np.cross(alpha, offset)+np.cross(omega, tangent), np.zeros(3)])
             tilt = self.reference(data.time)[0][4]
-            for name, scale in [('waist_yaw', .35), ('left_hip_yaw', -.12), ('right_hip_yaw', -.12),
+            for name, scale in [('waist_yaw', self.yaw_scale), ('left_hip_yaw', -.12), ('right_hip_yaw', -.12),
                                 ('left_knee', .12), ('right_knee', .12),
                                 ('left_ankle_pitch', -.06), ('right_ankle_pitch', -.06)]:
                 index = self.model.joint(name+'_joint').qposadr[0]
@@ -67,6 +69,7 @@ class Batting(GripExperiment):
 
     def scene(self, c):
         root = grip_xml(c)
+        add_estimator_imu(root)
         world = root.find('worldbody')
         ball = ET.SubElement(world, 'body', name='baseball', pos=' '.join(map(str, PLATE)))
         ET.SubElement(ball, 'freejoint', name='ball_free')
@@ -133,7 +136,6 @@ class Pitched(Batting):
         super().__init__()
 
     def scene(self, c):
-        from dataclasses import replace
         root = super().scene(replace(c, bat_mass_kg=c.bat_mass_kg*self.pitch.mass_scale))
         root.remove(root.find('contact'))
         world = root.find('worldbody')
@@ -157,6 +159,8 @@ class Pitched(Batting):
         self.swing.start = np.inf
         self.plan = self.proposal = None
         self.estimation = []
+        self.residual = np.zeros(5)
+        self.residual_rejected = False
         if self.mode in ('mpc', 'learned'):
             self.controller.balance = BalancePlanner('mpc', self.controller.com_reference)
             self.swing.whole_body = True
@@ -164,6 +168,19 @@ class Pitched(Batting):
             self.commit(Plan(.92-self.swing.windup-.55*self.swing.duration, .92, 0., .06, 0.))
 
     def commit(self, plan):
+        if self.mode == 'learned':
+            dt, dy, angle, duration, yaw = self.residual
+            candidate = replace(plan, start=plan.start+dt-.55*duration,
+                                lateral=float(np.clip(plan.lateral+dy, -.012, .012)),
+                                angle=float(np.clip(plan.angle+angle, .05, .07)))
+            self.swing.duration += duration
+            if candidate.start >= self.data.time and feasible(
+                    self.swing, candidate, self.data.body('pelvis').subtree_com):
+                plan = candidate
+                self.swing.yaw_scale += yaw
+            else:
+                self.swing.duration -= duration
+                self.residual_rejected = True
         self.plan = plan
         self.swing.start = plan.start
         self.swing.back[1] = self.swing.end[1] = plan.lateral
