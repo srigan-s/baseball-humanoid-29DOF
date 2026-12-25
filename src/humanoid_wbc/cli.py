@@ -21,7 +21,7 @@ def main() -> None:
     demo.add_argument("--estimator", choices=["oracle","imu","eskf"], default="oracle")
     demo.add_argument("--estimator-config", type=Path)
     benchmark = commands.add_parser("benchmark")
-    benchmark.add_argument("--scenario", choices=["push-recovery","estimation","balance"], required=True)
+    benchmark.add_argument("--scenario", choices=["push-recovery","estimation","balance","motion"], required=True)
     benchmark.add_argument("--seed", type=int, default=0)
     benchmark.add_argument("--config", type=Path)
     benchmark.add_argument("--seeds", type=int)
@@ -29,11 +29,16 @@ def main() -> None:
     benchmark.add_argument("--output", type=Path, default=Path("artifacts/m6"))
     args = parser.parse_args()
     if args.command == "benchmark":
-        if args.scenario == "balance":
+        if args.scenario in ("balance","motion"):
             if args.config or args.backend != "python":
-                parser.error("Balance uses the standard Python ESKF configuration")
-            from .tasks.balance import benchmark as evaluate
-            output = args.output if args.output != Path("artifacts/m6") else Path("artifacts/m9")
+                parser.error("Balance and motion use the standard Python ESKF configuration")
+            if args.scenario == "motion":
+                from .tasks.motion import benchmark as evaluate
+                default = Path("artifacts/m10")
+            else:
+                from .tasks.balance import benchmark as evaluate
+                default = Path("artifacts/m9")
+            output = args.output if args.output != Path("artifacts/m6") else default
             print(json.dumps(evaluate(output, 5 if args.seeds is None else args.seeds, args.seed), indent=2))
             return
         if args.scenario == "estimation":

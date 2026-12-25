@@ -1,8 +1,9 @@
-"""Damped position IK on an explicit scalar-joint subset."""
+"""Damped position or pose IK on an explicit scalar-joint subset."""
 from dataclasses import dataclass
 import mujoco
 import numpy as np
 from .jacobian import site_jacobian
+from ..estimation.so3 import log
 
 
 @dataclass(frozen=True)
@@ -15,7 +16,8 @@ class IKResult:
 
 
 def solve_position_ik(model, q_initial, frame, target, joint_names, *,
-                      damping=0.03, max_step=0.15, tolerance=1e-4, max_iterations=200) -> IKResult:
+                      damping=0.03, max_step=0.15, tolerance=1e-4, max_iterations=200,
+                      orientation=None) -> IKResult:
     target = np.asarray(target, dtype=float)
     q = np.asarray(q_initial, dtype=float).copy()
     if target.shape != (3,) or q.shape != (model.nq,) or not np.isfinite(target).all() or not np.isfinite(q).all():
@@ -33,18 +35,32 @@ def solve_position_ik(model, q_initial, frame, target, joint_names, *,
     q[qids] = np.clip(q[qids], lower, upper)
     data = mujoco.MjData(model)
     site = model.site(frame).id
+    if orientation is not None:
+        orientation = np.asarray(orientation, float)
+        if (orientation.shape != (3,3) or not np.isfinite(orientation).all()
+                or not np.allclose(orientation.T@orientation, np.eye(3), atol=1e-7)
+                or np.linalg.det(orientation) < 0):
+            raise ValueError('Expected SO(3) target')
+
+    def residual():
+        position = target - data.site_xpos[site]
+        if orientation is None:
+            return position
+        return np.r_[position, .2*log(orientation@data.site_xmat[site].reshape(3,3).T)]
+
     reason = "iteration_limit"
     for iteration in range(max_iterations + 1):
         data.qpos[:] = q
         mujoco.mj_forward(model, data)
-        error = target - data.site_xpos[site]
+        error = residual()
         error_norm = float(np.linalg.norm(error))
         if error_norm <= tolerance:
-            return IKResult(q, True, iteration, error_norm, "converged")
+            return IKResult(q, True, iteration, float(np.linalg.norm(error[:3])), "converged")
         if iteration == max_iterations:
             break
-        jac = site_jacobian(model, data, frame)[:3, vids]
-        delta = jac.T @ np.linalg.solve(jac @ jac.T + damping**2 * np.eye(3), error)
+        jac = site_jacobian(model, data, frame)[:len(error), vids]
+        jac[3:] *= .2
+        delta = jac.T @ np.linalg.solve(jac @ jac.T + damping**2 * np.eye(len(error)), error)
         delta *= min(1.0, max_step / max(np.linalg.norm(delta), 1e-15))
         improved = False
         for scale in (1, 0.5, 0.25, 0.125, 0.0625):
@@ -52,11 +68,11 @@ def solve_position_ik(model, q_initial, frame, target, joint_names, *,
             trial[qids] = np.clip(q[qids] + scale * delta, lower, upper)
             data.qpos[:] = trial
             mujoco.mj_forward(model, data)
-            if np.linalg.norm(target - data.site_xpos[site]) < error_norm - 1e-12:
+            if np.linalg.norm(residual()) < error_norm - 1e-12:
                 q = trial
                 improved = True
                 break
         if not improved:
             reason = "stalled_or_unreachable"
             break
-    return IKResult(q, False, iteration, error_norm, reason)
+    return IKResult(q, False, iteration, float(np.linalg.norm(error[:3])), reason)

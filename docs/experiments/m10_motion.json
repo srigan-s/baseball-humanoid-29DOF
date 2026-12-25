@@ -1,0 +1,714 @@
+{
+  "trials": [
+    {
+      "scenario": "static",
+      "seed": 42,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.8312500370666385
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.000892640458133314,
+          "angle_rad": 0.022191792030107793
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0020888895127421994,
+        0.029671134434715685,
+        0.002729474953436255,
+        0.021520971956688253
+      ],
+      "min_modeled_clearance_m": 0.01270260114133931,
+      "max_slip_m": 0.0005321528093761294,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "static",
+      "seed": 43,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.392083083279431
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0007825808236315307,
+          "angle_rad": 0.02357470606144308
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0017800387689906852,
+        0.03049990636087195,
+        0.002431580539391409,
+        0.021715837886848926
+      ],
+      "min_modeled_clearance_m": 0.012703893386929649,
+      "max_slip_m": 0.0005359745542508152,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "static",
+      "seed": 44,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.032500019297004
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0010548242107682355,
+          "angle_rad": 0.019681355108844514
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0019140584063554044,
+        0.027402982135374027,
+        0.0026541860570513396,
+        0.021186998408398803
+      ],
+      "min_modeled_clearance_m": 0.012703844409731158,
+      "max_slip_m": 0.0005261263634077669,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "static",
+      "seed": 45,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.246915970928967
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.001113858227600121,
+          "angle_rad": 0.0217266790435556
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0019243682043921318,
+        0.029294043596820918,
+        0.0025606440339177366,
+        0.021437348832601573
+      ],
+      "min_modeled_clearance_m": 0.012703791811214116,
+      "max_slip_m": 0.000536267861112388,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "static",
+      "seed": 46,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.199957988224924
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0010025483984345874,
+          "angle_rad": 0.021661428274994603
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.00186380588706113,
+        0.02926332883708645,
+        0.0025822417270124267,
+        0.021528885056955337
+      ],
+      "min_modeled_clearance_m": 0.01270252587067583,
+      "max_slip_m": 0.0005282111014670335,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "moving",
+      "seed": 42,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.113249993883073,
+        5.547667038626969,
+        5.2886250196024776,
+        5.337791983038187
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0015812267299878714,
+          "angle_rad": 0.01938723946876171
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.002266932162952625,
+        0.040291334224278996,
+        0.003402096242739216,
+        0.026191519771922068
+      ],
+      "min_modeled_clearance_m": 0.01270260114133931,
+      "max_slip_m": 0.0005543810581851942,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "moving",
+      "seed": 43,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.152917001396418,
+        5.434624967165291,
+        5.553417024202645,
+        5.143290967680514
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0013756039288060514,
+          "angle_rad": 0.018056940447802112
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0020373895989546378,
+        0.04041031937397789,
+        0.0031857158606855493,
+        0.02595967990984594
+      ],
+      "min_modeled_clearance_m": 0.012703893386929649,
+      "max_slip_m": 0.0005618039826454687,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "moving",
+      "seed": 44,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.071874940767884,
+        4.97787503991276,
+        4.8180409939959645,
+        4.91675001103431
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0015032656966277042,
+          "angle_rad": 0.017417779717969224
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0021288365474561397,
+        0.03761207864291177,
+        0.0032378434766570188,
+        0.0256761507227104
+      ],
+      "min_modeled_clearance_m": 0.012703844409731158,
+      "max_slip_m": 0.0005481208287051538,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "moving",
+      "seed": 45,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        4.9627909902483225,
+        4.997458076104522,
+        4.928708076477051,
+        4.781874944455922
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.001608303334347794,
+          "angle_rad": 0.01771920758615216
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.002111190854354409,
+        0.039385791374455074,
+        0.0032071128853871727,
+        0.026021227716350678
+      ],
+      "min_modeled_clearance_m": 0.012703791811214116,
+      "max_slip_m": 0.0005520247508879758,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "moving",
+      "seed": 46,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        5.352874984964728,
+        5.214875098317862,
+        5.320166936144233,
+        4.98237507417798
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0015565211807588688,
+          "angle_rad": 0.019223674159712403
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.002102899148684062,
+        0.040055057683597135,
+        0.003311494875471878,
+        0.025730933309022947
+      ],
+      "min_modeled_clearance_m": 0.01270252587067583,
+      "max_slip_m": 0.0005529081126777045,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "both",
+      "seed": 42,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.537584005855024
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.00494310060512713,
+          "angle_rad": 0.023496286464666463
+        },
+        "right": {
+          "position_m": 0.005344999684608534,
+          "angle_rad": 0.022309749115501244
+        }
+      },
+      "peak_relative_error_m_rad": [
+        0.005986881914463018,
+        0.023320547540821135
+      ],
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.005571960112262927,
+        0.021069901923304376,
+        0.004320720280671383,
+        0.017994717479204943
+      ],
+      "min_modeled_clearance_m": 0.01269471241637013,
+      "max_slip_m": 0.0004497923296464284,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "both",
+      "seed": 43,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.601625005714595
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.005192908976372282,
+          "angle_rad": 0.02424081600633485
+        },
+        "right": {
+          "position_m": 0.005060216860624122,
+          "angle_rad": 0.024911770763623713
+        }
+      },
+      "peak_relative_error_m_rad": [
+        0.006107638249118095,
+        0.023634848274583085
+      ],
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.005467089628498371,
+        0.022335101354686752,
+        0.0042521607851464735,
+        0.0179500645538432
+      ],
+      "min_modeled_clearance_m": 0.012693065936408399,
+      "max_slip_m": 0.00045439350471422694,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "both",
+      "seed": 44,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.198166054673493
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.005322486055784887,
+          "angle_rad": 0.020723500398194945
+        },
+        "right": {
+          "position_m": 0.004887331494245279,
+          "angle_rad": 0.021565652703030007
+        }
+      },
+      "peak_relative_error_m_rad": [
+        0.006004294229358953,
+        0.022946487540579444
+      ],
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.005501258459672008,
+        0.019459621876027674,
+        0.004317386274650268,
+        0.017525755664809097
+      ],
+      "min_modeled_clearance_m": 0.01269329717274345,
+      "max_slip_m": 0.0004505733933474,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "both",
+      "seed": 45,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.582375033758581
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.005302243577053485,
+          "angle_rad": 0.022413910544212177
+        },
+        "right": {
+          "position_m": 0.005031507566225865,
+          "angle_rad": 0.02286480310760661
+        }
+      },
+      "peak_relative_error_m_rad": [
+        0.006034129973901354,
+        0.02326554586321952
+      ],
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.005506254221872174,
+        0.0207237065174909,
+        0.004260674954805394,
+        0.017658794082593746
+      ],
+      "min_modeled_clearance_m": 0.012693339542456272,
+      "max_slip_m": 0.00044995366611733475,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "both",
+      "seed": 46,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        6.662874948233366
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.004980658966067478,
+          "angle_rad": 0.02312339294629124
+        },
+        "right": {
+          "position_m": 0.005419827223523613,
+          "angle_rad": 0.021591210495324233
+        }
+      },
+      "peak_relative_error_m_rad": [
+        0.005869628178475457,
+        0.023332307472589606
+      ],
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.005513876899231553,
+        0.020424816960348948,
+        0.004360476168347932,
+        0.01705642627718702
+      ],
+      "min_modeled_clearance_m": 0.012694522965281035,
+      "max_slip_m": 0.0004472145146532502,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "unreachable",
+      "seed": 42,
+      "status": "rejected",
+      "completed": false,
+      "failure": "Unreachable pose",
+      "planning_ms": [
+        23.21100002154708
+      ],
+      "final": {},
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": null,
+      "min_modeled_clearance_m": null,
+      "max_slip_m": 5.440209961293735e-05,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 0.5000000000000003
+    },
+    {
+      "scenario": "unreachable",
+      "seed": 43,
+      "status": "rejected",
+      "completed": false,
+      "failure": "Unreachable pose",
+      "planning_ms": [
+        20.590290892869234
+      ],
+      "final": {},
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": null,
+      "min_modeled_clearance_m": null,
+      "max_slip_m": 5.431720635776415e-05,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 0.5000000000000003
+    },
+    {
+      "scenario": "unreachable",
+      "seed": 44,
+      "status": "rejected",
+      "completed": false,
+      "failure": "Unreachable pose",
+      "planning_ms": [
+        20.116208004765213
+      ],
+      "final": {},
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": null,
+      "min_modeled_clearance_m": null,
+      "max_slip_m": 5.87198981055825e-05,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 0.5000000000000003
+    },
+    {
+      "scenario": "unreachable",
+      "seed": 45,
+      "status": "rejected",
+      "completed": false,
+      "failure": "Unreachable pose",
+      "planning_ms": [
+        22.47670805081725
+      ],
+      "final": {},
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": null,
+      "min_modeled_clearance_m": null,
+      "max_slip_m": 5.462549064536756e-05,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 0.5000000000000003
+    },
+    {
+      "scenario": "unreachable",
+      "seed": 46,
+      "status": "rejected",
+      "completed": false,
+      "failure": "Unreachable pose",
+      "planning_ms": [
+        22.954749991185963
+      ],
+      "final": {},
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": null,
+      "min_modeled_clearance_m": null,
+      "max_slip_m": 5.5843914187789136e-05,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 0.5000000000000003
+    },
+    {
+      "scenario": "cancel",
+      "seed": 42,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        4.75133303552866,
+        5.231665913015604
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.014879375858252358,
+          "angle_rad": 0.016758089181253336
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0019045484155814421,
+        0.017416846755941354,
+        0.003373473220396375,
+        0.022648461402934878
+      ],
+      "min_modeled_clearance_m": 0.01270260114133931,
+      "max_slip_m": 0.0005763130146684451,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "cancel",
+      "seed": 43,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        4.9849170027300715,
+        5.24158391635865
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.015164955015374005,
+          "angle_rad": 0.017407290350997088
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0015966873398112146,
+        0.017474618986771343,
+        0.00326996304791486,
+        0.02262070799017
+      ],
+      "min_modeled_clearance_m": 0.012703893386929649,
+      "max_slip_m": 0.0005786047561936599,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "cancel",
+      "seed": 44,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        4.871957935392857,
+        5.305249942466617
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.014454962621070508,
+          "angle_rad": 0.014258912571435287
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.001609516288308035,
+        0.01502055877319383,
+        0.003308343706532631,
+        0.022215085266548577
+      ],
+      "min_modeled_clearance_m": 0.012703844409731158,
+      "max_slip_m": 0.0005751662488345298,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "cancel",
+      "seed": 45,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        4.78458299767226,
+        5.216457997448742
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.015237505208610483,
+          "angle_rad": 0.01586584388678495
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0016322418203078128,
+        0.016665421103361645,
+        0.0032819740214852936,
+        0.02256413495106471
+      ],
+      "min_modeled_clearance_m": 0.012703791811214116,
+      "max_slip_m": 0.0005829774561856199,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "cancel",
+      "seed": 46,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        4.879041924141347,
+        5.318042007274926
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.015136130841016013,
+          "angle_rad": 0.015688917384207194
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0016877234244424377,
+        0.017026472226589626,
+        0.0033867934891185533,
+        0.022390279909453473
+      ],
+      "min_modeled_clearance_m": 0.01270252587067583,
+      "max_slip_m": 0.0005698296922593432,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    }
+  ],
+  "completion_rate": {
+    "static": 1.0,
+    "moving": 1.0,
+    "both": 1.0
+  }
+}

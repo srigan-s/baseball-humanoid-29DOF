@@ -3,13 +3,15 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M9 constrained balance control is implemented in simulation.
-Both bounded LQR and MPC recovered all five 5 N pushes. At 15 N, MPC recovered
-three of five versus one for LQR; neither completed a 30 N trial. M10 has not
-started. See [M9 design and limits](docs/math/M9.md) and
+**Current status:** M10 fixed-foot motion planning passed all 15 simulated
+static, moving-target and two-hand reaches. Five unreachable goals were
+rejected and five interrupted reaches transitioned to a hold. M11 has not
+started. See [M10 results and limits](docs/math/M10.md),
+[M9 balance design](docs/math/M9.md) and
 [M8 estimator validation](docs/PROGRESS.md#m8-validation).
 
 ```sh
+uv run humanoid-wbc benchmark --scenario motion --seed 42 --seeds 5
 uv run humanoid-wbc benchmark --scenario balance --seed 42 --seeds 5
 ```
 

@@ -4,6 +4,8 @@ import numpy as np
 import osqp
 from scipy import sparse
 from ..simulation.robot_interface import RobotInterface
+from ..kinematics.jacobian import site_jacobian
+from ..estimation.so3 import log
 
 class WholeBodyQP:
     def __init__(self, model, data):
@@ -15,6 +17,7 @@ class WholeBodyQP:
         self.com_reference=data.subtree_com[model.body('pelvis').id].copy()
         self.hand_reference=None
         self.balance=None
+        self.motion=None
         self.last=None
         self.status='not run'
         self.residual=np.inf
@@ -42,6 +45,7 @@ class WholeBodyQP:
         mass=np.zeros((n,n))
         mujoco.mj_fullM(m,data,mass)
         error=np.zeros(n)
+        points = self.motion.update(data,self.reference) if self.motion is not None else {}
         mujoco.mj_differentiatePos(m,error,1.,data.qpos,self.reference)
         desired=80*error-18*data.qvel
         # Soft posture, base orientation and CoM objectives; hard dynamics.
@@ -65,6 +69,17 @@ class WholeBodyQP:
             target_acc=acceleration+400*(position-data.site_xpos[site])+40*(velocity-hand@data.qvel)-hand_bias
             H[:n,:n]+=200*hand.T@hand
             linear[:n]-=200*hand.T@target_acc
+        for side,point in points.items():
+            frame=side+'_hand'
+            site=data.site(frame)
+            jac=site_jacobian(m,data,frame)
+            bias=(site_jacobian(m,self.scratch,frame)-jac)@data.qvel/eps
+            pose_error=np.r_[point.pose.position-site.xpos,
+                             log(point.pose.rotation@site.xmat.reshape(3,3).T)]
+            target=point.acceleration+400*pose_error+40*(point.velocity-jac@data.qvel)-bias
+            weighted=jac.T*np.array([200.,200.,200.,8.,8.,8.])
+            H[:n,:n]+=weighted@jac
+            linear[:n]-=weighted@target
         H[n:n+u,n:n+u]+=np.eye(u)*1e-4
         H[n+u:,n+u:]+=np.eye(nf)*1e-5
         dynamics=np.c_[mass,-self.B,-j.T]

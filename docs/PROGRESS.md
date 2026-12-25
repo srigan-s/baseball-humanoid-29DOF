@@ -343,3 +343,16 @@ to regenerate `artifacts/m9/{trials,summary}.json`. Both controllers completed
 standing and 5 N pushes; at 15 N only 3/5 MPC and 1/5 LQR trials recovered.
 All 30 N trials stopped at the WBC iteration limit. See [design and measured
 limits](math/M9.md) and [summary](experiments/m9_balance.json). M10 not started.
+
+## M10 validation
+
+Implemented estimated-state pose planning, retiming, online target updates,
+two-hand coordination and checked braking holds. `uv run pytest -q` passed
+113 tests; `ctest --test-dir build --output-on-failure` passed 9/9.
+`uv run humanoid-wbc benchmark --scenario motion --seed 42 --seeds 5`
+regenerates `artifacts/m10/summary.json`. All 15 commanded reaches completed;
+5 unreachable targets were rejected and 5 cancellations held through 5 s.
+An early cancellation that removed the hand task hit the WBC iteration cap
+at 1.52 s (seed 42); the replacement preserves command derivatives and keeps
+the task active. See [design and results](math/M10.md) and
+[per-trial evidence](experiments/m10_motion.json). M11 not started.
