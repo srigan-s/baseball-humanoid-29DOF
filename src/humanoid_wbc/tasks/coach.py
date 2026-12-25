@@ -29,12 +29,35 @@ def select(metrics, strategy='diagnostic'):
                 dominant=dominant, next_cpu_steps=8 if retry else 4, strategy=strategy)
 
 
-def benchmark(run, checkpoint, level, count):
+def agent_plan(metrics, proposal):
+    """Validate an offline agent's JSON proposal before any model is loaded."""
+    baseline = select(metrics, 'fixed')
+    if set(proposal) != {'candidate', 'training_level', 'cpu_steps'}:
+        raise ValueError('Expected only candidate, training_level and cpu_steps')
+    if (any(type(v) is not int for v in proposal.values())
+            or not 2 <= proposal['candidate'] <= baseline['level']
+            or not 2 <= proposal['training_level'] <= baseline['level']
+            or proposal['cpu_steps'] not in (0, 4, 8)):
+        raise ValueError('Proposal outside approved checkpoint, level or CPU budget')
+    return dict(baseline, strategy='agent', **proposal)
+
+
+def benchmark(run, checkpoint, level, count, *, training_level=None, cpu_steps=0):
     from stable_baselines3 import PPO
     from .batting_rl import policy_trial
     if not 1 <= count <= 8 or not 2 <= level <= 8 or not 2 <= checkpoint <= level:
         raise ValueError('Only small validation banks and existing stage checkpoints are supported')
     model = PPO.load(run/f'level-{checkpoint}.zip', device='cpu')
+    if cpu_steps:
+        from .batting_rl import BattingEnv
+        if cpu_steps not in (4, 8) or training_level not in range(2, level+1):
+            raise ValueError('Unapproved CPU experiment')
+        env = BattingEnv(training_level)
+        model.set_env(env)
+        model.set_random_seed(230)
+        model.learn(total_timesteps=cpu_steps)
+        model.save(run/'coach-candidate.zip')
+        write_json(run/'coach-training.json', dict(seed=230, episodes=env.history))
     trials = []
     for i in range(count):
         key, pitch = scenario(level, 'validation', 1000+10*level+i)
@@ -50,13 +73,16 @@ def compare(reference, candidate):
                 failures_after=failures(candidate))
 
 
-def experiment(run, strategy, count):
-    plan = select(read_metrics(run), strategy)
+def experiment(run, strategy, count, proposal=None):
+    metrics = read_metrics(run)
+    plan = select(metrics, strategy) if proposal is None else agent_plan(metrics, proposal)
     before = benchmark(run, plan['reference'], plan['level'], count)
-    after = (before if plan['candidate'] == plan['reference'] else
-             benchmark(run, plan['candidate'], plan['level'], count))
+    steps = plan.get('cpu_steps', 0)
+    after = (before if plan['candidate'] == plan['reference'] and not steps else
+             benchmark(run, plan['candidate'], plan['level'], count,
+                       training_level=plan.get('training_level'), cpu_steps=steps))
     report = dict(plan=plan, comparison=compare(before, after), reference=before, candidate=after)
-    write_json(run/f'coach-{strategy}.json', report)
+    write_json(run/f"coach-{plan['strategy']}.json", report)
     return report['comparison']
 
 
@@ -65,5 +91,7 @@ if __name__ == '__main__':
     parser.add_argument('--run', type=Path, default=Path('artifacts/m22'))
     parser.add_argument('--strategy', choices=['fixed', 'diagnostic'], default='diagnostic')
     parser.add_argument('--count', type=int, default=2)
+    parser.add_argument('--proposal', type=Path, help='Bounded JSON from an offline coach')
     args = parser.parse_args()
-    print(json.dumps(experiment(args.run, args.strategy, args.count), indent=2))
+    proposal = json.loads(args.proposal.read_text()) if args.proposal else None
+    print(json.dumps(experiment(args.run, args.strategy, args.count, proposal), indent=2))

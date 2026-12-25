@@ -1,0 +1,33 @@
+{
+  "seed": 230,
+  "episodes": [
+    {
+      "seed": 5955,
+      "speed": 1.25,
+      "reward": 4.184623164569453,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 82,
+      "speed": 1.25,
+      "reward": 3.9763247705820906,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 8806,
+      "speed": 1.25,
+      "reward": 4.091854225449697,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 5160,
+      "speed": 1.25,
+      "reward": 4.157469417957912,
+      "passed": true,
+      "failure": null
+    }
+  ]
+}
