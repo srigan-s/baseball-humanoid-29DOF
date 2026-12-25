@@ -42,7 +42,7 @@ def add_fingers(wrist, side):
                               solref='.002 1', solimp='.95 .99 .001', rgba='.15 .18 .22 1')
 
 
-def grip_model(physics):
+def grip_xml(physics):
     root = ET.fromstring(variant_xml('floating-torque'))
     root.remove(root.find('keyframe'))
     root.find('option').attrib.update(gravity=f'0 0 {-physics.gravity_m_s2}', timestep='.001',
@@ -55,15 +55,18 @@ def grip_model(physics):
     ET.SubElement(bat, 'freejoint', name='bat_free')
     add_bat_geometry(bat, physics.bat_mass_kg)
     root.find("worldbody/geom[@name='floor']").set('conaffinity', '3')
-    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding='unicode'))
+    return root
 
 
 class GripExperiment(StandingExperiment):
+    motion_type = GripMotion
+    scene = staticmethod(grip_xml)
+
     def __init__(self, config=None):
         physics = Physics.load(config) if config else Physics.load()
         self.robot = StandingExperiment()
         self.cfg = self.robot.cfg
-        self.model = m = grip_model(physics)
+        self.model = m = mujoco.MjModel.from_xml_string(ET.tostring(self.scene(physics), encoding='unicode'))
         self.data = mujoco.MjData(m)
         self.robot.model.opt.gravity[:] = m.opt.gravity
         self.stride = control_stride(m.opt.timestep, self.cfg['control_dt_s'])
@@ -81,7 +84,7 @@ class GripExperiment(StandingExperiment):
         m, d = self.model, self.data
         mujoco.mj_resetData(m, d)
         r = self.robot
-        motion = GripMotion(r.model, r.data, self.cfg['control_dt_s'])
+        motion = self.motion_type(r.model, r.data, self.cfg['control_dt_s'])
         r.data.qpos[motion.q] = motion.plan.qpos[motion.q]
         mujoco.mj_forward(r.model, r.data)
         self.controller = WholeBodyQP(r.model, r.data)

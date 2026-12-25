@@ -86,11 +86,15 @@ class GripMotion:
             raise RuntimeError('Infeasible grasp increment')
         self.plan.qpos[self.q] = q+dq
 
-    def command(self, time):
+    def reference(self, time):
         t = np.clip(min(time-.5, 5.-time), 0., 2.)
         value = self.curve(t)
         rate = self.curve(t, nu=1)*(1 if time < 2.75 else -1)
         acc = self.curve(t, nu=2)
+        return value, rate, acc
+
+    def command(self, time):
+        value, rate, acc = self.reference(time)
         # Rotation is about one fixed world axis throughout this quintic.
         bat = Pose(READY.position+value[:3], exp(value[3:])@READY.rotation)
         points = {}

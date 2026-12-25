@@ -1,3 +1,11 @@
+# M18
+
+Adding 30 mm knob travel to a 0.65 s angular stroke violated the
+constrained IK residual at 1.38 s. Removing translation succeeded
+without relaxing joint guards. The tee supports only the ball; it is
+not a post-impact obstruction. The 4 ms soft ball contact at 1 ms
+steps is for slow strokes, not the M15 high-speed validation envelope.
+
 # M17 grip
 
 The original site errors missed an open-hand visual mesh and no physical

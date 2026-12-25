@@ -1,5 +1,14 @@
 # Progress
 
+## M18 — low-speed tee contact
+
+`uv run humanoid-wbc demo --task tee` completes an unsupported grip,
+windup, barrel strike, follow-through and recovery. One 3.3 s simulation:
+contact at 1.406 s, 0.438 m/s exit, 0.831 mm peak sampled grip error.
+The tall tee and short angular stroke test contact, not regulation batting.
+Native macOS viewer startup failed in `_Simulate` during testing; headless
+scene construction and dynamics passed.
+
 ## RoboBatter M17 — physical two-hand grip
 
 The G1 now repositions a loaded bat using coupled arm IK and the existing
