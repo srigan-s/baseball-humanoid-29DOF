@@ -1,7 +1,8 @@
 # M20–M24
 
 The following observations describe the original pilot. The
-[follow-up](ROBOBATTER.md) traces and replays both Level 3 failures.
+[technical notes](ROBOBATTER_TECHNICAL.md#two-failures-that-more-training-didnt-fix)
+trace both Level 3 failures.
 
 - On unseen seeds 40003 and 40005 the fixed controller made contact but
   one hand briefly lost normal load. Small pose errors alone would have

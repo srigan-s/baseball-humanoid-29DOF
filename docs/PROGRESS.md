@@ -7,8 +7,9 @@ uses a 450 ms machine pitch and a model-based swing. The 20 g practice
 ball produced fair returns and recovery for eight camera seeds. The 145 g
 ball triggered the grip guard at impact. Neither case uses PPO.
 
-[Illustrated results and reproduction](ROBOBATTER.md). The timing and
-lateral targeting fixes restored both failed L3 pitches with MPC alone.
+[Illustrated results](ROBOBATTER.md) · [Reproduction](ROBOBATTER_TECHNICAL.md#reproduce-the-study)
+
+The timing and lateral targeting fixes restored both failed L3 pitches with MPC alone.
 The revised curriculum cleared every gate. On the first 24 stress pitches,
 predictive, MPC and MPC + PPO each passed 22; fixed timing passed 17.
 On [128 additional lobs](experiments/robobatter/study-128.json), fixed

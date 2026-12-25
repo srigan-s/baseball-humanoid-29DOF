@@ -3,11 +3,11 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, contact-aided state estimation and **RoboBatter batting**.
 
-**[Read the illustrated RoboBatter article](docs/ROBOBATTER.md)** ·
+**[Read RoboBatter in five minutes](docs/ROBOBATTER.md)** ·
 [Watch the cross-plate swing](docs/experiments/robobatter/at-bat.gif) ·
 [Compare two hits on the same lob](docs/experiments/robobatter/paired-contact.gif)
 
-On [128 unseen slow lobs](docs/ROBOBATTER.md#m24-compare-controllers-on-the-same-pitches),
+On [128 unseen slow lobs](docs/ROBOBATTER.md#four-controllers-128-unseen-pitches),
 predictive aiming returned 112 (87.5%) with grip and recovery, versus
 92 (71.9%) with fixed timing. Whole-body MPC passed 107 (83.6%) with
 or without PPO. The 60-foot practice swing below is a separate experiment.
