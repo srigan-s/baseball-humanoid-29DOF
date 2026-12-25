@@ -1,3 +1,11 @@
+# M16 tracking decisions
+
+Use a linear KF for known gravity and an EKF only for nonlinear pixel
+projection. Updating in pixel space avoids treating triangulated depth
+as isotropic position noise. Keep a zero-gravity prediction baseline and
+score all methods at a fixed elapsed time, not a truth-derived time
+before impact. [Model and alternatives](math/M16.md).
+
 # M15 physics decisions
 
 Use an unpowered pivot with a prescribed **initial** angular rate rather

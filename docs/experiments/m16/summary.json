@@ -1,0 +1,182 @@
+{
+  "seed_start": 16000,
+  "seeds": 50,
+  "forecast_ms": 100,
+  "period_ms": 10,
+  "summary": [
+    {
+      "regime": "nominal",
+      "method": "raw",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": null,
+      "rejected": null,
+      "drops": 0,
+      "prediction_us_p50_p95_p99": [
+        1.75,
+        2.667,
+        4.021319999999999
+      ],
+      "position_rmse_m": 0.017270598681798387,
+      "velocity_rmse_m_s": 2.493726199241095,
+      "time_rmse_s": 0.03793784487821242,
+      "plate_rmse_m": 0.4828385492781146
+    },
+    {
+      "regime": "nominal",
+      "method": "cv",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 1036,
+      "rejected": 363,
+      "drops": 0,
+      "prediction_us_p50_p95_p99": [
+        15.166,
+        19.091799999999992,
+        22.625
+      ],
+      "position_rmse_m": 0.0604426028982081,
+      "velocity_rmse_m_s": 1.0668231058367197,
+      "time_rmse_s": 0.0022584934828162383,
+      "plate_rmse_m": 0.2754081143407687,
+      "within_2sigma_t_y_z": [
+        48,
+        50,
+        0
+      ]
+    },
+    {
+      "regime": "nominal",
+      "method": "ballistic_kf",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 1399,
+      "rejected": 0,
+      "drops": 0,
+      "prediction_us_p50_p95_p99": [
+        14.875,
+        17.375,
+        19.418159999999997
+      ],
+      "position_rmse_m": 0.009846118212364238,
+      "velocity_rmse_m_s": 0.6074766821346915,
+      "time_rmse_s": 0.0022542201275144017,
+      "plate_rmse_m": 0.02832740548855951,
+      "within_2sigma_t_y_z": [
+        48,
+        50,
+        50
+      ]
+    },
+    {
+      "regime": "nominal",
+      "method": "stereo_ekf",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 1399,
+      "rejected": 0,
+      "drops": 0,
+      "prediction_us_p50_p95_p99": [
+        15.084,
+        16.608599999999996,
+        19.406839999999992
+      ],
+      "position_rmse_m": 0.012049604842407857,
+      "velocity_rmse_m_s": 0.6917745194658108,
+      "time_rmse_s": 0.0011648477922262819,
+      "plate_rmse_m": 0.04016321976060725,
+      "within_2sigma_t_y_z": [
+        50,
+        49,
+        50
+      ]
+    },
+    {
+      "regime": "degraded",
+      "method": "raw",
+      "trials": 50,
+      "forecasts": 47,
+      "accepted": null,
+      "rejected": null,
+      "drops": 203,
+      "prediction_us_p50_p95_p99": [
+        1.708,
+        2.166,
+        2.396839999999999
+      ],
+      "position_rmse_m": 0.12066888613517297,
+      "velocity_rmse_m_s": 12.333401152418078,
+      "time_rmse_s": 0.07255445111905723,
+      "plate_rmse_m": 0.24151268753023258
+    },
+    {
+      "regime": "degraded",
+      "method": "cv",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 830,
+      "rejected": 366,
+      "drops": 203,
+      "prediction_us_p50_p95_p99": [
+        14.833,
+        16.584,
+        22.07163999999999
+      ],
+      "position_rmse_m": 0.06057551799775277,
+      "velocity_rmse_m_s": 1.0852117390521703,
+      "time_rmse_s": 0.003742699997937372,
+      "plate_rmse_m": 0.29418082128424555,
+      "within_2sigma_t_y_z": [
+        48,
+        50,
+        0
+      ]
+    },
+    {
+      "regime": "degraded",
+      "method": "ballistic_kf",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 1146,
+      "rejected": 50,
+      "drops": 203,
+      "prediction_us_p50_p95_p99": [
+        14.75,
+        16.067199999999996,
+        18.876679999999997
+      ],
+      "position_rmse_m": 0.01157649423753022,
+      "velocity_rmse_m_s": 0.6143001762110893,
+      "time_rmse_s": 0.0037320293772404836,
+      "plate_rmse_m": 0.03915389275453155,
+      "within_2sigma_t_y_z": [
+        48,
+        50,
+        50
+      ]
+    },
+    {
+      "regime": "degraded",
+      "method": "stereo_ekf",
+      "trials": 50,
+      "forecasts": 50,
+      "accepted": 1146,
+      "rejected": 50,
+      "drops": 203,
+      "prediction_us_p50_p95_p99": [
+        15.0,
+        16.667,
+        20.692839999999993
+      ],
+      "position_rmse_m": 0.014386463353465852,
+      "velocity_rmse_m_s": 0.7023680931743334,
+      "time_rmse_s": 0.0018839465773874845,
+      "plate_rmse_m": 0.06290982942022255,
+      "within_2sigma_t_y_z": [
+        49,
+        48,
+        50
+      ]
+    }
+  ]
+}

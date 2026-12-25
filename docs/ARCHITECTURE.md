@@ -1,4 +1,4 @@
-# Implemented architecture (M0–M15)
+# Implemented architecture (M0–M16)
 
 The simulation uses the pinned, rubber-hand G1, not an articulated gripper.
 In `src/humanoid_wbc/`, ownership flows as follows:
@@ -33,6 +33,11 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    physics step is local to this scene; M12's 2 ms gate is not used.
    `tasks/baseball.py` scores truth for physics tests, not sensor inference.
    The viewer and headless tests use the same reset and step methods.
+7. `simulation/ball_sensor.py` synthesizes 100 Hz observations from ball
+   position. `estimation/ball.py` consumes only timestamps, measurements,
+   noise and calibration, independently of the humanoid ESKF. The viewer
+   displays its prediction; `tasks/tracking.py` scores it against withheld
+   simulation samples. Neither output feeds back into the fixture or G1.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

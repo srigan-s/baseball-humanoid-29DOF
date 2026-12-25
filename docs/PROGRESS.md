@@ -1,5 +1,14 @@
 # Progress
 
+## RoboBatter M16 — projectile tracking validated
+
+Implemented independent position KF and stereo EKF tracking, paired
+baselines, noisy observations, dropouts, innovation gating and a 3D
+plate forecast. Across 50 held-out pitches, the position KF's crossing
+RMSE was 28.3 mm nominal and 39.2 mm degraded. See the [comparison](BENCHMARKS.md)
+and [model limits](math/M16.md). 147 Python and 14 native tests passed.
+The G1 still stands independently. **Stop for review before M17 grasp work.**
+
 ## RoboBatter M15 — baseball physics validated
 
 Added the isolated fixture, seeded launcher, stationary tee, visual zone
@@ -12,8 +21,6 @@ The gravity-only baseline preceded optional drag and spin checks.
 See [derivation and commands](math/M15.md) and [negative results](FAILURE_ANALYSIS.md#m15-physics).
 Full suite: 142 Python and 14 native tests passed. macOS viewer launch and
 timed close verified. No dependency or vendor changes.
-
-**Stop for review. M16 projectile tracking has not started.**
 
 ## RoboBatter M14 revalidation (historical)
 

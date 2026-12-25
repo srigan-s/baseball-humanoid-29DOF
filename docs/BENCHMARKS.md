@@ -1,3 +1,28 @@
+# M16 pitch tracking
+
+[Recorded summary](experiments/m16/summary.json) · [Reproduction and definitions](math/M16.md).
+50 paired gravity-only MuJoCo pitches, seeds 16000–16049, forecast at
+100 ms simulated time. Errors are RMSE. Latency is wall-clock time for
+the crossing query only, including covariance for filters, not sensor
+generation, filter updates, rendering or simulation.
+
+| Conditions | Method | Position mm | Velocity m/s | Time ms | Plate YZ mm | Forecasts | p50/p95/p99 µs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Nominal | Raw | 17.3 | 2.494 | 37.94 | 482.8 | 50 | 1.75/2.67/4.02 |
+| Nominal | Constant velocity | 60.4 | 1.067 | 2.26 | 275.4 | 50 | 15.17/19.09/22.62 |
+| Nominal | Ballistic KF | 9.8 | 0.607 | 2.25 | 28.3 | 50 | 14.88/17.38/19.42 |
+| Nominal | Stereo EKF | 12.0 | 0.692 | 1.16 | 40.2 | 50 | 15.08/16.61/19.41 |
+| Degraded | Raw | 120.7 | 12.333 | 72.55 | 241.5 | 47 | 1.71/2.17/2.40 |
+| Degraded | Constant velocity | 60.6 | 1.085 | 3.74 | 294.2 | 50 | 14.83/16.58/22.07 |
+| Degraded | Ballistic KF | 11.6 | 0.614 | 3.73 | 39.2 | 50 | 14.75/16.07/18.88 |
+| Degraded | Stereo EKF | 14.4 | 0.702 | 1.88 | 62.9 | 50 | 15.00/16.67/20.69 |
+
+Both gravity-aware filters accepted all 1,399 nominal frames and rejected
+50 degraded frames each, with 203 missing. Degraded marginal two-sigma
+coverage (time, Y, Z) was (48, 50, 50) for position and (49, 48, 50) for
+stereo out of 50. These are small-sample counts, not joint confidence or
+real-time guarantees. See [failures](FAILURE_ANALYSIS.md#m16-tracking).
+
 # M15 baseball physics
 
 [Five headless trials](experiments/m15/summary.json) · [24 impacts](experiments/m15/sweep.json)

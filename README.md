@@ -1,9 +1,9 @@
 # Humanoid whole-body control in MuJoCo
 
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
-evaluation, contact-aided state estimation and **RoboBatter M15 baseball physics**.
+evaluation, contact-aided state estimation and **RoboBatter M16 pitch tracking**.
 
-## Try the M15 physics lab
+## Try the baseball physics and tracking lab
 
 The G1 balances independently. A separate pivot fixture hits the ball through
 MuJoCo contact. **The robot does not grip or swing the bat yet.**
@@ -17,16 +17,19 @@ On Linux use `python` instead of `mjpython`. Click the viewer, press **Z**
 for a close-up and **P** to play. **R** repeats the same launch. **N** cycles
 impact, stationary tee and pitch. **L** launches a new seeded pitch. The
 gold frame is the strike zone, blue cylinder the launcher, green patch the
-field target and cyan dots the measured ball trail. Playback slows the
-impact window and pauses at the end.
+field target and cyan dots the simulator's true ball trail. Press **L**
+to see the stereo filter forecast in orange and its green two-sigma
+crossing ellipse. **R** repeats the same noise and missing frames.
+Playback slows the impact window and pauses at the end.
 
 ```sh
 uv run humanoid-wbc demo --task baseball
 uv run python benchmarks/baseball.py
+uv run humanoid-wbc benchmark --scenario tracking --seed 16000 --seeds 50
 ```
 
-See [physics, configuration and assumptions](docs/math/M15.md) and
-[measured results](docs/BENCHMARKS.md#m15-baseball-physics). No GPU or
+See [physics](docs/math/M15.md), [tracking](docs/math/M16.md) and
+[measured results](docs/BENCHMARKS.md). No GPU or
 new package is required.
 
 ## Humanoid-WBC baseline

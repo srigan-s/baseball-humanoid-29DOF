@@ -1,3 +1,16 @@
+# M16 tracking
+
+- Removing gravity caused 363 nominal measurement rejections and zero
+  vertical two-sigma coverage in 50 forecasts. Increasing the innovation
+  threshold alone would not restore the missing vertical acceleration.
+- Raw degraded forecasts failed on three pitches. Their lower conditional
+  RMSE than nominal is not evidence that dropout helps: missing frames
+  change the differencing interval and which forecasts survive.
+- Stereo depth is along world Y. Small disparity errors amplify lateral
+  uncertainty, even when timing is accurate. The degraded stereo plate
+  RMSE was 62.9 mm versus 39.2 mm for direct position sensing.
+  Neither filter models post-impact flight or identifies a new pitch.
+
 # M15 physics
 
 - An initial centerline launch struck the standing G1 after the plate
