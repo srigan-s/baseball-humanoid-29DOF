@@ -1,0 +1,32 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "measurements": {
+    "python": {
+      "predict_us_p50_p95_p99": [
+        77.3125,
+        82.167,
+        90.17283
+      ],
+      "correct_us_p50_p95_p99": [
+        41.583,
+        43.9191,
+        50.25125
+      ],
+      "calls": 2000
+    },
+    "cpp_checked_ffi": {
+      "predict_us_p50_p95_p99": [
+        14.875,
+        16.13329999999999,
+        43.544909999999994
+      ],
+      "correct_us_p50_p95_p99": [
+        24.375,
+        25.29105,
+        30.583419999999997
+      ],
+      "calls": 2000
+    }
+  },
+  "scope": "Checked Python-call boundaries; includes packing/FFI for C++; 500 warmup iterations"
+}

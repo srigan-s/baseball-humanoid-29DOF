@@ -93,4 +93,30 @@ is a conventional right-error ESKF, not a reproduction of the InEKF algorithm.
 MuJoCo [sensor semantics](https://mujoco.readthedocs.io/en/stable/XMLreference.html#sensor-accelerometer)
 are checked against the installed engine through static/rotation tests.
 
-Implementation and measured validation evidence will be appended after execution.
+## Why these choices matter
+
+**Why not correct immediately?** Linearizing the initial anchor gives
+`dc = dp - R[r]x dtheta + R J dq`. The shared pose terms correlate both
+anchors with the base and each other. The prior adds an independent contact
+floor for each foot. Reusing the same encoder sample as a fresh measurement
+would count its information twice. Pressure can still establish support, but
+correction waits for a newer encoder sequence.
+
+**How accurate is the covariance step?** For frozen F and mapped noise Q,
+the exponential of `dt * [[F,Q],[0,-Fᵀ]]` has upper blocks `Phi,B`.
+The exact discrete noise is `B Phiᵀ`. The unit test compares this reference
+with a 2 ms rotating, accelerating step with one rejected anchor. This checks
+discretization, not whether the assumed physical noise is calibrated.
+
+**Why report yaw separately?** The norm of the rotation logarithm gives
+geodesic attitude error, but its third component is not generally heading.
+We subtract world headings from the first columns of the estimated and true
+rotations and wrap to the principal interval. This assumes a nonvertical
+forward axis, appropriate for upright double support.
+
+**Does small error imply calibrated uncertainty?** No. Mean normalized
+innovation squared was 0.007–0.028 across the three nominal scenarios, far
+below the ideal ungated three-coordinate expectation of 3. The 2 mm contact
+floor, shared errors, temporal correlation and gating limit interpretation.
+The covariance appears conservative; small errors inside marginal bands
+are not proof of consistency. See [validation](../PROGRESS.md#m8-validation).

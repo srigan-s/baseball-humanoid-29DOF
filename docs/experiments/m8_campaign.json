@@ -1,0 +1,157 @@
+{
+  "summary": [
+    {
+      "scenario": "stand",
+      "estimator": "oracle",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0
+    },
+    {
+      "scenario": "stand",
+      "estimator": "imu",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.03066813064771993
+    },
+    {
+      "scenario": "stand",
+      "estimator": "eskf",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0004905546091963683
+    },
+    {
+      "scenario": "reach",
+      "estimator": "oracle",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0
+    },
+    {
+      "scenario": "reach",
+      "estimator": "imu",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.031195993365238473
+    },
+    {
+      "scenario": "reach",
+      "estimator": "eskf",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0005364444316441185
+    },
+    {
+      "scenario": "push_5n",
+      "estimator": "oracle",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0
+    },
+    {
+      "scenario": "push_5n",
+      "estimator": "imu",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.03065082101595922
+    },
+    {
+      "scenario": "push_5n",
+      "estimator": "eskf",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0005834674026621136
+    },
+    {
+      "scenario": "contact_dropout",
+      "estimator": "oracle",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0
+    },
+    {
+      "scenario": "contact_dropout",
+      "estimator": "imu",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.010326545567753576
+    },
+    {
+      "scenario": "contact_dropout",
+      "estimator": "eskf",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0007749202746281567
+    },
+    {
+      "scenario": "imu_dropout",
+      "estimator": "oracle",
+      "trials": 5,
+      "completed": 5,
+      "passed": 5,
+      "censored": 0,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0
+    },
+    {
+      "scenario": "imu_dropout",
+      "estimator": "imu",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.009891615160920745
+    },
+    {
+      "scenario": "imu_dropout",
+      "estimator": "eskf",
+      "trials": 5,
+      "completed": 0,
+      "passed": 0,
+      "censored": 5,
+      "observed_falls": 0,
+      "mean_position_rmse_m": 0.0007798817754764598
+    }
+  ],
+  "total_trials": 75,
+  "seeds": 5,
+  "seed_start": 42
+}

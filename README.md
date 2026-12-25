@@ -3,10 +3,11 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M0–M7 are implemented with recorded validation. M8 estimation
-code and tests are in progress; final benchmark review and documentation are
-pending. M9 has not started. See [progress](docs/PROGRESS.md) and
-[M8 mathematical design](docs/math/eskf.md).
+**Current status:** M0–M8 validated in simulation. Contact-aided feedback passed
+all 15 planted-foot standing, reaching and 5 N push trials. Long pressure and IMU
+outages stopped feedback rather than demonstrating continued balance. M9 has
+not started. See [M8 results and reproduction](docs/PROGRESS.md#m8-validation)
+and [estimator design](docs/math/eskf.md).
 
 # Optional C++17 core — M7
 

@@ -261,7 +261,7 @@ M7 does not port the full-body QP or remove the M6 disturbance limits.
 M8 remains optional and unstarted. No commits, pushes or deployment performed.
 
 
-## M8 — implementation in progress; GitHub preparation
+## M8 — initial GitHub snapshot (historical)
 
 M8 adds simulated sensor streams, contact-aided error-state estimation, estimated
 feedback, Python/C++ parity checks and benchmark runners. Initial tests and
@@ -275,3 +275,60 @@ GitHub preparation checks: `uv run pytest -q` passed **96 tests in 11.20 s**;
 pytest discovery to `tests/` after ignored baseline copies under `artifacts/`
 caused duplicate-module collection errors. These checks do not replace the
 pending M8 benchmark and mathematical acceptance review.
+
+## M8 validation
+
+Completed for simulated fixed-foot double support. M9 has not started.
+The initialization encoder is excluded from correction, diagnostic timeouts
+no longer terminate oracle control, and yaw is a wrapped heading difference.
+The oracle trace ends at observer failure; completion refers to the plant,
+not uninterrupted diagnostic coverage.
+
+```sh
+uv sync --frozen
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 3
+ctest --test-dir build --output-on-failure
+uv run pytest -q
+uv run humanoid-wbc benchmark --scenario estimation --seed 42 --seeds 5 --output artifacts/m8/campaign
+uv run python benchmarks/estimator_replay.py
+uv run python benchmarks/eskf_kernels.py
+uv run humanoid-wbc demo --task stand --estimator eskf --backend cpp
+uv run humanoid-wbc demo --task reach --estimator eskf --backend cpp
+```
+
+100 Python and 9 native tests passed, including a frozen matrix-exponential
+reference and Python/Eigen parity. The 75 simulated trials paired seeds 42–46
+across three feedback modes. Values below are means of per-run ESKF RMSEs.
+
+| Scenario | Oracle passes | IMU passes | ESKF passes | Position (mm) | Velocity (mm/s) | Attitude (mrad) |
+|---|---:|---:|---:|---:|---:|---:|
+| Stand, 10 s | 5/5 | 0/5 | 5/5 | 0.491 | 1.479 | 1.404 |
+| Reach, 6 s | 5/5 | 0/5 | 5/5 | 0.536 | 1.876 | 1.412 |
+| 5 N torso push for 100 ms, 4 s | 5/5 | 0/5 | 5/5 | 0.584 | 2.276 | 1.399 |
+| Pressure absent 1.5–1.8 s | 5/5 | 0/5 | 0/5 | — | — | — |
+| IMU absent 1.5–1.6 s | 5/5 | 0/5 | 0/5 | — | — | — |
+
+Pass requires completion, position RMSE below 30 mm, attitude RMSE below
+0.05 rad, horizontal foot slip below 20 mm and final reach error below 10 mm
+when applicable. IMU-only stopped at the pressure guard except during IMU
+outages, when stale inertial data stopped it. Both outage types stopped ESKF.
+These 35 incomplete trials are censored, not confirmed falls or successful
+recoveries. Truncated errors are not comparable with full-duration RMSE.
+
+In separate 10 s oracle-controlled replay, both filters saw identical packets.
+Mean position RMSE was 744 mm inertial-only versus 0.494 mm aided. Mean aided
+error rose from 0.417 to 0.698 mm during the 3–4 s pressure outage and ended
+at 0.430 mm. Replay permits propagation without a controller watchdog; this
+does not demonstrate safe control through an outage. Inspect `replay/comparison.png`
+and each campaign trial's `uncertainty.png` under `artifacts/m8/`.
+
+At seed 42 the C++ filter passed 10 s standing and 6 s reaching (3.59 mm
+final hand error). Python `EstimatedExperiment(task='reach', trial=i)` for
+3,000 steps gave 5.41 and 0.97 mm for targets 1 and 2 respectively.
+Median prediction/correction latency was 77.3/41.6 microseconds in Python
+and 14.9/24.4 via checked C++ FFI (2,000 calls after 500 warmups, Apple
+Silicon). These are kernel timings, not control-loop deadlines.
+
+[Campaign](experiments/m8_campaign.json) · [Replay](experiments/m8_replay.json) ·
+[Latency percentiles](experiments/m8_kernels.json) · [Derivation and limitations](math/eskf.md)

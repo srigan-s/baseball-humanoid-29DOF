@@ -1,0 +1,157 @@
+{
+  "config": {
+    "sensors": {
+      "imu_period_ticks": 1,
+      "encoder_period_ticks": 2,
+      "contact_period_ticks": 5,
+      "max_delay_s": 0.004,
+      "gyro_std": 0.0005,
+      "accel_std": 0.01,
+      "gyro_bias_std": 0.001,
+      "accel_bias_std": 0.015,
+      "gyro_bias_rw": 2e-05,
+      "accel_bias_rw": 0.0002,
+      "encoder_position_std": 2e-05,
+      "encoder_velocity_std": 0.0002,
+      "encoder_quantization_rad": 1e-05,
+      "pressure_std_n": 0.2,
+      "dropout_probability": 0.0,
+      "dropout_windows": [
+        {
+          "kind": "pressure",
+          "start": 3.0,
+          "end": 4.0
+        }
+      ]
+    },
+    "filter": {
+      "gyro_density": 0.0002,
+      "accel_density": 0.003,
+      "gyro_bias_rw": 2e-05,
+      "accel_bias_rw": 0.0002,
+      "contact_std": 0.002,
+      "anchor_rw": 2e-05,
+      "rejected_anchor_rw": 0.002,
+      "nis_gate": 16.27,
+      "slip_gate": 0.15
+    },
+    "runtime": {
+      "max_imu_age_s": 0.02,
+      "max_encoder_age_s": 0.025,
+      "max_contact_age_s": 0.06,
+      "pressure_on_n": 2.0,
+      "pressure_off_n": 1.0
+    },
+    "benchmark": {
+      "seeds": 5,
+      "stand_duration_s": 10.0,
+      "reach_duration_s": 6.0,
+      "push_duration_s": 4.0,
+      "position_rmse_limit_m": 0.03,
+      "orientation_rmse_limit_rad": 0.05
+    }
+  },
+  "trials": [
+    {
+      "seed": 42,
+      "estimator": "imu",
+      "position_rmse_m": 0.9541892403056523,
+      "velocity_rmse_m_s": 0.32708431836152213,
+      "orientation_rmse_rad": 0.012282814250257418,
+      "pre_dropout_error_m": 0.09674285353054803,
+      "post_dropout_error_m": 0.1989161331498604,
+      "final_error_m": 2.470208803768586
+    },
+    {
+      "seed": 42,
+      "estimator": "eskf",
+      "position_rmse_m": 0.0005342130509422962,
+      "velocity_rmse_m_s": 0.0015328049085638442,
+      "orientation_rmse_rad": 0.0012041454280766364,
+      "pre_dropout_error_m": 0.00038430939307399436,
+      "post_dropout_error_m": 0.00047178592559759776,
+      "final_error_m": 0.0004996205833485957
+    },
+    {
+      "seed": 43,
+      "estimator": "imu",
+      "position_rmse_m": 0.4506481552730863,
+      "velocity_rmse_m_s": 0.11646042343443175,
+      "orientation_rmse_rad": 0.0012895116656831173,
+      "pre_dropout_error_m": 0.09311102984097865,
+      "post_dropout_error_m": 0.16494870846371226,
+      "final_error_m": 1.002306233914381
+    },
+    {
+      "seed": 43,
+      "estimator": "eskf",
+      "position_rmse_m": 0.0004775659997025147,
+      "velocity_rmse_m_s": 0.0014302195492419693,
+      "orientation_rmse_rad": 0.0018104879446474514,
+      "pre_dropout_error_m": 0.0004358060107137641,
+      "post_dropout_error_m": 0.0012116398609594492,
+      "final_error_m": 0.0003893710919246847
+    },
+    {
+      "seed": 44,
+      "estimator": "imu",
+      "position_rmse_m": 1.0471587166071106,
+      "velocity_rmse_m_s": 0.31618366248997587,
+      "orientation_rmse_rad": 0.009445786212833651,
+      "pre_dropout_error_m": 0.14828150926016556,
+      "post_dropout_error_m": 0.2839793692134507,
+      "final_error_m": 2.5479137433227943
+    },
+    {
+      "seed": 44,
+      "estimator": "eskf",
+      "position_rmse_m": 0.0005315845650658314,
+      "velocity_rmse_m_s": 0.0014344538243632183,
+      "orientation_rmse_rad": 0.002207618569929695,
+      "pre_dropout_error_m": 0.0004858253024589193,
+      "post_dropout_error_m": 0.0007942622798960964,
+      "final_error_m": 0.0004584888279857086
+    },
+    {
+      "seed": 45,
+      "estimator": "imu",
+      "position_rmse_m": 0.7280086211082147,
+      "velocity_rmse_m_s": 0.25508689680835783,
+      "orientation_rmse_rad": 0.007941167748925568,
+      "pre_dropout_error_m": 0.06304838054420732,
+      "post_dropout_error_m": 0.13720420778593362,
+      "final_error_m": 1.9107772441741397
+    },
+    {
+      "seed": 45,
+      "estimator": "eskf",
+      "position_rmse_m": 0.0005056959828091367,
+      "velocity_rmse_m_s": 0.0015519647721018246,
+      "orientation_rmse_rad": 0.0004372849735449012,
+      "pre_dropout_error_m": 0.0004304736244366199,
+      "post_dropout_error_m": 0.0004727162216451426,
+      "final_error_m": 0.00047779961785724773
+    },
+    {
+      "seed": 46,
+      "estimator": "imu",
+      "position_rmse_m": 0.5400609258932207,
+      "velocity_rmse_m_s": 0.16536496955879587,
+      "orientation_rmse_rad": 0.004909044204450889,
+      "pre_dropout_error_m": 0.08847523718986951,
+      "post_dropout_error_m": 0.16007264580690558,
+      "final_error_m": 1.3097010716557378
+    },
+    {
+      "seed": 46,
+      "estimator": "eskf",
+      "position_rmse_m": 0.0004186425872434045,
+      "velocity_rmse_m_s": 0.0015620074139296586,
+      "orientation_rmse_rad": 0.0013052046771133093,
+      "pre_dropout_error_m": 0.00034933172736969907,
+      "post_dropout_error_m": 0.0005377640935922701,
+      "final_error_m": 0.0003265607408283433
+    }
+  ],
+  "description": "Same oracle trajectory and identical sensor packets, pressure withheld 3\u20134 s"
+}
