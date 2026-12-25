@@ -3,12 +3,30 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, and contact-aided state estimation.
 
-**Current status:** M11 adds opt-in disturbance compensation. In paired
-simulation trials it reduced average CoM tracking error during moderate
-push trials, but did not improve the 15 N recovery rate. M12 has not started.
+**Current status:** M12 standalone simulation and C++17 command replay are
+available. ROS 2 Jazzy integration is pending on Linux. Desktop timing is
+not a hard real-time guarantee. See [M12 runtime and measurements](docs/runtime.md).
 See [M11 results and limits](docs/math/M11.md), [M10 motion](docs/math/M10.md),
 [M9 balance design](docs/math/M9.md) and
 [M8 estimator validation](docs/PROGRESS.md#m8-validation).
+
+## Run M12 headlessly
+
+With Eigen and GoogleTest installed, rebuild the native library even if you
+previously built M7. No ROS installation is required for these commands.
+
+```sh
+uv sync --frozen
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 3
+uv run python benchmarks/runtime.py
+./build/wbc_runtime artifacts/m12/commands.txt
+```
+
+The Python command runs five simulated seconds of two-hand feedback and
+automatically invokes the C++ trace reader. The last command repeats only
+the native watchdog and telemetry stage. Use `--scenario cancel` on the
+Python command for interrupted motion.
 
 ## Watch M11 in 3D
 

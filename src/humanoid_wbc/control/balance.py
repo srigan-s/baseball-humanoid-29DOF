@@ -74,7 +74,7 @@ class BalancePlanner:
         record['feasible'] = True
         return self.reference + result.x[offset:offset+2]
 
-    def acceleration(self, now, position, velocity):
+    def command(self, now, position, velocity):
         state = np.r_[position-self.reference, velocity]
         if not np.isfinite(now) or not np.isfinite(state).all():
             raise ValueError('Nonfinite balance input')
@@ -88,4 +88,7 @@ class BalancePlanner:
                 raise RuntimeError('Invalid balance command')
             self.cop = np.clip(requested, self.lower, self.upper)
             self.last_time = now
-        return self.omega2*(position-self.cop)
+        return self.cop.copy()
+
+    def acceleration(self, now, position, velocity):
+        return self.omega2*(position-self.command(now, position, velocity))

@@ -15,17 +15,20 @@ from ..telemetry.files import write_json
 class MotionExperiment(EstimatedExperiment):
     scenarios = ('both', 'static', 'moving', 'cancel', 'stand', 'unreachable')
 
-    def __init__(self, scenario, seed=42, *, compensate=False):
+    def __init__(self, scenario, seed=42, *, compensate=False, backend='python'):
         if scenario not in self.scenarios:
             raise ValueError('Unknown motion scenario')
         self.scenario = scenario
         self.compensate = compensate
-        super().__init__(seed=seed)
+        super().__init__(seed=seed,backend=backend)
 
     def reset(self):
         super().reset()
         core = self.feedback.core
         core.balance = BalancePlanner('mpc', core.com_reference)
+        if self.backend == 'cpp':
+            from ..control.cpp_backend import CppBackend
+            core.native_task = CppBackend()
         if self.compensate:
             core.observer = DisturbanceObserver()
         self.planner = MotionPlanner(self.feedback.model)
@@ -35,6 +38,18 @@ class MotionExperiment(EstimatedExperiment):
         self.relative = Pose(left.rotation.T@(right.position-left.position), left.rotation.T@right.rotation)
         self.planning_ms = []
         self.targets = {}
+
+    def _submit(self, goal):
+        start = perf_counter()
+        if goal is None:
+            self.planner.cancel(self.feedback.data)
+        elif not self.planner.plan(self.feedback.data, goal):
+            self.planning_ms.append(1000*(perf_counter()-start))
+            self.failure = self.planner.reason
+            raise RuntimeError(self.failure)
+        self.planning_ms.append(1000*(perf_counter()-start))
+        if goal is not None:
+            self.targets = goal.targets()
 
     def step(self):
         tick = self.step_count
@@ -48,17 +63,9 @@ class MotionExperiment(EstimatedExperiment):
             target = Pose(self.left.position+offset, exp([0.,.02,0.])@self.left.rotation)
             self.goal = (TaskGoal('both', target, right_in_left=self.relative) if self.scenario == 'both'
                          else TaskGoal('left', target))
-            start = perf_counter()
-            accepted = self.planner.plan(self.feedback.data, self.goal)
-            self.planning_ms.append(1000*(perf_counter()-start))
-            if not accepted:
-                self.failure = self.planner.reason
-                raise RuntimeError(self.failure)
-            self.targets = self.goal.targets()
+            self._submit(self.goal)
         if self.scenario == 'cancel' and tick == 750:
-            start = perf_counter()
-            self.planner.cancel(self.feedback.data)
-            self.planning_ms.append(1000*(perf_counter()-start))
+            self._submit(None)
         super().step()
 
 

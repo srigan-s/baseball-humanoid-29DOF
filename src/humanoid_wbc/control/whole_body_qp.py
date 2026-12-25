@@ -19,6 +19,7 @@ class WholeBodyQP:
         self.balance=None
         self.motion=None
         self.observer=None
+        self.native_task=None
         self.predicted_acceleration=None
         self.last=None
         self.status='not run'
@@ -58,10 +59,16 @@ class WholeBodyQP:
         com_acc=60*(self.com_reference-data.subtree_com[m.body('pelvis').id])-15*jcom@data.qvel-comdot
         if self.balance is not None:
             xy=data.subtree_com[m.body('pelvis').id,:2]
-            com_acc[:2]=self.balance.acceleration(data.time,xy,jcom[:2]@data.qvel)-comdot[:2]
-        if self.observer is not None:
-            com_acc[:2] -= self.observer.update(data.time, jcom[:2]@data.qvel,
-                                                self.predicted_acceleration)
+            velocity=jcom[:2]@data.qvel
+            cop=self.balance.command(data.time,xy,velocity)
+            disturbance = (self.observer.update(data.time,velocity,self.predicted_acceleration)
+                           if self.observer is not None else np.zeros(2))
+            if self.native_task is not None:
+                com_acc[:2] = self.native_task.com_task(self.balance.omega2, xy, cop,
+                                                         self.balance.lower, self.balance.upper,
+                                                         comdot[:2], disturbance)
+            else:
+                com_acc[:2] = self.balance.omega2*(xy-cop)-comdot[:2]-disturbance
         H[:n,:n]+=100*jcom.T@jcom
         linear[:n]-=100*jcom.T@com_acc
         if self.hand_reference is not None:

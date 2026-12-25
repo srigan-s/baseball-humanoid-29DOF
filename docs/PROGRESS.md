@@ -367,3 +367,18 @@ Both modes recovered 33/35 each. Moderate push tracking improved with slightly
 higher torque RMS; 15 N survivor settling slowed. See [derivation and
 trade-offs](math/M11.md) and [summary](experiments/m11_disturbance.json).
 No online parameter identification or hardware deployment. M12 not started.
+
+## M12 standalone runtime — ROS 2 pending
+
+Built the C++17 command gate, replay executable, bounded event FIFO, snapshot
+buffer and checked MPC-to-WBC acceleration interface. The MuJoCo adapter uses
+native ESKF kernels and a separate planning worker. On macOS, 127 Python
+tests and 14 native tests passed. All 14 passed ASan/UBSan and the five
+runtime tests passed TSan. Both the two-hand demo and cancellation reached
+their expected terminal states. Four of 2,500 physics cycles missed 2 ms in
+the recorded two-hand run. [Instructions and limitations](runtime.md) ·
+[Timing report](experiments/m12_runtime.json).
+
+No Linux environment, ROS 2 Jazzy, colcon or container runtime was available.
+Node, launch, action, middleware cancellation and QoS validation remain
+pending. M13 has not started.

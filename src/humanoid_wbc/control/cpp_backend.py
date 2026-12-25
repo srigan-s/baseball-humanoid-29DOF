@@ -18,6 +18,9 @@ class CppBackend:
         self.library.wbc_cop.argtypes=[pointer,ctypes.c_double,pointer,pointer,pointer,ctypes.POINTER(ctypes.c_int)]
         self.library.wbc_lipm_step.argtypes=[ctypes.c_double]*3+[pointer,ctypes.c_double,pointer]
         self.library.wbc_planar_fk.argtypes=[pointer,pointer,ctypes.c_int,pointer]
+        if hasattr(self.library,'wbc_com_task'):
+            self.library.wbc_com_task.argtypes=[ctypes.c_double]+[pointer]*7
+            self.library.wbc_com_task.restype=ctypes.c_int
         for name in ('wbc_cop','wbc_lipm_step','wbc_planar_fk'):getattr(self.library,name).restype=ctypes.c_int
     @staticmethod
     def array(value,shape):
@@ -26,6 +29,15 @@ class CppBackend:
         return a
     @staticmethod
     def pointer(a):return a.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+
+    def com_task(self,omega2,position,cop,lower,upper,bias,disturbance):
+        if not hasattr(self.library,'wbc_com_task'):
+            raise RuntimeError('Rebuild the M12 native library: cmake --build build')
+        fn=self.library.wbc_com_task
+        arrays=[self.array(v,(2,)) for v in (position,cop,lower,upper,bias,disturbance)]
+        out=np.empty(2)
+        self.check(fn(omega2,*(self.pointer(v) for v in arrays),self.pointer(out)))
+        return out
     @staticmethod
     def check(status):
         if status in (1,2):raise ValueError('Invalid input or infeasible equilibrium reference')
