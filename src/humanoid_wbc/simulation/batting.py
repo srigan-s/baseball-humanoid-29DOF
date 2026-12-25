@@ -1,5 +1,6 @@
 """Torque-driven, contact-only batting with a free bat and ball."""
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 
 import mujoco
 import numpy as np
@@ -7,6 +8,9 @@ import numpy as np
 from .grip import GripExperiment, grip_xml
 from ..control.grip import GripMotion
 from ..control.motion import quintic
+from ..control.interception import intercept, Plan
+from ..estimation.ball import BallFilter
+from .ball_sensor import BallSensor
 
 
 PLATE = np.array([.45, 0., 1.55])
@@ -86,3 +90,68 @@ class Batting(GripExperiment):
         if phase != self.phase:
             self.phase = phase
             self.phases.append(phase)
+
+
+@dataclass(frozen=True)
+class Pitch:
+    speed: float = 1.3
+    height: float = 1.55
+    lateral: float = 0.
+    degraded: bool = False
+    mass_scale: float = 1.
+    friction_scale: float = 1.
+
+
+class Pitched(Batting):
+    def __init__(self, pitch, seed, mode='predictive'):
+        self.pitch, self.seed, self.mode = pitch, seed, mode
+        super().__init__()
+
+    def scene(self, c):
+        from dataclasses import replace
+        root = super().scene(replace(c, bat_mass_kg=c.bat_mass_kg*self.pitch.mass_scale))
+        root.remove(root.find('contact'))
+        world = root.find('worldbody')
+        world.remove(world.find("geom[@name='tee_top']"))
+        for geom in world.findall('.//geom'):
+            if '_pad_' in geom.get('name', ''):
+                geom.set('friction', f'{self.pitch.friction_scale} .005 .0001')
+        return root
+
+    def reset(self):
+        super().reset()
+        p = self.pitch
+        flight = 1.2/p.speed
+        self.ball.qpos[:3] = PLATE+[1.2, 0., 0.]
+        self.ball.qvel[:3] = [-p.speed, p.lateral/flight,
+                              (p.height-PLATE[2])/flight-.5*self.model.opt.gravity[2]*flight]
+        mujoco.mj_forward(self.model, self.data)
+        self.sensor = BallSensor(self.seed, degraded=p.degraded)
+        self.filter = BallFilter(acceleration_psd=.0001)
+        self.swing.windup = .29
+        self.swing.start = np.inf
+        self.plan = self.proposal = None
+        self.estimation = []
+        if self.mode == 'fixed':
+            self.commit(Plan(.92-self.swing.windup-.55*self.swing.duration, .92, 0., .06, 0.))
+
+    def commit(self, plan):
+        self.plan = plan
+        self.swing.start = plan.start
+        self.swing.back[1] = self.swing.end[1] = plan.lateral
+        self.swing.back[4] += plan.angle-.06
+        self.swing.end[4] += plan.angle-.06
+
+    def step(self):
+        if not self.hit and self.step_count % 10 == 0:
+            t = self.data.time
+            obs = self.sensor.sample(t, self.ball.qpos[:3])
+            self.filter.observe(t, obs.value, obs.sigma)
+            if self.filter.accepted >= 2:
+                self.estimation.append(self.filter.state[:3]-self.ball.qpos[:3])
+            if self.plan is None and .14 <= t <= .55:
+                self.proposal = intercept(self.filter, t, PLATE[0], self.swing,
+                                          self.data.body('pelvis').subtree_com)
+                if self.proposal and self.proposal.start-t <= .04:
+                    self.commit(self.proposal)
+        super().step()

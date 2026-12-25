@@ -1,3 +1,12 @@
+# M19
+
+The original M16 acceleration PSD was too uncertain for long, slow
+gravity-only lobs. A stationary bat could register incidental contact;
+the scorer now requires a swing. A 25 mm lateral windup lost a foot
+corner (seed 43, 0.542 s). Restrict the stroke to 12 mm lateral travel
+and screen reach, clearance, speed, acceleration and support before
+committing. The lower PSD is specific to this drag-free experiment.
+
 # M18
 
 Adding 30 mm knob travel to a 0.65 s angular stroke violated the

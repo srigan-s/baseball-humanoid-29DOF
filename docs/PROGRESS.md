@@ -1,5 +1,13 @@
 # Progress
 
+## M19 — slow pitch interception
+
+Gravity-only pitches from 1.2 m away, speeds 1.18/1.25/1.32/1.40 m/s
+(seeds 42–45), all returned forward in both modes. Absolute timing
+errors vs commanded contact were 0.75/1.84/2.55/6.96 ms predictive
+vs 63/28/7/46 ms fixed. A 0.30 m lateral miss was declined. These are
+high, descending lobs, not fastballs. Prediction updates until commitment.
+
 ## M18 — low-speed tee contact
 
 `uv run humanoid-wbc demo --task tee` completes an unsupported grip,
