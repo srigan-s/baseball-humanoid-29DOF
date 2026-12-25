@@ -1,8 +1,25 @@
 import numpy as np
 
 from humanoid_wbc.simulation.batting import Batting, Pitch, Pitched, PLATE
+from humanoid_wbc.simulation.at_bat import AtBat
 from humanoid_wbc.tasks.batting import evaluate
 from humanoid_wbc.tasks.curriculum import scenario, promoted
+
+
+def test_cross_plate_swing_returns_machine_pitch_and_resets():
+    scene = AtBat()
+    loaded = scene.ball.qpos.copy()
+    for _ in range(800):
+        scene.step()
+    np.testing.assert_allclose(scene.ball.qpos, loaded, atol=1e-9)
+    result = evaluate(scene, 2.7)
+    assert result['passed'] and result['fair'] and not result['self_contact'], result
+    assert result['first_collision']['geom'] == 'barrel'
+    assert result['contact']['velocity_m_s'][1] > .3 and scene.exit[1] > 0
+    assert not scene.ball_force.any()
+    scene.reset()
+    assert not scene.released and scene.hit is None
+    np.testing.assert_allclose(scene.ball.qpos, loaded)
 
 
 def test_tee_requires_barrel_contact_and_recovers():

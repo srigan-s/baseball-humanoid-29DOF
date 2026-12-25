@@ -17,6 +17,7 @@ class WholeBodyQP:
         self.scratch=mujoco.MjData(model)
         self.com_reference=data.subtree_com[model.body('pelvis').id].copy()
         self.hand_reference=None
+        self.hand_loads = {}
         self.balance=None
         self.motion=None
         self.motion_kp=400.
@@ -86,10 +87,13 @@ class WholeBodyQP:
             target_acc=acceleration+400*(position-data.site_xpos[site])+40*(velocity-hand@data.qvel)-hand_bias
             H[:n,:n]+=200*hand.T@hand
             linear[:n]-=200*hand.T@target_acc
+        rhs=-data.qfrc_bias+data.qfrc_passive
         for side,point in points.items():
             frame='bat_target' if side == 'bat' else side+'_hand'
             site=data.site(frame)
             jac=site_jacobian(m,data,frame)
+            if side in self.hand_loads:
+                rhs += jac[:3].T@self.hand_loads[side]
             bias=(site_jacobian(m,self.scratch,frame)-jac)@data.qvel/eps
             pose_error=np.r_[point.pose.position-site.xpos,
                              log(point.pose.rotation@site.xmat.reshape(3,3).T)]
@@ -104,8 +108,6 @@ class WholeBodyQP:
         for i, site in enumerate(self.sites):
             mujoco.mj_jacSite(m, data, corners[3*i:3*i+3], None, site)
         dynamics=np.c_[mass,-self.B,-corners.T]
-        # Include passive joint forces in the model's dynamics accounting.
-        rhs=-data.qfrc_bias+data.qfrc_passive
         contact=np.c_[j,np.zeros((len(j),u+nf))]
         # Velocity stabilization corrects numerical drift; no fixed-base support.
         contact_rhs=-jdot-20*j@data.qvel

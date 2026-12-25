@@ -66,6 +66,10 @@ class Swing(GripMotion):
 
 class Batting(GripExperiment):
     motion_type = Swing
+    forward_axis = 0
+
+    def fair_landing(self):
+        return .46 <= self.landing[0] <= 2. and abs(self.landing[1]) <= .25
 
     def scene(self, c):
         root = grip_xml(c)

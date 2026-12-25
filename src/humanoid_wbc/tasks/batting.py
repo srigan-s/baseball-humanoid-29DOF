@@ -54,7 +54,7 @@ def evaluate(scene, duration, output=None):
     if not failure:
         if hasattr(scene, 'plan') and scene.plan is None:
             failure = 'No swing'
-        elif scene.exit is None or scene.exit[0] <= 0 or 'SWING' not in scene.phases:
+        elif scene.exit is None or scene.exit[scene.forward_axis] <= 0 or 'SWING' not in scene.phases:
             failure = 'No forward barrel hit'
         elif min_load <= 0 or worst[2] > .005 or worst[3] > .05:
             failure = 'Grasp lost'
@@ -64,8 +64,7 @@ def evaluate(scene, duration, output=None):
     if output:
         write_csv(output/'trajectory.csv', ['time_s','com_x','com_y','com_z','left_n','right_n',
                   'slip_m','bat_m','bat_rad','grip_m','grip_rad'], trace)
-    fair = (scene.landing is not None and 'SWING' in scene.phases and .46 <= scene.landing[0] <= 2.
-            and abs(scene.landing[1]) <= .25)
+    fair = scene.landing is not None and 'SWING' in scene.phases and scene.fair_landing()
     estimation = getattr(scene, 'estimation', [])
     times = scene.latency_us
     metrics = scene.metrics()

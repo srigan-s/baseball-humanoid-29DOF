@@ -174,6 +174,27 @@ This is an upright return of a slow lob, not a regulation swing. The
 feet stay planted, the robot starts with the bat in hand, and the
 grippers and contact parameters haven't been validated on hardware.
 
+## A separate experiment: swinging across home plate
+
+![Timed two-handed swing at a machine pitch, viewed from the field and above](experiments/robobatter/at-bat.gif)
+
+The upright stroke above puts the bat's weight almost directly over the
+hands. Turn the bat sideways and gravity now tries to pry it out of the
+grip. For this demonstration the controller estimates the opposing loads
+at the two hands from the bat's mass and center of mass. The simulated
+finger springs are stiffer (4,000 instead of 1,800 N/m). The bat still
+moves only through contacts and gravity.
+
+The machine releases one repeatable pitch at 0.825 s. The robot sweeps
+through 0.40 rad (about 23 degrees) of yaw. In the [recorded trial](experiments/robobatter/at-bat.json)
+the barrel struck at 1.280 s and the ball reversed direction, leaving at
+0.76 m/s toward the machine along the field's Y axis. Both feet stayed
+planted. The replay slows down tenfold around impact.
+
+This is a timed practice swing, not a learned result or part of the
+24-pitch comparison. Run `uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat`
+and press **Z** to switch views.
+
 ## Reproduce the study
 
 From the repository root, replay either repaired pitch without training.

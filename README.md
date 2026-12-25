@@ -8,6 +8,22 @@ evaluation, contact-aided state estimation and **RoboBatter slow-pitch batting**
 
 ## Try the torque-driven batter
 
+For **side-on batting practice**, run:
+
+```sh
+uv run mjpython -m humanoid_wbc.simulation.viewer --task at-bat
+```
+
+![Side-on batting practice with synchronized overhead replay](docs/experiments/robobatter/at-bat.gif)
+
+The machine releases a ball toward home plate after the windup. The G1
+sweeps the bat across the plate, follows through and resets every 3.5
+simulated seconds. Press **Z** for the overhead view. This is a short,
+timed two-hand swing at one repeatable pitch, not a full-power swing or
+the learned upright-return experiment below. The bat is free; the
+controller models its weight at the two grips. Only the ball is held
+before release. No checkpoint is required.
+
 ```sh
 uv sync --frozen
 uv run mjpython -m humanoid_wbc.simulation.viewer --task tee

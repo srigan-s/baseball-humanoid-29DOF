@@ -28,6 +28,9 @@ def error(target, actual):
 
 class GripMotion:
     """Solve IK on a nominal copy; only the inverse-dynamics QP drives the plant."""
+    ready = READY
+    arm_seed = (-.4, .25, -.5, .1, 0, 0, 0, -.4, -.25, .5, .1, 0, 0, 0)
+
     def __init__(self, model, data, period):
         self.model = model
         self.dt = period
@@ -37,9 +40,9 @@ class GripMotion:
         self.lower, self.upper = model.jnt_range[ids].T
         self.plan = mujoco.MjData(model)
         self.plan.qpos[:] = data.qpos
-        self.plan.qpos[self.q] = [-.4, .25, -.5, .1, 0, 0, 0, -.4, -.25, .5, .1, 0, 0, 0]
+        self.plan.qpos[self.q] = self.arm_seed
         for _ in range(100):
-            j, e = self.linearize(READY)
+            j, e = self.linearize(self.ready)
             if np.max(abs(e)) < 1e-7:
                 break
             dq = j.T@np.linalg.solve(j@j.T+.02**2*np.eye(12), e)
@@ -96,7 +99,7 @@ class GripMotion:
     def command(self, time):
         value, rate, acc = self.reference(time)
         # Rotation is about one fixed world axis throughout this quintic.
-        bat = Pose(READY.position+value[:3], exp(value[3:])@READY.rotation)
+        bat = Pose(self.ready.position+value[:3], exp(value[3:])@self.ready.rotation)
         points = {}
         for side, grip in GRASPS.items():
             pose = compose(bat, grip)
