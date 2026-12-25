@@ -11,7 +11,7 @@ from .live import LiveExperiment
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion", "baseball", "grip", "tee"], default="fixed-base-reach")
+    parser.add_argument("--task", choices=["smoke", "fixed-base-reach", "joint-pd", "stand", "reach", "motion", "baseball", "grip", "tee", "batting"], default="fixed-base-reach")
     parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
     parser.add_argument("--observer", action="store_true", help="Enable M11 compensation in motion mode")
     parser.add_argument("--trial", type=int, default=0)
@@ -43,6 +43,11 @@ def main() -> None:
             parser.error("Estimated feedback supports stand/reach only")
         from .estimated import EstimatedExperiment,estimator_config
         experiment = EstimatedExperiment(args.estimator,args.task,config=estimator_config(args.config),trial=args.trial,backend=args.estimator_backend)
+    elif args.task == "batting":
+        if args.config or args.estimator_backend != "python":
+            parser.error("Batting uses standard slow pitches and Python MPC")
+        from .batting import Pitched, Pitch
+        experiment = Pitched(Pitch(1.25), args.trial, 'mpc')
     elif args.task in ("grip", "tee"):
         if args.trial or args.estimator_backend != "python":
             parser.error("Grip uses the Python oracle controller and one pose sequence")
@@ -59,7 +64,7 @@ def main() -> None:
         experiment = LiveExperiment(args.task, args.trial, args.gravity_compensation, args.config)
     keys = queue.SimpleQueue()
     print(f"Live {args.task}: R resets; P pauses/resumes; close window to quit.")
-    print("Standing: free pelvis, joint torques only; contact loss stops the demo." if args.task in ("stand", "reach", "grip", "tee") else "Pelvis/waist/legs are welded in M1/M2.")
+    print("Standing: free pelvis, joint torques only; contact loss stops the demo." if args.task in ("stand", "reach", "grip", "tee", "batting") else "Pelvis/waist/legs are welded in M1/M2.")
     with mujoco.viewer.launch_passive(experiment.model, experiment.data, key_callback=keys.put) as viewer:
         with viewer.lock():
             viewer.cam.lookat[:] = [0, 0, 0.8]
@@ -70,6 +75,10 @@ def main() -> None:
                 viewer.cam.lookat[:] = [.12, 0., .88]
                 viewer.cam.distance = 2.55
                 viewer.cam.azimuth = 105 if args.task == "tee" else 135
+            if args.task == "batting":
+                viewer.cam.lookat[:] = [.58, 0., 1.32]
+                viewer.cam.distance = 4.
+                viewer.cam.azimuth = 95
             if experiment.target is not None:
                 mujoco.mjv_initGeom(viewer.user_scn.geoms[0], mujoco.mjtGeom.mjGEOM_SPHERE,
                                    np.array([.015, .015, .015]), experiment.target,
@@ -100,8 +109,10 @@ def main() -> None:
             # Render around 50 Hz while physics stays fixed-step. Wall-clock
             # pacing is best-effort only, with no real-time guarantee.
             if experiment.step_count % 10 == 0 or paused:
-                if args.task == "tee":
-                    label = f'M18 | {experiment.phase} | {experiment.data.time:.2f} s | P pause   R reset'
+                if args.task in ("tee", "batting"):
+                    label = f'{args.task} | {experiment.phase} | {experiment.data.time:.2f} s | P pause   R reset'
+                    if args.task == "batting" and experiment.plan is None and experiment.data.time > .55:
+                        label += '\nNo swing'
                     if experiment.exit is not None:
                         label += f'\nBarrel contact | Exit {np.linalg.norm(experiment.exit):.2f} m/s'
                     viewer.set_texts([(None, None, label, '')])

@@ -1,7 +1,26 @@
 # Humanoid whole-body control in MuJoCo
 
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
-evaluation, contact-aided state estimation and **RoboBatter M17 two-hand bat control**.
+evaluation, contact-aided state estimation and **RoboBatter slow-pitch batting**.
+
+## Try the torque-driven batter
+
+```sh
+uv sync --frozen
+uv run mjpython -m humanoid_wbc.simulation.viewer --task tee
+uv run mjpython -m humanoid_wbc.simulation.viewer --task batting --trial 43
+uv run humanoid-wbc demo --task tee
+```
+
+The first viewer hits from a stationary tee. The second tracks a slow,
+descending lob with noisy measurements and uses whole-body MPC. Press
+**P** to pause or **R** to replay. Use `python` on Linux. Both use the
+physical grip below. These are short, upright strokes, not full-speed
+baseball swings. The separate `baseball` task is still the M15 fixture.
+
+[Training and replay](docs/math/M18_M24.md) · [Paired results](docs/BENCHMARKS.md)
+· [Failures](docs/FAILURE_ANALYSIS.md). PPO is optional and did not improve
+the held-out pass rate over the model-based controller.
 
 ## Try the G1 grip demo
 

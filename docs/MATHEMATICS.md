@@ -16,6 +16,7 @@ and forces are SI; generalized position includes a unit quaternion, so a
 | [Baseball physics](math/M15.md) | Seeded 3D velocity, free sphere and one-axis bat. Compare ballistic error and energy across contact timesteps. | Why can every collision be detected while exit speed is wrong? |
 | [Ball tracking](math/M16.md) | Six world states, three positions or pixels; propagate covariance through the crossing time. | Why is vertical error correlated with arrival time? |
 | [Two-hand grip](math/M17.md) | Two 6D hand twists, 14 arm increments and six relative constraints. | Why transport the lower hand's twist before subtracting it? |
+| [Batting and residual learning](math/M18_M24.md) | Three candidate crossings, 94 measured/estimated features and five bounded residuals. | Why can a physical contact still be a failed trial? |
 
 For a rotation reference `R0`, the interpolant is `Exp(phi) R0`. Thus
 `phi_end = Log(R_goal R0^T)`. On interruption `R0` is the previous command,

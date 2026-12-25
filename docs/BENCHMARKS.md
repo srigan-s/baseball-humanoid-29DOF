@@ -1,3 +1,30 @@
+# M18–M24 batting
+
+[Tee result](experiments/m18/summary.json) · [Final trials](experiments/m24/trials.json)
+· [All metrics and intervals](experiments/m24/summary.json) · [Commands](math/M18_M24.md)
+
+The tee stroke produced a measured 0.426 m/s forward bat velocity and
+0.438 m/s ball exit. The G1 returned to ready 1.304 simulated seconds
+after contact. The final comparison used seeds 40000–40005 with the
+same six unseen level-eight lob conditions per controller.
+
+| System | Active contact | Fair landing | Passed (Wilson 95%) | Mean absolute timing error | Forward exit | Controller p50/p95/p99 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 6/6 | 5/6 | 4/6 (30–90%) | 54.3 ms | 0.851 m/s | 1.51/1.75/2.00 |
+| Predictive | 5/6 | 5/6 | 5/6 (44–97%) | 9.7 ms | 0.484 m/s | 1.51/1.84/3.00 |
+| MPC | 5/6 | 5/6 | 5/6 (44–97%) | 9.9 ms | 0.472 m/s | 1.72/2.20/2.97 |
+| MPC + PPO | 5/6 | 5/6 | 5/6 (44–97%) | 10.1 ms | 0.470 m/s | 1.72/2.15/2.71 |
+
+Timing and exit means condition on active barrel contact. A fair first
+landing is independent of grip retention. No measured falls, arm-limit
+or torque-command violations. No 10 ms overruns in 6,960 timed control
+calls in the recorded run; an earlier run missed one. Wall time includes
+state copy, FK, IK, balance and WBC, not physics, filtering, intercept
+search, policy inference, logging or rendering. Not hard real time.
+The estimates overlap widely; PPO did not improve pass rate or timing.
+Do not interpret the large downward component of exit speed as useful
+forward power. See [failure analysis](FAILURE_ANALYSIS.md).
+
 # M17 two-hand manipulation
 
 [Physical grip summary](experiments/m17/summary.json) · [Reproduction](math/M17.md).

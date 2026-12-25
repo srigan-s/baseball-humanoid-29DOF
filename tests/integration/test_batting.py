@@ -58,3 +58,13 @@ def test_curriculum_separates_unseen_speed_tails_and_stops_after_a_fall():
     assert promoted(rows)
     rows[0]['fell'] = True
     assert not promoted(rows)
+
+
+def test_declined_pitch_taper_contact_is_not_a_hit_or_free_flight():
+    seed, pitch = scenario(8, 'final', 5)
+    scene = Pitched(pitch, seed, 'mpc')
+    result = evaluate(scene, 1.4)
+    assert result['failure'] == 'No swing' and not result['fair']
+    assert result['first_collision']['geom'] == 'taper2'
+    assert result['contact'] is None
+    assert result['ball_rmse_m'] < .03

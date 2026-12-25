@@ -91,6 +91,7 @@ class Batting(GripExperiment):
         self.ball = self.data.joint('ball_free')
         self.hit = self.exit = None
         self.landing = None
+        self.first_collision = None
         self.phase = 'READY'
         self.phases = [self.phase]
 
@@ -102,7 +103,16 @@ class Batting(GripExperiment):
                  'WINDUP' if elapsed < s.windup else
                  'RECOVER' if elapsed >= s.windup+s.duration else
                  'FOLLOW_THROUGH' if self.hit else 'SWING')
-        contact = next((c for c in d.contact if set(c.geom) == {m.geom('ball').id, m.geom('barrel').id}), None)
+        ball, barrel = m.geom('ball').id, m.geom('barrel').id
+        contact = None
+        for c in d.contact:
+            if ball not in c.geom:
+                continue
+            other = int(sum(c.geom)-ball)
+            if self.first_collision is None:
+                self.first_collision = dict(time_s=d.time, geom=m.geom(other).name)
+            if other == barrel:
+                contact = c
         if contact is not None:
             phase = 'CONTACT'
             if self.hit is None:
@@ -192,7 +202,8 @@ class Pitched(Batting):
             t = self.data.time
             obs = self.sensor.sample(t, self.ball.qpos[:3])
             self.filter.observe(t, obs.value, obs.sigma)
-            if self.filter.accepted >= 2:
+            # Truth is for free-flight scoring only. Never score a bounce as ballistic.
+            if self.filter.accepted >= 2 and self.first_collision is None:
                 self.estimation.append(self.filter.state[:3]-self.ball.qpos[:3])
             if self.plan is None and .14 <= t <= .55:
                 self.proposal = intercept(self.filter, t, PLATE[0], self.swing,

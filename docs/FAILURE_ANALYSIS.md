@@ -1,3 +1,23 @@
+# M20–M24
+
+- On unseen seeds 40003 and 40005 the fixed controller made contact but
+  one hand briefly lost normal load. Small pose errors alone would have
+  hidden these failures. No fall was observed; a guard stop is not a
+  successful recovery.
+- All adaptive systems declined 40005. The stationary taper still touched
+  the ball at 1.085 s. This is not a successful strike. Initially the
+  scorer included motion after that collision, producing about 9.44 m
+  position RMSE on this pitch. Free-flight scoring now ends at the first
+  collision of any kind; the tracker still receives sensor samples only.
+- The M21 training run lost double support once; both validation policies
+  stopped on seed 11001. L3 promotion failed. The L8 bank is a stress test
+  of the original pilot, not evidence the policy completed the curriculum.
+- The optional coach's checkpoint switch and short additional training
+  tied the fixed selector. Two validation trials cannot establish benefit.
+- One desktop run missed an MPC deadline. Native window startup also
+  failed intermittently before later successful runs; neither is evidence
+  of a deterministic control or rendering guarantee.
+
 # M19
 
 The original M16 acceleration PSD was too uncertain for long, slow

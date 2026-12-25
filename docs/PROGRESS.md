@@ -1,11 +1,22 @@
 # Progress
 
+## M24 — paired CPU evaluation
+
+Six unseen lobs per system. Fixed timing passed 4/6; predictive, MPC
+and PPO each passed 5/6. All four recorded five fair landings; two
+fixed swings lost finger contact and all adaptive modes declined the
+same pitch. The short stroke and small sample do not validate fast
+batting or establish a learning gain. [Results](BENCHMARKS.md) ·
+[Reproduction](math/M18_M24.md). 157 Python and 14 native tests passed.
+The optional C++17 CoM kernel ran in the MPC paths. ROS 2 remains excluded.
+
 ## M23 — offline coaching tools
 
 The deterministic fixed selector and a failure-driven checkpoint selector
 both scored 2/2 on a new paired L3 validation bank. No gain. Structured
 Python tools are available to a supervising agent; no hosted LLM is used.
-Training budget suggestions do not execute automatically.
+An explicit [bounded proposal](../configs/coach.json) also ran four CPU
+episodes; [its replay](experiments/m23/coach-agent.json) tied 2/2.
 
 ## M22 — curriculum implemented, promotion stopped
 
@@ -43,8 +54,8 @@ high, descending lobs, not fastballs. Prediction updates until commitment.
 windup, barrel strike, follow-through and recovery. One 3.3 s simulation:
 contact at 1.406 s, 0.438 m/s exit, 0.831 mm peak sampled grip error.
 The tall tee and short angular stroke test contact, not regulation batting.
-Native macOS viewer startup failed in `_Simulate` during testing; headless
-scene construction and dynamics passed.
+Native macOS viewer startup initially failed in `_Simulate`; tee and
+moving-pitch viewers subsequently launched and closed successfully.
 
 ## RoboBatter M17 — physical two-hand grip
 

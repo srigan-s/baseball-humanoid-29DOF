@@ -22,6 +22,7 @@ def evaluate(scene, duration, output=None):
     previous = data.ctrl.copy()
     slew, effort = [], []
     self_contact = False
+    settled = None
     robot_geoms = {i for i, b in enumerate(model.geom_bodyid)
                    if model.body_rootid[b] == model.body('pelvis').id}
     try:
@@ -30,6 +31,12 @@ def evaluate(scene, duration, output=None):
             min_load = min(min_load, scene.forces()[:, 0].min())
             if scene.step_count % scene.stride == 0:
                 errors = scene.errors()
+                if (scene.hit and scene.phase == 'READY' and errors[0] < .005
+                        and np.max(abs(data.qvel[scene.v])) < .1):
+                    if settled is None:
+                        settled = data.time
+                else:
+                    settled = None
                 worst = np.maximum(worst, errors)
                 metrics = scene.metrics()
                 torque = data.ctrl/model.actuator_ctrlrange[:, 1]
@@ -43,8 +50,7 @@ def evaluate(scene, duration, output=None):
         scene.check_support()
     except RuntimeError as exc:
         failure = str(exc)
-    recovered = (scene.phase == 'READY' and scene.errors()[0] < .005
-                 and np.max(abs(scene.data.qvel[scene.v])) < .1)
+    recovered = settled is not None and data.time-settled >= .10-1e-8
     if not failure:
         if hasattr(scene, 'plan') and scene.plan is None:
             failure = 'No swing'
@@ -58,7 +64,7 @@ def evaluate(scene, duration, output=None):
     if output:
         write_csv(output/'trajectory.csv', ['time_s','com_x','com_y','com_z','left_n','right_n',
                   'slip_m','bat_m','bat_rad','grip_m','grip_rad'], trace)
-    fair = (scene.landing is not None and .46 <= scene.landing[0] <= 2.
+    fair = (scene.landing is not None and 'SWING' in scene.phases and .46 <= scene.landing[0] <= 2.
             and abs(scene.landing[1]) <= .25)
     estimation = getattr(scene, 'estimation', [])
     times = scene.latency_us
@@ -74,10 +80,10 @@ def evaluate(scene, duration, output=None):
                 fell=bool(metrics['height_m'] < scene.cfg['fall_height_m'] or metrics['tilt_rad'] > scene.cfg['fall_tilt_rad']),
                 effort=float(np.mean(effort)) if effort else None, slew=float(np.mean(slew)) if slew else None,
                 self_contact=self_contact, min_normal_n=float(min_load) if trace else None,
-                recovery_s=(scene.swing.start+scene.swing.windup+scene.swing.duration+
-                            scene.swing.recovery-scene.hit['time_s'] if recovered and scene.hit and plan else None),
+                recovery_s=settled-scene.hit['time_s'] if recovered else None,
                 start_s=plan.start if plan else None,
                 timing_error_s=scene.hit['time_s']-plan.contact if scene.hit and plan else None,
+                first_collision=scene.first_collision,
                 contact=scene.hit, exit_m_s=None if scene.exit is None else scene.exit.tolist(),
                 duration_s=scene.data.time, recovered=bool(recovered),
                 peak_grip_m=float(worst[2]), peak_grip_rad=float(worst[3]),

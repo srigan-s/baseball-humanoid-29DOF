@@ -1,0 +1,86 @@
+"""Paired final evaluation. No training, tuning or checkpoint selection here."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import t
+
+from ..control.cpp_backend import CppBackend
+from ..simulation.batting import Pitch, Pitched
+from ..telemetry.files import write_json
+from .batting import evaluate
+from .curriculum import scenario
+
+
+def interval(successes, n):
+    """Wilson 95% interval for a binomial proportion."""
+    p, z = successes/n, 1.96
+    center = p+z*z/(2*n)
+    radius = z*np.sqrt(p*(1-p)/n+z*z/(4*n*n))
+    return [float(max(0., (center-radius)/(1+z*z/n))), float(min(1., (center+radius)/(1+z*z/n)))]
+
+
+def summarize(rows, latency):
+    n = len(rows)
+    summary = dict(n=n, controller_us_p50_p95_p99=np.percentile(latency, [50, 95, 99]).tolist(),
+                   missed_deadlines=sum(r['missed_deadlines'] for r in rows), ticks=len(latency))
+    for key in ('contacted', 'fair', 'passed', 'fell', 'joint_violation', 'torque_violation'):
+        count = sum(r[key] for r in rows)
+        summary[key] = dict(count=count, rate=count/n, ci95=interval(count, n))
+    for key in ('speed_m_s', 'forward_m_s', 'abs_timing_s', 'bat_rmse_m', 'ball_rmse_m',
+                'peak_grip_m', 'peak_grip_rad', 'peak_slip_m', 'recovery_s'):
+        values = [r[key] for r in rows if r[key] is not None]
+        mean = float(np.mean(values)) if values else None
+        ci = None
+        if len(values) > 1:
+            half = t.ppf(.975, len(values)-1)*np.std(values, ddof=1)/np.sqrt(len(values))
+            ci = [float(mean-half), float(mean+half)]
+        summary[key] = dict(n=len(values), mean=mean, ci95=ci)
+    return summary
+
+
+def benchmark(output, checkpoint, count, native=False, validation=False):
+    from stable_baselines3 import PPO
+    from .batting_rl import observe, correction
+    if not 1 <= count <= 10000:
+        raise ValueError('Expected 1..10000 paired scenarios')
+    policy = PPO.load(checkpoint, device='cpu')
+    backend = CppBackend() if native else None
+    modes = ('mpc', 'learned') if validation else ('fixed', 'predictive', 'mpc', 'learned')
+    rows, timing = [], {mode: [] for mode in modes}
+    bank = ([(11000+i, Pitch(speed)) for i, speed in enumerate((1.19, 1.27, 1.33))]
+            if validation else [scenario(8, 'final', i) for i in range(count)])
+    for seed, pitch in bank:
+        for mode in modes:
+            scene = Pitched(pitch, seed, mode)
+            scene.controller.native_task = backend
+            obs = observe(scene, seed)
+            if mode == 'learned':
+                scene.residual = correction(policy.predict(obs, deterministic=True)[0])
+            result = evaluate(scene, 2.76, output/str(seed)/mode)
+            timing[mode].extend(scene.latency_us)
+            active = bool(scene.hit and scene.plan and 'SWING' in scene.phases)
+            rows.append(dict(mode=mode, seed=seed, pitch=asdict(pitch), contacted=active,
+                             speed_m_s=float(np.linalg.norm(scene.exit)) if active and scene.exit is not None else None,
+                             forward_m_s=float(scene.exit[0]) if active and scene.exit is not None else None,
+                             abs_timing_s=abs(result['timing_error_s']) if active else None,
+                             residual=scene.residual.tolist(), rejected=scene.residual_rejected, **result))
+    summary = {mode: summarize([r for r in rows if r['mode'] == mode], timing[mode]) for mode in modes}
+    write_json(output/'trials.json', dict(checkpoint=checkpoint.name, native=native,
+                                         validation=validation, trials=rows))
+    write_json(output/'summary.json', summary)
+    return summary
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--validation', action='store_true')
+    parser.add_argument('--checkpoint', type=Path, default=Path('artifacts/m21/policy.zip'))
+    parser.add_argument('--count', type=int, default=6)
+    parser.add_argument('--native', action='store_true')
+    args = parser.parse_args()
+    output = args.output or Path('artifacts/m21/validation' if args.validation else 'artifacts/m24')
+    print(json.dumps(benchmark(output, args.checkpoint, args.count, args.native, args.validation), indent=2))

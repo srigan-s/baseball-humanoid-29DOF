@@ -1,6 +1,7 @@
-# Implemented architecture (M0–M17)
+# Implemented architecture (M0–M24)
 
-The simulation uses the pinned, rubber-hand G1, not an articulated gripper.
+The pinned G1 has rubber hands. Only the grip and batting scenes substitute
+compliant finger banks; the other experiments retain the stock geometry.
 In `src/humanoid_wbc/`, ownership flows as follows:
 
 1. `simulation/estimated.py` owns the floating-torque MuJoCo plant. Only
@@ -24,7 +25,7 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    model and OSQP problems remain Python-driven. See [runtime](runtime.md).
 5. `tasks/` and `benchmarks/` drive scenarios and score outcomes, independent
    of passive viewers. `telemetry/` writes results; training is offline.
-   There is no ROS 2 bridge, object grasp constraint or RL loop.
+   There is no ROS 2 bridge. Optional batting training is outside the motor loop.
 6. `simulation/baseball.py` composes the M15 scene from the floating-torque
    variant. Appended pivot and free-ball joints bring the plant to 44/42/29
    coordinates/velocities/controls. The M4 oracle standing controller receives
@@ -51,6 +52,10 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    bat. `control/interception.py` uses only M16 forecasts and the current
    support/arm model. `tasks/batting.py` scores contact and logs CoM,
    foot reactions and pose errors.
+10. `tasks/batting_rl.py` makes one decision from estimated state at 140 ms.
+    `tasks/curriculum.py` separates scenario banks. `tasks/coach.py` compares
+    saved policies offline. `tasks/batting_benchmark.py` pairs four systems
+    on identical pitches, optionally using the C++17 CoM kernel.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

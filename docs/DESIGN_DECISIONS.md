@@ -1,3 +1,14 @@
+# M18–M24
+
+Use a small upright barrel arc and tall tee to exercise the contact
+chain before attempting regulation swing geometry. Keep the free bat,
+foot guards, motor limits and a fixed-timing comparator. Replan until
+commitment rather than jumping references mid-stroke. Use a bounded
+one-decision PPO policy, not learned torque commands. Keep coaching
+offline and compare with the same unchanged MPC and held-out launches.
+Reuse the existing C++ CoM path; no new native port is justified by
+the measured solve times alone. [Scope and math](math/M18_M24.md).
+
 # M17 grip decisions
 
 The stock open rubber meshes could not hold a bat. Replace them only in
