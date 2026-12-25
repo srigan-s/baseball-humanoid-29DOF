@@ -6,8 +6,9 @@ import mujoco
 import numpy as np
 
 from .grip import GripExperiment, grip_xml
-from ..control.grip import GripMotion
-from ..control.motion import quintic
+from ..control.grip import GripMotion, GRASPS
+from ..control.motion import Pose, TrajectoryPoint, quintic
+from ..control.balance import BalancePlanner
 from ..control.interception import intercept, Plan
 from ..estimation.ball import BallFilter
 from .ball_sensor import BallSensor
@@ -23,6 +24,7 @@ class Swing(GripMotion):
         self.windup = .7
         self.duration = .65
         self.recovery = 1.
+        self.whole_body = False
         self.blend = quintic(np.zeros(1), np.ones(1), np.zeros(1), np.zeros(1), 1.)
         self.back = np.array([0., 0., 0., 0., -.06, 0.])
         self.end = np.array([0., 0., 0., 0., .14, 0.])
@@ -39,6 +41,25 @@ class Swing(GripMotion):
                         (b-a)*self.blend(u, nu=2)/length**2)
             elapsed -= length
         return zero, zero, zero
+
+    def update(self, data, reference):
+        points = super().update(data, reference)
+        if self.whole_body:
+            left = points['left']
+            rotation = left.pose.rotation@GRASPS['left'].rotation.T
+            offset = rotation@([0., .675, 0.]-GRASPS['left'].position)
+            omega, alpha = left.velocity[3:], left.acceleration[3:]
+            tangent = np.cross(omega, offset)
+            points['bat'] = TrajectoryPoint(data.time, Pose(left.pose.position+offset, rotation),
+                left.velocity+np.r_[tangent, np.zeros(3)],
+                left.acceleration+np.r_[np.cross(alpha, offset)+np.cross(omega, tangent), np.zeros(3)])
+            tilt = self.reference(data.time)[0][4]
+            for name, scale in [('waist_yaw', .35), ('left_hip_yaw', -.12), ('right_hip_yaw', -.12),
+                                ('left_knee', .12), ('right_knee', .12),
+                                ('left_ankle_pitch', -.06), ('right_ankle_pitch', -.06)]:
+                index = self.model.joint(name+'_joint').qposadr[0]
+                reference[index] = scale*(abs(tilt) if 'yaw' not in name else tilt)
+        return points
 
 
 class Batting(GripExperiment):
@@ -66,6 +87,7 @@ class Batting(GripExperiment):
         self.swing = self.controller.motion
         self.ball = self.data.joint('ball_free')
         self.hit = self.exit = None
+        self.landing = None
         self.phase = 'READY'
         self.phases = [self.phase]
 
@@ -87,6 +109,9 @@ class Batting(GripExperiment):
                                 velocity_m_s=(j@d.qvel).tolist())
         elif self.hit and self.exit is None:
             self.exit = self.ball.qvel[:3].copy()
+        if self.exit is not None and self.landing is None and any(
+                set(c.geom) == {m.geom('ball').id, m.geom('floor').id} for c in d.contact):
+            self.landing = self.ball.qpos[:2].copy()
         if phase != self.phase:
             self.phase = phase
             self.phases.append(phase)
@@ -132,6 +157,9 @@ class Pitched(Batting):
         self.swing.start = np.inf
         self.plan = self.proposal = None
         self.estimation = []
+        if self.mode in ('mpc', 'learned'):
+            self.controller.balance = BalancePlanner('mpc', self.controller.com_reference)
+            self.swing.whole_body = True
         if self.mode == 'fixed':
             self.commit(Plan(.92-self.swing.windup-.55*self.swing.duration, .92, 0., .06, 0.))
 

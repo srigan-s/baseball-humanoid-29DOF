@@ -45,6 +45,12 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    The 100 Hz `WholeBodyQP` uses the robot-only model and oracle state;
    the 1 kHz plant resolves pad contacts. `tasks/grip.py` and the viewer
    share the experiment. No weld or externally applied bat wrench.
+9. `simulation/batting.py` adds a free ball and optional tee. `Swing`
+   supplies two hand references and, in MPC mode, a virtual barrel task
+   on the controller only. Contact is measured on the independent plant
+   bat. `control/interception.py` uses only M16 forecasts and the current
+   support/arm model. `tasks/batting.py` scores contact and logs CoM,
+   foot reactions and pose errors.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

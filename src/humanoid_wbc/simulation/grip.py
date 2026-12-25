@@ -1,5 +1,6 @@
 """M17 free bat held by two pairs of compliant, opposed finger banks."""
 import xml.etree.ElementTree as ET
+from time import perf_counter_ns
 
 import mujoco
 import numpy as np
@@ -64,7 +65,13 @@ class GripExperiment(StandingExperiment):
 
     def __init__(self, config=None):
         physics = Physics.load(config) if config else Physics.load()
-        self.robot = StandingExperiment()
+        root = ET.fromstring(variant_xml('floating-torque'))
+        wrist = root.find(".//body[@name='left_wrist_yaw_link']")
+        rotation = GRASPS['left'].rotation.T
+        center = [.08, 0., 0.]+rotation@([0., .675, 0.]-GRASPS['left'].position)
+        ET.SubElement(wrist, 'site', name='bat_target', pos=' '.join(map(str, center)),
+                      quat=' '.join(map(str, quaternion(rotation))), size='.001')
+        self.robot = StandingExperiment(model=mujoco.MjModel.from_xml_string(ET.tostring(root, encoding='unicode')))
         self.cfg = self.robot.cfg
         self.model = m = mujoco.MjModel.from_xml_string(ET.tostring(self.scene(physics), encoding='unicode'))
         self.data = mujoco.MjData(m)
@@ -95,6 +102,7 @@ class GripExperiment(StandingExperiment):
         mujoco.mj_forward(m, d)
         self.foot_initial = d.site_xpos[self.controller.sites].copy()
         self.step_count = 0
+        self.latency_us = []
         self.failure = None
 
     def set_open(self, opened):
@@ -133,12 +141,14 @@ class GripExperiment(StandingExperiment):
         try:
             self.check_support()
             if self.step_count % self.stride == 0:
+                start = perf_counter_ns()
                 r = self.robot
                 r.data.qpos[:] = d.qpos[self.q]
                 r.data.qvel[:] = d.qvel[self.v]
                 r.data.time = d.time
                 mujoco.mj_forward(r.model, r.data)
                 d.ctrl[:] = self.controller.solve(r.data)
+                self.latency_us.append((perf_counter_ns()-start)/1000)
             mujoco.mj_step(m, d)
             mujoco.mj_forward(m, d)
             self.step_count += 1

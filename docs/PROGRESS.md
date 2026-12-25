@@ -1,5 +1,12 @@
 # Progress
 
+## M20 — slow whole-body stroke
+
+Added a barrel twist objective, waist/hip counter-rotation, knee and ankle
+references and 25 Hz MPC. The four M19 development pitches all produced
+forward returns and recovery, with 0.414–0.435 m/s forward barrel speed.
+This does not establish aggressive swing stability.
+
 ## M19 — slow pitch interception
 
 Gravity-only pitches from 1.2 m away, speeds 1.18/1.25/1.32/1.40 m/s

@@ -32,3 +32,15 @@ def test_interception_retimes_and_declines_unreachable_pitch():
         wide.step()
     assert late.plan.start > early.plan.start+.07
     assert wide.plan is None and wide.phases == ['READY']
+
+
+def test_mpc_and_bat_task_keep_both_feet_loaded(tmp_path):
+    scene = Pitched(Pitch(1.25), 43, 'mpc')
+    result = evaluate(scene, 2.9, tmp_path)
+    assert result['passed'], result
+    assert result['landing_xy'] is not None and not result['fell']
+    assert result['min_normal_n'] > 0 and not result['joint_violation']
+    assert len(scene.controller.balance.records) > 70
+    assert all(record['feasible'] for record in scene.controller.balance.records)
+    trace = np.loadtxt(tmp_path/'trajectory.csv', delimiter=',', skiprows=1)
+    assert np.min(trace[:, 4:6]) > 0 and np.ptp(trace[:, 1]) > .0001

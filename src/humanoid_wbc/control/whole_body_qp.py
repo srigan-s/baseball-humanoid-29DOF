@@ -87,7 +87,7 @@ class WholeBodyQP:
             H[:n,:n]+=200*hand.T@hand
             linear[:n]-=200*hand.T@target_acc
         for side,point in points.items():
-            frame=side+'_hand'
+            frame='bat_target' if side == 'bat' else side+'_hand'
             site=data.site(frame)
             jac=site_jacobian(m,data,frame)
             bias=(site_jacobian(m,self.scratch,frame)-jac)@data.qvel/eps
