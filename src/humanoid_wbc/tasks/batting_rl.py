@@ -10,10 +10,11 @@ from ..estimation.fusion import SensorFusion
 from ..estimation.sensors import SyntheticSensors
 from ..estimation.so3 import quaternion
 from ..kinematics.jacobian import site_jacobian
-from ..simulation.batting import Pitched, Pitch, PLATE
+from ..simulation.batting import Batting, Pitched, Pitch, PLATE
 from ..simulation.estimated import estimator_config
 from ..telemetry.files import write_json
 from .batting import evaluate
+from .curriculum import scenario, promoted
 
 
 BOUNDS = np.array([.008, .004, .003, .015, .02])
@@ -63,7 +64,8 @@ def reward(result, action):
 
 
 class BattingEnv(gym.Env):
-    def __init__(self):
+    def __init__(self, level=None):
+        self.level = level
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (94,), dtype=np.float32)
         self.action_space = gym.spaces.Box(-1., 1., (5,), dtype=np.float32)
         self.history = []
@@ -72,7 +74,9 @@ class BattingEnv(gym.Env):
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         key = int(self.np_random.integers(0, 10000))
-        self.scene = Pitched(Pitch(speed=self.np_random.uniform(1.18, 1.32)), key, 'learned')
+        pitch = (scenario(self.level, 'train', key)[1] if self.level is not None else
+                 Pitch(speed=self.np_random.uniform(1.18, 1.32)))
+        self.scene = Pitched(pitch, key, 'learned')
         obs = observe(self.scene, key)
         return obs, {'pitch_seed': key}
 
@@ -89,18 +93,44 @@ class BattingEnv(gym.Env):
         return np.zeros(94, dtype=np.float32), score, True, False, {'passed': result['passed']}
 
 
-def train(output, seed, steps):
+def policy_trial(model, pitch, seed, output=None):
+    scene = Pitched(pitch, seed, 'learned')
+    obs = observe(scene, seed)
+    scene.residual = correction(model.predict(obs, deterministic=True)[0])
+    result = evaluate(scene, 2.76, output)
+    result.update(seed=seed, correction=scene.residual.tolist(), rejected=scene.residual_rejected)
+    return result
+
+
+def train(output, seed, steps, curriculum=False):
     from stable_baselines3 import PPO
     if steps < 4 or steps % 4:
         raise ValueError('Use a positive multiple of four episodes')
-    env = BattingEnv()
+    env = BattingEnv(2 if curriculum else None)
     config = dict(seed=seed, n_steps=4, batch_size=4, n_epochs=3, device='cpu', gamma=1.)
     model = PPO('MlpPolicy', env, **config)
     output.mkdir(parents=True, exist_ok=True)
-    model.learn(total_timesteps=steps)
-    model.save(output/'policy.zip')
-    write_json(output/'learning.json', dict(config=config, steps=steps, bounds=BOUNDS.tolist(),
-                                           episodes=env.history))
+    stages = []
+    if curriculum:
+        tee = evaluate(Batting(), 3.3)
+        write_json(output/'tee.json', tee)
+        if not tee['passed']:
+            raise RuntimeError('Stationary prerequisite failed')
+    for level in (range(2, 9) if curriculum else [None]):
+        env.level = level
+        model.learn(total_timesteps=steps, reset_num_timesteps=not stages)
+        model.save(output/'policy.zip')
+        if curriculum:
+            model.save(output/f'level-{level}.zip')
+            rows = []
+            for i in range(4):
+                key, pitch = scenario(level, 'validation', 10*level+i)
+                rows.append(policy_trial(model, pitch, key))
+            stages.append(dict(level=level, promoted=promoted(rows), trials=rows))
+        write_json(output/'learning.json', dict(config=config, steps=steps, bounds=BOUNDS.tolist(),
+                                               episodes=env.history, stages=stages))
+        if curriculum and not stages[-1]['promoted']:
+            break
 
 
 if __name__ == '__main__':
@@ -108,5 +138,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=Path('artifacts/m21'))
     parser.add_argument('--seed', type=int, default=210)
     parser.add_argument('--steps', type=int, default=8)
+    parser.add_argument('--curriculum', action='store_true')
     args = parser.parse_args()
-    train(args.output, args.seed, args.steps)
+    train(args.output, args.seed, args.steps, args.curriculum)

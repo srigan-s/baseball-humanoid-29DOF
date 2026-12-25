@@ -1,0 +1,673 @@
+{
+  "config": {
+    "seed": 210,
+    "n_steps": 4,
+    "batch_size": 4,
+    "n_epochs": 3,
+    "device": "cpu",
+    "gamma": 1.0
+  },
+  "steps": 4,
+  "bounds": [
+    0.008,
+    0.004,
+    0.003,
+    0.015,
+    0.02
+  ],
+  "episodes": [
+    {
+      "seed": 2693,
+      "speed": 1.25,
+      "reward": 4.3238820641084565,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 7218,
+      "speed": 1.25,
+      "reward": 4.057388543248227,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 6350,
+      "speed": 1.25,
+      "reward": 4.126453154456457,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 6837,
+      "speed": 1.25,
+      "reward": 3.93641349095595,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 5937,
+      "speed": 1.25,
+      "reward": 4.1936671286727405,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 4149,
+      "speed": 1.25,
+      "reward": 4.0232139820718915,
+      "passed": true,
+      "failure": null
+    },
+    {
+      "seed": 8470,
+      "speed": 1.25,
+      "reward": -1.0708845504443014,
+      "passed": false,
+      "failure": "No swing"
+    },
+    {
+      "seed": 6167,
+      "speed": 1.25,
+      "reward": 3.9827225893254727,
+      "passed": true,
+      "failure": null
+    }
+  ],
+  "stages": [
+    {
+      "level": 2,
+      "promoted": true,
+      "trials": [
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.6016519374842835,
+            0.06924414742141177
+          ],
+          "bat_rmse_m": 0.0023852101145115626,
+          "ball_rmse_m": 0.006183275699225665,
+          "peak_slip_m": 0.00013958928873487398,
+          "latency_us": [
+            1602.0835000000002,
+            1843.0814,
+            2526.3109900000013
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013394919663915027,
+          "slew": 4.3425165223227974e-05,
+          "self_contact": false,
+          "min_normal_n": 14.567020864787596,
+          "recovery_s": 1.292168506249967,
+          "start_s": 0.31261692220363385,
+          "timing_error_s": 0.00024103333689717843,
+          "contact": {
+            "time_s": 0.9610000000000007,
+            "position_m": [
+              0.4131593770744435,
+              -0.005621766803934456,
+              1.5427787127958978
+            ],
+            "velocity_m_s": [
+              0.41258717105643383,
+              -0.0014465317121162208,
+              -0.050529156375914444
+            ]
+          },
+          "exit_m_s": [
+            0.5657240908203387,
+            0.25508540570269067,
+            -4.230863891403964
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.0009803700936244454,
+          "peak_grip_rad": 0.004385942818312163,
+          "final_support": {
+            "height_m": 0.7912318515385101,
+            "tilt_rad": 0.007948848368998547,
+            "foot_slip_m": 2.361015500539699e-05,
+            "com_error_m": 0.004653939664474099,
+            "left_load_n": 162.04528995522242,
+            "right_load_n": 175.62798825297205,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20020,
+          "correction": [
+            -0.00033867323398590086,
+            -0.00011610449105501176,
+            9.291982278227807e-05,
+            0.0005515840463340282,
+            -0.0006200274825096131
+          ],
+          "rejected": false
+        },
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.570029565693349,
+            -0.0727252635334631
+          ],
+          "bat_rmse_m": 0.0023849994886835533,
+          "ball_rmse_m": 0.006113008868694716,
+          "peak_slip_m": 0.0001267352879799064,
+          "latency_us": [
+            1623.396,
+            1858.5397,
+            2069.0576400000004
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013365223162338274,
+          "slew": 5.4821830130498103e-05,
+          "self_contact": false,
+          "min_normal_n": 24.60574373220158,
+          "recovery_s": 1.277451781389693,
+          "start_s": 0.2989052278263671,
+          "timing_error_s": 0.01495586006490679,
+          "contact": {
+            "time_s": 0.9620000000000007,
+            "position_m": [
+              0.41167873204913336,
+              0.006348718084710207,
+              1.5379855707152617
+            ],
+            "velocity_m_s": [
+              0.403645736928561,
+              -0.00289874017310873,
+              -0.04906917109788207
+            ]
+          },
+          "exit_m_s": [
+            0.45742845606825966,
+            -0.2699335504816547,
+            -4.266113007295258
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.0010255389365199325,
+          "peak_grip_rad": 0.006948874586476974,
+          "final_support": {
+            "height_m": 0.7911007278851241,
+            "tilt_rad": 0.007057664966146654,
+            "foot_slip_m": 2.5046984910830797e-05,
+            "com_error_m": 0.00955297625625461,
+            "left_load_n": 154.75985532265983,
+            "right_load_n": 182.79477981423642,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20021,
+          "correction": [
+            -0.000338307648897171,
+            -0.00011502267420291901,
+            9.235312230885029e-05,
+            0.0005465535633265971,
+            -0.0006103726476430893
+          ],
+          "rejected": false
+        },
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.6090605607852351,
+            0.019098142499965737
+          ],
+          "bat_rmse_m": 0.002381988142288441,
+          "ball_rmse_m": 0.005560871899936726,
+          "peak_slip_m": 0.00012124050805003413,
+          "latency_us": [
+            1618.6665,
+            1901.00365,
+            2098.38936
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013337670980465243,
+          "slew": 3.4260165779793255e-05,
+          "self_contact": false,
+          "min_normal_n": 13.744989980071455,
+          "recovery_s": 1.283870379709661,
+          "start_s": 0.3073221504921327,
+          "timing_error_s": 0.008536694086134111,
+          "contact": {
+            "time_s": 0.9640000000000007,
+            "position_m": [
+              0.4089926292010976,
+              -0.0015472386823525094,
+              1.5283908224132616
+            ],
+            "velocity_m_s": [
+              0.3980786310365064,
+              -0.00195783317559591,
+              -0.047125668980057274
+            ]
+          },
+          "exit_m_s": [
+            0.6113331192648999,
+            0.07087200038516354,
+            -4.241514065181982
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.0010294785265926424,
+          "peak_grip_rad": 0.002732909313406897,
+          "final_support": {
+            "height_m": 0.7912058302150843,
+            "tilt_rad": 0.007807565847895833,
+            "foot_slip_m": 2.2971661672894804e-05,
+            "com_error_m": 0.006068362943627346,
+            "left_load_n": 161.67820688611044,
+            "right_load_n": 176.05587169979296,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20022,
+          "correction": [
+            -0.0003396293520927429,
+            -0.00011527084559202194,
+            9.229806438088417e-05,
+            0.0005482292175292969,
+            -0.0006167221069335938
+          ],
+          "rejected": false
+        },
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.5748089197972159,
+            -0.07238625472460863
+          ],
+          "bat_rmse_m": 0.002383664503247496,
+          "ball_rmse_m": 0.006574477902191677,
+          "peak_slip_m": 0.00010434803452399664,
+          "latency_us": [
+            1599.9585,
+            1831.8891,
+            1908.7493700000011
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013454088225470404,
+          "slew": 3.795755639727473e-05,
+          "self_contact": false,
+          "min_normal_n": 14.300773551497413,
+          "recovery_s": 1.2994016865577493,
+          "start_s": 0.3158502489712041,
+          "timing_error_s": -0.006991938577214363,
+          "contact": {
+            "time_s": 0.9570000000000007,
+            "position_m": [
+              0.4179709961613986,
+              0.006251047786938705,
+              1.5617780615089938
+            ],
+            "velocity_m_s": [
+              0.42952875704023835,
+              -0.0007803041769326245,
+              -0.0543596650559167
+            ]
+          },
+          "exit_m_s": [
+            0.44367895381062944,
+            -0.2637746198442525,
+            -4.233945929228222
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.001009051180373537,
+          "peak_grip_rad": 0.005943744099849665,
+          "final_support": {
+            "height_m": 0.7910762233497799,
+            "tilt_rad": 0.008604105536607233,
+            "foot_slip_m": 2.3986821325780784e-05,
+            "com_error_m": 0.010064027491545979,
+            "left_load_n": 156.2472127746968,
+            "right_load_n": 181.30578862244354,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20023,
+          "correction": [
+            -0.0003383989334106445,
+            -0.00011620790511369705,
+            9.259866178035736e-05,
+            0.0005514375865459442,
+            -0.0006211380660533905
+          ],
+          "rejected": false
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "promoted": false,
+      "trials": [
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.5756398891210212,
+            0.06093726295174766
+          ],
+          "bat_rmse_m": 0.002388156685327308,
+          "ball_rmse_m": 0.004808957090440945,
+          "peak_slip_m": 0.00012604275079573622,
+          "latency_us": [
+            1629.708,
+            1865.2394000000002,
+            2079.55375
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013450406975388905,
+          "slew": 5.035859804916828e-05,
+          "self_contact": false,
+          "min_normal_n": 14.58546658866243,
+          "recovery_s": 1.3085849676870864,
+          "start_s": 0.3266024287038613,
+          "timing_error_s": -0.015878217715130427,
+          "contact": {
+            "time_s": 0.9590000000000007,
+            "position_m": [
+              0.41525263092067416,
+              -0.0052785383200452144,
+              1.568963419421351
+            ],
+            "velocity_m_s": [
+              0.43879265847685467,
+              -0.00046037988654376106,
+              -0.053704893930951354
+            ]
+          },
+          "exit_m_s": [
+            0.4542335110567645,
+            0.22125088704934004,
+            -4.226337882082543
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.0009241709809665516,
+          "peak_grip_rad": 0.004203427061023013,
+          "final_support": {
+            "height_m": 0.7912236055183632,
+            "tilt_rad": 0.008112240856530659,
+            "foot_slip_m": 2.1743962331390405e-05,
+            "com_error_m": 0.00504907175169814,
+            "left_load_n": 165.6929846520647,
+            "right_load_n": 171.98605294961993,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20030,
+          "correction": [
+            -0.00023539257049560547,
+            -0.00022566407918930053,
+            7.538652420043946e-05,
+            0.0009825389832258224,
+            -0.0007739709317684173
+          ],
+          "rejected": false
+        },
+        {
+          "passed": true,
+          "failure": null,
+          "phases": [
+            "READY",
+            "WINDUP",
+            "SWING",
+            "CONTACT",
+            "FOLLOW_THROUGH",
+            "RECOVER",
+            "READY"
+          ],
+          "fair": true,
+          "landing_xy": [
+            0.573932877881618,
+            -0.07276616266449985
+          ],
+          "bat_rmse_m": 0.002387231124097372,
+          "ball_rmse_m": 0.006876818267683076,
+          "peak_slip_m": 0.00012463411504772738,
+          "latency_us": [
+            1629.75,
+            1939.6965,
+            2160.5039900000006
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.013361354989543108,
+          "slew": 3.546730280781294e-05,
+          "self_contact": false,
+          "min_normal_n": 24.8629982742436,
+          "recovery_s": 1.2869366385871985,
+          "start_s": 0.3119580589915139,
+          "timing_error_s": 0.0057699559283935775,
+          "contact": {
+            "time_s": 0.9660000000000007,
+            "position_m": [
+              0.4066871826559354,
+              0.0062964189079696975,
+              1.5166990272177752
+            ],
+            "velocity_m_s": [
+              0.3972678864131267,
+              -0.0025838953948821054,
+              -0.047133265030689174
+            ]
+          },
+          "exit_m_s": [
+            0.4978469257260652,
+            -0.27415311581873036,
+            -4.284995617032384
+          ],
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.0010243984178698918,
+          "peak_grip_rad": 0.0073217075333210655,
+          "final_support": {
+            "height_m": 0.7911000013307533,
+            "tilt_rad": 0.006989037720782868,
+            "foot_slip_m": 2.3193842055161804e-05,
+            "com_error_m": 0.009537686476025597,
+            "left_load_n": 157.09422063084247,
+            "right_load_n": 180.59146792306362,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20031,
+          "correction": [
+            -0.00023376630246639253,
+            -0.00022525471448898315,
+            7.48834703117609e-05,
+            0.000978579595685005,
+            -0.0007685977220535278
+          ],
+          "rejected": false
+        },
+        {
+          "passed": false,
+          "failure": "No swing",
+          "phases": [
+            "READY"
+          ],
+          "fair": false,
+          "landing_xy": null,
+          "bat_rmse_m": 0.001613468387574025,
+          "ball_rmse_m": 10.125598872116083,
+          "peak_slip_m": 2.7233537385487145e-05,
+          "latency_us": [
+            1525.833,
+            1800.5623500000002,
+            1998.4485100000006
+          ],
+          "missed_deadlines": 0,
+          "ticks": 290,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.011666891961774952,
+          "slew": 3.4667641544783753e-05,
+          "self_contact": false,
+          "min_normal_n": 33.72425604844539,
+          "recovery_s": null,
+          "start_s": null,
+          "timing_error_s": null,
+          "contact": null,
+          "exit_m_s": null,
+          "duration_s": 2.8999999999997916,
+          "recovered": true,
+          "peak_grip_m": 0.00044252902391200507,
+          "peak_grip_rad": 0.0011299726330263036,
+          "final_support": {
+            "height_m": 0.791236535746557,
+            "tilt_rad": 0.008193577773051419,
+            "foot_slip_m": 2.3036778466753243e-05,
+            "com_error_m": 0.0053038537878956045,
+            "left_load_n": 166.97808657925037,
+            "right_load_n": 170.65843391207926,
+            "left_contacts": 4,
+            "right_contacts": 4
+          },
+          "seed": 20032,
+          "correction": [
+            -0.00023459488153457643,
+            -0.00022466808557510378,
+            7.490438595414163e-05,
+            0.0009769666939973831,
+            -0.0007672621309757233
+          ],
+          "rejected": false
+        },
+        {
+          "passed": false,
+          "failure": "Double-support corner contact assumption lost",
+          "phases": [
+            "READY",
+            "WINDUP"
+          ],
+          "fair": false,
+          "landing_xy": null,
+          "bat_rmse_m": 0.002617576416607331,
+          "ball_rmse_m": 0.007445763381822962,
+          "peak_slip_m": 0.00014047952978544622,
+          "latency_us": [
+            1709.25,
+            2607.5330999999996,
+            3079.04718
+          ],
+          "missed_deadlines": 0,
+          "ticks": 55,
+          "torque_violation": false,
+          "joint_violation": false,
+          "fell": false,
+          "effort": 0.014623909014644509,
+          "slew": 6.709570597108343e-05,
+          "self_contact": false,
+          "min_normal_n": 30.03081291141894,
+          "recovery_s": null,
+          "start_s": 0.3025036905913774,
+          "timing_error_s": null,
+          "contact": null,
+          "exit_m_s": null,
+          "duration_s": 0.5470000000000004,
+          "recovered": false,
+          "peak_grip_m": 0.0010320369811411094,
+          "peak_grip_rad": 0.0014176608799564136,
+          "final_support": {
+            "height_m": 0.7911128122742992,
+            "tilt_rad": 0.00994863317109792,
+            "foot_slip_m": 0.00015321699180223988,
+            "com_error_m": 0.01023030263518256,
+            "left_load_n": 51.386991661749974,
+            "right_load_n": 287.4398134819752,
+            "left_contacts": 3,
+            "right_contacts": 4
+          },
+          "seed": 20033,
+          "correction": [
+            -0.00023379608988761903,
+            -0.0002264213263988495,
+            7.596543431282043e-05,
+            0.0009854183346033095,
+            -0.0007724571228027344
+          ],
+          "rejected": false
+        }
+      ]
+    }
+  ]
+}

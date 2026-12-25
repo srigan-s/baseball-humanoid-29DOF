@@ -1,5 +1,12 @@
 # Progress
 
+## M22 — curriculum implemented, promotion stopped
+
+The stationary prerequisite passed. Four training episodes per level:
+L2 passed 4/4 validation lobs. L3 passed 2/4 (one no-swing and one
+double-support guard), below 75%. L4–8 are configured but not mastered
+or trained in this run. Final stress evaluation is independent of promotion.
+
 ## M21 — bounded CPU PPO pilot
 
 Eight simulated training episodes, seven successful. On three unseen

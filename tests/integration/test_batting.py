@@ -2,6 +2,7 @@ import numpy as np
 
 from humanoid_wbc.simulation.batting import Batting, Pitch, Pitched, PLATE
 from humanoid_wbc.tasks.batting import evaluate
+from humanoid_wbc.tasks.curriculum import scenario, promoted
 
 
 def test_tee_requires_barrel_contact_and_recovers():
@@ -44,3 +45,16 @@ def test_mpc_and_bat_task_keep_both_feet_loaded(tmp_path):
     assert all(record['feasible'] for record in scene.controller.balance.records)
     trace = np.loadtxt(tmp_path/'trajectory.csv', delimiter=',', skiprows=1)
     assert np.min(trace[:, 4:6]) > 0 and np.ptp(trace[:, 1]) > .0001
+
+
+def test_curriculum_separates_unseen_speed_tails_and_stops_after_a_fall():
+    for i in range(12):
+        train, validation, final = [scenario(8, split, i) for split in ('train', 'validation', 'final')]
+        assert len({train[0], validation[0], final[0]}) == 3
+        assert 1.18 <= train[1].speed <= 1.32
+        assert not 1.18 <= final[1].speed <= 1.32
+        assert final == scenario(8, 'final', i)
+    rows = [dict(passed=i > 0, fell=False, joint_violation=False, torque_violation=False) for i in range(4)]
+    assert promoted(rows)
+    rows[0]['fell'] = True
+    assert not promoted(rows)
