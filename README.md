@@ -3,17 +3,22 @@
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
 evaluation, contact-aided state estimation and **RoboBatter slow-pitch batting**.
 
+**[Read the illustrated RoboBatter article](docs/ROBOBATTER.md)** ·
+[Watch the two-camera replay](docs/experiments/robobatter/stroke.gif)
+
 ## Try the torque-driven batter
 
 ```sh
 uv sync --frozen
 uv run mjpython -m humanoid_wbc.simulation.viewer --task tee
 uv run mjpython -m humanoid_wbc.simulation.viewer --task batting --trial 43
+uv run mjpython -m humanoid_wbc.simulation.viewer --task batting --validation-level 3 --trial 3
 uv run humanoid-wbc demo --task tee
 ```
 
 The first viewer hits from a stationary tee. The second tracks a slow,
-descending lob with noisy measurements and uses whole-body MPC. Press
+descending lob with noisy measurements and uses whole-body MPC. The third
+replays the former support-loss case (seed 20033) without training. Press
 **P** to pause or **R** to replay. Use `python` on Linux. Both use the
 physical grip below. These are short, upright strokes, not full-speed
 baseball swings. The separate `baseball` task is still the M15 fixture.

@@ -42,25 +42,28 @@ def summarize(rows, latency):
     return summary
 
 
-def benchmark(output, checkpoint, count, native=False, validation=False):
+def benchmark(output, checkpoint, count, native=False, validation=False, start_index=0):
     from stable_baselines3 import PPO
-    from .batting_rl import observe, correction
-    if not 1 <= count <= 10000:
-        raise ValueError('Expected 1..10000 paired scenarios')
+    from .batting_rl import observe, apply_policy
+    if start_index < 0 or count < 1 or start_index+count > 10000:
+        raise ValueError('Final scenario indices must be within 0..9999')
+    if validation and start_index:
+        raise ValueError('Validation uses a fixed bank, not a final start index')
     policy = PPO.load(checkpoint, device='cpu')
     backend = CppBackend() if native else None
     modes = ('mpc', 'learned') if validation else ('fixed', 'predictive', 'mpc', 'learned')
     rows, timing = [], {mode: [] for mode in modes}
     bank = ([(11000+i, Pitch(speed)) for i, speed in enumerate((1.19, 1.27, 1.33))]
-            if validation else [scenario(8, 'final', i) for i in range(count)])
+            if validation else [scenario(8, 'final', i) for i in range(start_index, start_index+count)])
     for index, (seed, pitch) in enumerate(bank, 1):
         for mode in modes:
             print(f'Pitch {index}/{len(bank)}: {mode} (seed {seed})', file=sys.stderr, flush=True)
             scene = Pitched(pitch, seed, mode)
             scene.controller.native_task = backend
-            obs = observe(scene, seed)
             if mode == 'learned':
-                scene.residual = correction(policy.predict(obs, deterministic=True)[0])
+                apply_policy(policy, scene)
+            else:
+                observe(scene, seed)
             result = evaluate(scene, 2.76, output/str(seed)/mode)
             timing[mode].extend(scene.latency_us)
             active = bool(scene.hit and scene.plan and 'SWING' in scene.phases)
@@ -82,6 +85,7 @@ if __name__ == '__main__':
     parser.add_argument('--validation', action='store_true')
     parser.add_argument('--checkpoint', type=Path, default=Path('artifacts/m21/policy.zip'))
     parser.add_argument('--count', type=int, default=6)
+    parser.add_argument('--start-index', type=int, default=0, help='First final-bank index (seed minus 40000)')
     parser.add_argument('--native', action='store_true')
     args = parser.parse_args()
     if not args.checkpoint.suffix:
@@ -92,6 +96,7 @@ if __name__ == '__main__':
                      'humanoid_wbc.tasks.batting_rl --seed 210 --steps 8')
     output = args.output or Path('artifacts/m21/validation' if args.validation else 'artifacts/m24')
     try:
-        print(json.dumps(benchmark(output, args.checkpoint, args.count, args.native, args.validation), indent=2))
+        print(json.dumps(benchmark(output, args.checkpoint, args.count, args.native, args.validation,
+                                   args.start_index), indent=2))
     except KeyboardInterrupt:
         parser.exit(130, '\nBenchmark interrupted.\n')

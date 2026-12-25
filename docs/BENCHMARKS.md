@@ -1,5 +1,8 @@
 # M18–M24 batting
 
+These are the original six-pitch pilot results. See the
+[follow-up study](ROBOBATTER.md) for the revised planner on a separate bank.
+
 [Tee result](experiments/m18/summary.json) · [Final trials](experiments/m24/trials.json)
 · [All metrics and intervals](experiments/m24/summary.json) · [Commands](math/M18_M24.md)
 

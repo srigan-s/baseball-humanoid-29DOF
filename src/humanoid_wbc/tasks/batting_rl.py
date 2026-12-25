@@ -94,10 +94,14 @@ class BattingEnv(gym.Env):
         return np.zeros(94, dtype=np.float32), score, True, False, {'passed': result['passed']}
 
 
+def apply_policy(model, scene):
+    obs = observe(scene, scene.seed)
+    scene.residual = correction(model.predict(obs, deterministic=True)[0])
+
+
 def policy_trial(model, pitch, seed, output=None):
     scene = Pitched(pitch, seed, 'learned')
-    obs = observe(scene, seed)
-    scene.residual = correction(model.predict(obs, deterministic=True)[0])
+    apply_policy(model, scene)
     result = evaluate(scene, 2.76, output)
     result.update(seed=seed, correction=scene.residual.tolist(), rejected=scene.residual_rejected)
     return result
@@ -121,6 +125,9 @@ def train(output, seed, steps, curriculum=False):
             raise RuntimeError('Stationary prerequisite failed')
     for level in (range(2, 9) if curriculum else [None]):
         env.level = level
+        if stages:
+            # SB3 auto-resets after the last episode, still at the previous level.
+            model.set_env(model.get_env(), force_reset=True)
         label = f'Level {level}' if curriculum else 'PPO'
         first = len(env.history)
         print(f'{label}: training {steps} episodes...', file=sys.stderr, flush=True)

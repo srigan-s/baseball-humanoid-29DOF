@@ -47,6 +47,16 @@ def test_mpc_and_bat_task_keep_both_feet_loaded(tmp_path):
     assert np.min(trace[:, 4:6]) > 0 and np.ptp(trace[:, 1]) > .0001
 
 
+def test_variable_height_lobs_keep_support_and_recover():
+    for index in (32, 33):
+        seed, pitch = scenario(3, 'validation', index)
+        scene = Pitched(pitch, seed, 'mpc')
+        result = evaluate(scene, 2.9)
+        assert result['passed'] and result['fair'], result
+        assert result['first_collision']['geom'] == 'barrel'
+        assert result['final_support']['left_contacts'] == result['final_support']['right_contacts'] == 4
+
+
 def test_curriculum_separates_unseen_speed_tails_and_stops_after_a_fall():
     for i in range(12):
         train, validation, final = [scenario(8, split, i) for split in ('train', 'validation', 'final')]

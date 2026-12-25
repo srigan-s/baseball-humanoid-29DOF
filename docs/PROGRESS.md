@@ -1,5 +1,13 @@
 # Progress
 
+## RoboBatter follow-up
+
+[Illustrated results and reproduction](ROBOBATTER.md). The timing and
+lateral targeting fixes restored both failed L3 pitches with MPC alone.
+The revised curriculum cleared every gate. On 24 new stress pitches,
+predictive, MPC and MPC + PPO each passed 22; fixed timing passed 17.
+The milestone entries below describe the original experiments.
+
 ## M24 — paired CPU evaluation
 
 Six unseen lobs per system. Fixed timing passed 4/6; predictive, MPC

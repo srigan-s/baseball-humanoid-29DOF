@@ -55,7 +55,10 @@ def intercept(filter_, now, plane, motion, com):
                 or not 1.43 < z < 1.67 or sigma_t > .025 or sigma_z > .11):
             continue
         score = ((z-1.55)/.1)**2+((angle-.06)/.01)**2*.08+(sigma_y/.05)**2
-        candidate = Plan(start, crossing.time, float(np.clip(y, -.012, .012)), angle, sigma_y)
+        # Aim at the nearest edge of the one-sigma interval. Chasing lateral
+        # noise during the short windup can unload a foot before the swing.
+        lateral = np.sign(y)*max(0., abs(y)-sigma_y)
+        candidate = Plan(start, crossing.time, float(np.clip(lateral, -.012, .012)), angle, sigma_y)
         if score < cost and feasible(motion, candidate, com):
             cost = score
             best = candidate

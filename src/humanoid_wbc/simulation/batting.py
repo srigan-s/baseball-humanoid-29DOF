@@ -208,6 +208,8 @@ class Pitched(Batting):
             if self.plan is None and .14 <= t <= .55:
                 self.proposal = intercept(self.filter, t, PLATE[0], self.swing,
                                           self.data.body('pelvis').subtree_com)
-                if self.proposal and self.proposal.start-t <= .04:
+                # Reserve the 40 ms preparation window plus two camera periods
+                # so a late noisy frame cannot erase an already feasible stroke.
+                if self.proposal and self.proposal.start-t <= .04+2*self.sensor.period_ms/1000:
                     self.commit(self.proposal)
         super().step()

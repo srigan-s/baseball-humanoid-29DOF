@@ -15,6 +15,9 @@ def main() -> None:
     parser.add_argument("--scenario", choices=["both","static","moving","cancel","stand","unreachable"])
     parser.add_argument("--observer", action="store_true", help="Enable M11 compensation in motion mode")
     parser.add_argument("--trial", type=int, default=0)
+    parser.add_argument("--validation-level", type=int, choices=range(2, 9),
+                        help="Replay curriculum validation pitch 0..3 selected by --trial")
+    parser.add_argument("--checkpoint", type=Path, help="Trusted local batting PPO .zip (requires batting extra)")
     parser.add_argument("--gravity-compensation", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--estimator", choices=["oracle","imu","eskf"], default="oracle")
@@ -22,6 +25,9 @@ def main() -> None:
     parser.add_argument("--start-paused", action="store_true", help="Press P when ready to start physics")
     parser.add_argument("--duration", type=float, help="Auto-close after this many wall-clock seconds (optional)")
     args = parser.parse_args()
+    if args.task != "batting" and (args.validation_level or args.checkpoint):
+        parser.error("--validation-level and --checkpoint require --task batting")
+    policy = None
     if args.duration is not None and (not np.isfinite(args.duration) or args.duration <= 0):
         parser.error("duration must be positive and finite")
     if args.task == "baseball":
@@ -47,7 +53,25 @@ def main() -> None:
         if args.config or args.estimator_backend != "python":
             parser.error("Batting uses standard slow pitches and Python MPC")
         from .batting import Pitched, Pitch
-        experiment = Pitched(Pitch(1.25), args.trial, 'mpc')
+        seed, pitch = args.trial, Pitch(1.25)
+        if args.validation_level:
+            from ..tasks.curriculum import scenario
+            if args.trial not in range(4):
+                parser.error("Curriculum validation requires --trial 0..3")
+            seed, pitch = scenario(args.validation_level, 'validation', 10*args.validation_level+args.trial)
+        if args.checkpoint:
+            if not args.checkpoint.is_file():
+                parser.error(f"Missing batting checkpoint: {args.checkpoint}")
+            try:
+                from stable_baselines3 import PPO
+            except ModuleNotFoundError as exc:
+                parser.error(f"{exc}. Run with uv run --extra batting")
+            from ..tasks.batting_rl import apply_policy
+            policy = PPO.load(args.checkpoint, device='cpu')
+        experiment = Pitched(pitch, seed, 'learned' if policy is not None else 'mpc')
+        if policy is not None:
+            apply_policy(policy, experiment)
+        print(f"Pitch seed {seed}, controller: {experiment.mode}")
     elif args.task in ("grip", "tee"):
         if args.trial or args.estimator_backend != "python":
             parser.error("Grip uses the Python oracle controller and one pose sequence")
@@ -95,6 +119,8 @@ def main() -> None:
                 key = keys.get()
                 if key == 82:  # GLFW R
                     experiment.reset()
+                    if policy is not None:
+                        apply_policy(policy, experiment)
                 elif key == 80:  # GLFW P
                     paused = not paused
                 elif args.task == "grip" and key == ord('G'):
