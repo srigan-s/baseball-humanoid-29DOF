@@ -9,8 +9,12 @@ ball triggered the grip guard at impact. Neither case uses PPO.
 
 [Illustrated results and reproduction](ROBOBATTER.md). The timing and
 lateral targeting fixes restored both failed L3 pitches with MPC alone.
-The revised curriculum cleared every gate. On 24 new stress pitches,
+The revised curriculum cleared every gate. On the first 24 stress pitches,
 predictive, MPC and MPC + PPO each passed 22; fixed timing passed 17.
+On [128 additional lobs](experiments/robobatter/study-128.json), fixed
+timing passed 92, predictive 112, and both MPC variants 107. All three
+adaptive controllers declined 16 faster lobs. The two MPC variants
+also lost foot contact on the same five slower lobs during windup.
 The milestone entries below describe the original experiments.
 
 ## M24 — paired CPU evaluation

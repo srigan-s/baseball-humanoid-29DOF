@@ -1,27 +1,77 @@
-# RoboBatter: what PPO learned and what the controller had to solve
+# RoboBatter: can a humanoid hit a pitch and keep the bat?
 
-The hardest part of hitting a baseball with a simulated Unitree G1
-wasn't getting the barrel to the ball. It was keeping the bat in both
-hands afterward.
+**Goal:** Get a simulated 29-joint Unitree G1 to hit a moving baseball
+with both hands, keep hold of the bat and recover without stepping.
+On **128 unseen slow lobs**, the robot made **112 controlled returns
+(87.5%)** by predicting when and where to swing, versus **92 (71.9%)**
+with fixed timing. Adding whole-body swing targets and predictive
+balance control produced **107 returns (83.6%)**. A neural network
+adjusted those swings but didn't change a single pass or failure.
 
-![A 60-foot pitch and two-handed return, seen from the field, overhead and along the full lane](experiments/robobatter/at-bat.gif)
+![Four controllers tested on the same 128 lobs. Fixed timing loses grip on 36 slower lobs. All adaptive controllers decline 16 faster ones.](experiments/robobatter/scorecard.png)
 
-*The 60-foot drill. The lower camera follows the ball from right to left.
-The ring marks its simulated position. Playback slows during flight and
-again around contact. This is the 20 g practice ball, not the 145 g baseball.*
+*Each column is one pitch, sorted by incoming speed. Read down a column
+to change the controller without changing the pitch. The two bottom
+rows differ only by the learned correction. [All 512 trials](experiments/robobatter/study-128.json).*
 
-Two experiments answer different questions. In the **60-foot drill**
-above, a machine launches a ball at 40.64 m/s horizontally (90.9 mph).
-The robot completes a full practice swing with the light ball. With the
-same launch and a regulation-mass baseball, one hand loses contact.
-This swing uses model predictive control (MPC), **not a learned policy**.
+## Two swings, two different questions
 
-In the **learning study**, the robot faces slower, variable lobs with
-the 145 g ball. Can proximal policy optimization (PPO) improve an already
-working controller? On 24 held-out pitches, predictive timing produced
-22 controlled returns versus 17 for fixed timing. Adding PPO to MPC
-changed **none** of the pass/fail outcomes. Here's how the robot got
-from its first joint command to those two experiments.
+![Fixed timing and MPC with PPO on the same slow lob, showing minimum grip force under each replay](experiments/robobatter/paired-contact.gif)
+
+*Watch the force bars, not just the ball. Both shots land in the target.
+On the left, one hand briefly stops squeezing. On the right, the lighter
+of the two grip loads never falls below 27.2 N. Playback slows to 1/20
+speed around contact. [Pitch 40100, earlier 24-pitch study](experiments/robobatter/trials.json).*
+
+The fixed swing aimed for contact at 920 ms and hit at 1,003 ms. The
+adaptive swing waited another 34 ms to hit, yet came within 3.4 ms of
+its forecast. The fixed shot went farther, but it failed the grip test.
+**A fair landing alone can't tell you whether the robot kept the bat.**
+
+That comparison changes more than one thing. Model predictive control
+(MPC) plans balance; proximal policy optimization (PPO) proposes small
+adjustments to a planned stroke. To isolate PPO, compare the right-hand
+controller with the same controller **without** the network. On this
+pitch, MPC alone also passed, with a minimum grip force of 12.6 N.
+
+![A 60-foot practice pitch and two-handed return, seen from the field, overhead and along the full lane](experiments/robobatter/at-bat.gif)
+
+*A separate question: can the G1 swing across home plate in time?
+The ring in the lower view tracks a **20 g practice ball**. The bat turns
+190° from load to finish. This drill uses MPC without PPO.*
+
+| | Learning study | Full swing |
+|---|---|---|
+| Ball | 145 g baseball | 20 g practice ball, then 145 g stress test |
+| Horizontal distance to crossing | 1.20 m | 18.288 m (60 ft) |
+| Incoming horizontal speed | 1.14–1.18 or 1.32–1.38 m/s | 40.64 m/s (90.9 mph) |
+| Nominal flight to plane | 870–1,053 ms | 450 ms |
+| What changes | Pitch, sensing, bat mass, friction, controller | Camera noise or ball mass on one machine pitch |
+| What counts as fair | First landing in a target rectangle | First landing between foul lines |
+
+Both use gravity and MuJoCo contact, without aerodynamic drag or spin
+forces. Neither uses a scripted rebound. The light ball landed **8.87 m
+upfield**. At the same speed, the 145 g ball reached the barrel but
+tripped the grip guard **80 microseconds later**. The slow-lob hit rate
+does not describe 90.9 mph baseballs.
+
+## How the swing is controlled
+
+![A 94-feature observation feeds the PPO actor once. Its five offsets go through a feasibility check, while the tracker and torque controller run at 100 Hz.](experiments/robobatter/control-loop.png)
+
+*The learned controller on a slow lob. The actor gets one decision.
+The tracker updates until impact, the planner stops searching once
+it commits, and balance control continues through recovery.*
+
+The G1 has 29 motors and **no motor connecting its pelvis to the world**.
+Both feet have to stay on the ground while the robot turns. The two
+hands work on one bat, so moving one wrist changes the load at the other.
+The controller commands torques, not a recording of joint positions.
+
+Jump to [the PPO policy](#m21-what-the-ppo-policy-actually-controls),
+[the matched evaluation](#m24-compare-controllers-on-the-same-pitches)
+or [the 60-foot impact](#the-60-foot-swing-same-timing-different-load).
+The milestones below explain where each part came from.
 
 ## M0–M6: why a hand target needs a balance controller
 
@@ -148,6 +198,19 @@ hands. In the plant, four spring-loaded finger banks hold the handle by
 friction, not a weld. Opening the grippers dropped the bat 44 cm in
 0.3 s. These are custom simulated grippers, not stock G1 hands.
 
+![The G1 opens its fingers and the free bat drops, with separate views of the whole body and handle](experiments/robobatter/grip-release.gif)
+
+*Open both hands at 400 ms. The upward force falls to zero, and the
+bat drops 44.3 cm over the next 300 ms. Free fall predicts 44.1 cm.
+This [release test](../tests/integration/test_grip.py) runs at 1/8 speed.*
+
+In a separate [six-second hold and reposition](experiments/m17/summary.json),
+the left hand supported 3.90 N vertically and the right 4.93 N on average.
+Together they carried 8.83 N, the weight of the bat. The hands stayed
+130 mm apart to within 0.03 mm. **Upward force** supports the weight;
+**normal force** squeezes the handle. A grip can lose the latter before
+the bat has visibly moved.
+
 ## M18–M20: from the tee to a moving pitch
 
 **M18 — Establish a real strike.** A narrow tee supports only the ball.
@@ -162,6 +225,14 @@ under gravity without drag or spin. Every 10 ms the planner gets a
 noisy position, not the true launch velocity or destination. It compares
 three possible crossings, checks uncertainty, height and arm feasibility,
 then commits or declines. Physics advances in 1 ms steps.
+
+In the [held-out generator](../src/humanoid_wbc/tasks/curriculum.py),
+the intended crossing is 1.495–1.605 m high and up to 22.5 mm off
+center. The [synthetic camera](../src/humanoid_wbc/simulation/ball_sensor.py)
+adds 10 mm standard deviation per axis, a 300 mm outlier at 60 ms and
+missing frames at 80 and 90 ms. Other frames after 60 ms have a 10%
+dropout probability. The robot has to decide whether the lateral
+offset is real when the noise is nearly as large as the correction.
 
 **M20 — Keep both feet loaded.** MPC plans balance while the whole-body
 controller coordinates the arms, waist, hips, knees and ankles. A virtual
@@ -235,18 +306,24 @@ variation in this experiment.
 ### What it can change
 
 The actor proposes five numbers. Each is clipped to the interval from
-−1 to +1 and scaled into physical units. The table compares the allowed
-change with what the final checkpoint actually proposed on the
-[24 held-out pitches](experiments/robobatter/trials.json), including the
-two where the planner never committed.
+−1 to +1 and scaled into physical units. Here is what the last checkpoint
+proposed on [all 128 lobs](experiments/robobatter/study-128.json), including
+the 16 where the planner never committed.
 
 | Correction | Allowed magnitude | Observed proposal range |
 |---|---:|---:|
-| Contact timing | 8 ms | −0.820 to −0.786 ms |
+| Contact timing | 8 ms | −0.820 to −0.781 ms |
 | Sideways shift | 4 mm | +0.026 to +0.028 mm |
-| Stroke angle | 3 milliradians | +0.239 to +0.253 milliradians |
-| Swing duration | 15 ms | −1.222 to −1.173 ms |
+| Stroke angle | 3 milliradians | +0.237 to +0.254 milliradians |
+| Swing duration | 15 ms | −1.224 to −1.160 ms |
 | Waist yaw scale | 0.02 | +0.000218 to +0.000225 |
+
+![Mean PPO proposals use 10 percent of the timing range, 8 percent each for angle and duration, and about 1 percent or less on the other axes](experiments/robobatter/ppo-offsets.png)
+
+*The policy consistently asks for a slightly earlier, shorter stroke.
+Across pitches, its timing proposal varies by only 0.039 ms, less than
+one twenty-fifth of a physics step. A constant correction would be a
+useful baseline for the next training run.*
 
 Timing and duration interact. The planner places contact 55% of the
 way through the forward stroke. If the policy shortens the stroke by
@@ -268,6 +345,15 @@ Gaussian means, with learned log standard deviations for exploration.
 The critic predicts one expected reward. Training samples actions;
 evaluation uses the deterministic mean. The critic never drives a joint.
 
+| Training setting | Value |
+|---|---|
+| Actor / critic | 94 → 64 → 64 → 5 / 94 → 64 → 64 → 1 |
+| Trainable parameters | 10,570 actor (including five log standard deviations), 10,305 critic |
+| Optimizer | Adam, learning rate 0.0003, gradient norm clipped at 0.5 |
+| PPO | Ratio clip 0.2, value loss weight 0.5, entropy weight 0, discount 1 |
+| Batch | Four complete lobs, one minibatch per epoch, three epochs |
+| Curriculum budget | Seed 210, 28 training lobs, seven batches, 21 optimizer steps |
+
 With one decision, the advantage is the final reward minus the critic's
 prediction. PPO compares how likely the sampled action is under the new
 and previous policies. Its clipped objective limits the incentive to
@@ -276,15 +362,31 @@ or decrease that of a bad one below 0.8 times its old value. **That clip
 is not a safety limit.** The separate action bounds, feasibility checks
 and constrained torque solve still matter.
 
-The [reward](../src/humanoid_wbc/tasks/batting_rl.py) gives two points
-for active contact and one each for a fair landing and recovery. It
-adds forward exit speed and subtracts absolute sideways speed. A 10 ms
-timing error or 1 mm grip error each costs 0.1 point. Other costs cover
-foot slip, effort, command changes, action size, misses, failed trials
-and unsafe events. A high reward is not the same as passing the trial.
+### What earns a reward
 
-The run used seed 210, learning rate 0.0003, four complete pitches per
-batch and three optimization epochs per batch. The [eight-episode pilot](experiments/m21/learning.json)
+The [environment](../src/humanoid_wbc/tasks/batting_rl.py) scores the
+whole trial once. It does not pay the robot each millisecond for
+remaining in contact.
+
+| Event or measurement | Points per trial |
+|---|---:|
+| Barrel contact with an active swing | +2 |
+| Fair landing; recovery | +1 each |
+| Forward velocity; absolute sideways velocity | +1 and −1 per m/s respectively |
+| Absolute timing error | −0.01 per ms |
+| Peak positional grip error; peak foot slip | −0.10 and −0.05 per mm respectively |
+| Mean squared normalized torque and change in torque | −1 times each mean |
+| Mean squared action as a fraction of its bounds | −0.02 times the mean |
+| Swing without contact; failed trial | −1 and −2 respectively |
+| Fall, joint violation, torque violation, self-contact | −3 for each recorded flag |
+
+The penalties stack. Missing by 10 ms costs as much as 1 mm of grip
+error. Neither trades away a safety check: the pass decision is computed
+separately. Conversely, a declined pitch can still contribute velocity
+to the reward if it bounces off a stationary bat. That is one reason
+to evaluate active strokes rather than rank policies by reward alone.
+
+The separate [eight-episode pilot](experiments/m21/learning.json)
 passed seven training pitches, but MPC and restored PPO both passed
 only [two of three validation pitches](experiments/m21/validation.json).
 That verified the training and reload path, not convergence.
@@ -299,15 +401,25 @@ joint-limit violations or torque violations. Training starts at seed bank
 0, validation at 20000. The two repaired pitches are development cases,
 not independent evidence of generalization.
 
-The revised run cleared the [tee](experiments/robobatter/tee.json)
-and **all seven moving-pitch gates**, including 4/4 on Level 3. It passed
-25 of 28 training episodes and 28 of 28 curriculum validation trials.
-Each level only had four validation pitches. That is enough to advance,
-not enough to claim mastery. [Training and per-level results](experiments/robobatter/learning.json)
+After the [tee prerequisite](experiments/robobatter/tee.json), the
+[training log](experiments/robobatter/learning.json) shows where the
+controller still struggled during exploration.
 
-At four pitches per moving level, the revised run made only **seven
-PPO updates**. A promotion means the controller and policy together met
-the gate. It doesn't tell us whether the policy helped.
+| Level | New variation | Training passes | Mean reward | Validation passes |
+|---|---|---:|---:|---:|
+| 2 | Centered, 1.25 m/s | 4/4 | 4.21 | 4/4 |
+| 3 | Height 1.52–1.58 m | 3/4 | 2.66 | 4/4 |
+| 4 | Speed 1.18–1.32 m/s | 3/4 | 2.75 | 4/4 |
+| 5 | Up to 15 mm sideways | 4/4 | 4.15 | 4/4 |
+| 6 | Missing frames and outlier | 4/4 | 4.07 | 4/4 |
+| 7 | Bat mass ±5%, pad friction ±15% | 3/4 | 2.43 | 4/4 |
+| 8 | Wider height and lateral ranges | 4/4 | 3.86 | 4/4 |
+
+That is **25/28 training passes and 28/28 validation passes**. Each
+row changes the pitch distribution, so the reward column is not a
+learning curve. Four validation pitches are enough to advance, not
+enough to claim mastery. The gate also tests the whole controller,
+not the network in isolation.
 
 ## M23: coaching happens between runs
 
@@ -322,63 +434,107 @@ the safety limits or send commands to the motors.
 
 ## M24: compare controllers on the same pitches
 
-The [original six-pitch pilot](BENCHMARKS.md#m18m24-batting) gave fixed
-timing 4/6 passes and each adaptive controller 5/6. In the larger
-follow-up, each controller faced the same 24 pitches
-(40100–40123), outside the original six-pitch study. Horizontal speeds
-were sampled from 1.14–1.18 or 1.32–1.38 m/s, outside the training range.
-All four systems saw the same sensor prefix. The comparison uses the
-last curriculum checkpoint, not a winner chosen on these pitches.
+The [six-pitch pilot](BENCHMARKS.md#m18m24-batting) gave fixed timing
+4/6 passes and each adaptive controller 5/6. The [next 24 pitches](experiments/robobatter/summary.json)
+gave them 17/24 and 22/24 respectively. The tie between the three
+adaptive controllers didn't hold up on a larger sample.
+
+For the headline result, I kept the last curriculum checkpoint and ran
+**128 new pitches through four controllers**. Seeds 40200–40327 do not
+overlap the earlier evaluations. The two speed bands sit on either side
+of the training range. Every controller got the same pitch parameters
+and sensor noise for a given seed. None of the previous trials count
+toward these 128.
+
+| Controller | What changes |
+|---|---|
+| Fixed timing | Always aim for contact at 920 ms, on the centerline. |
+| Predictive | Use the tracker to choose contact time, angle and lateral target, or decline. |
+| MPC | Keep that planner, add predictive balance and coordinated barrel, waist and leg targets. |
+| MPC + PPO | Keep the MPC controller and add one learned five-number adjustment. |
+
+All four use torque control. Only the last pair isolates the contribution
+of the network. The difference between predictive and MPC cannot be
+attributed to the balance algorithm alone.
 
 **Contact** means the barrel hit during an active stroke. **Fair** means
 the first landing was within the experiment's target rectangle, 0.46–2 m
 forward in world coordinates and within 0.25 m of center. **Pass**
-requires a forward exit, maintained grip, and recovery to a settled ready
-pose for at least 100 ms. Fair landing and passing are separate outcomes.
+requires an active forward hit, positive grip force at both hands, grip
+errors within 5 mm and 0.05 rad, no safety stop and at least 100 ms
+settled in the ready pose. The [scorer](../src/humanoid_wbc/tasks/batting.py)
+tracks fair landings separately. Every pass in this sample also landed fair.
 
-| Controller | Contact | Fair | Pass | Mean timing error | Forward exit |
+| Out of 128 pitches | Active contact | Fair | Pass | Pass rate | 95% Wilson interval |
 |---|---:|---:|---:|---:|---:|
-| Fixed timing | 24/24 | 24/24 | 17/24 | 49.5 ms | 0.79 m/s |
-| Predictive | 22/24 | 22/24 | 22/24 | 9.8 ms | 0.51 m/s |
-| MPC | 22/24 | 22/24 | 22/24 | 9.7 ms | 0.49 m/s |
-| MPC + PPO | 22/24 | 22/24 | 22/24 | 9.8 ms | 0.47 m/s |
+| Fixed timing | 128 | 121 | 92 | 71.9% | 63.5–78.9% |
+| Predictive | 112 | 112 | 112 | **87.5%** | 80.7–92.2% |
+| MPC | 107 | 107 | 107 | 83.6% | 76.2–89.0% |
+| MPC + PPO | 107 | 107 | 107 | 83.6% | 76.2–89.0% |
 
-*Timing is absolute error relative to planned contact. Both means use
-only active contacts. The 95% Wilson intervals for pass rate are 51–85%
-for fixed timing and 74–98% for each adaptive controller. There are 96
-simulations but only 24 distinct pitches.*
+*Each interval describes one controller on the sampled pitch distribution,
+not the difference between controllers. There are 512 simulations but
+only 128 independent pitch draws and one training seed.*
 
-![Paired trial outcomes for each controller, arranged by pitch seed](experiments/robobatter/outcomes.png)
+### Where the extra 20 returns came from
 
-*Figure 3. Each column holds the pitch constant. Seven fixed swings lost
-grip. All three adaptive controllers declined the same two pitches.*
+| Incoming speed | Pitches | Fixed timing | Predictive | MPC | MPC + PPO |
+|---|---:|---:|---:|---:|---:|
+| 1.14–1.18 m/s | 57 | 21 | **57** | 52 | 52 |
+| 1.32–1.38 m/s | 71 | **71** | 55 | 55 | 55 |
 
-## When a fair ball hides a failure
+The fixed swing was timed for the faster group. It passed all 71 of
+those pitches but lost the grip on **36 of the 57 slower ones**.
+Prediction recovered all 36 and gave up 16 faster pitches by not
+swinging. The other 76 passed both ways. That's a net gain of **20
+returns, or 15.6 percentage points**. The overall score depends on how
+often the machine throws each kind of lob.
 
-Fixed timing had the highest forward speed and landed every ball in
-the target. But in seven trials, the measured normal force at one hand
-reached zero. Even the worst positional grip error in those seven was
-under 1.4 mm. A position-only score would have missed every one.
+The MPC variants each lost another five returns. In all five PPO
+trials, one of the left foot's four contact points lifted **601–642 ms**
+after launch, during windup. For example, on seed 40242 the fixed swing
+lost grip, predictive passed, and both MPC versions stopped at 623 ms.
+The most complicated controller wasn't the best one for this task.
 
-Conversely, on seeds 40106 and 40117 the ball touched the stationary
-barrel after the adaptive planner declined to swing. A collision counter
-would have awarded two extra hits. Neither counts here. Across the 96
-trials there were no recorded falls, joint-limit or torque violations.
-[Inspect the trials](experiments/robobatter/trials.json) or the
-[metrics and intervals](experiments/robobatter/summary.json).
+### What happened after contact
 
-## What remains open
+![First landings after active hits for fixed timing, predictive and MPC with PPO, marking lost grips as crosses](experiments/robobatter/landings.png)
 
-The strongest result is the timing change, not evidence that PPO learned
-to bat. The learned timing offset varied by just 0.034 ms across the
-24 pitches. A longer study would need multiple training seeds and a
-fresh evaluation bank to distinguish a useful correction from a nearly
-constant bias. The two no-swings also point to a limitation of the
-action space: the policy can't revise the planner's decision.
+*One mark per active hit. The shaded target extends to 2 m; the view
+ends at 1.3 m to show the spread. The coordinates are measured from
+the world origin, not from the point of impact. Declined pitches and
+pre-contact stops have no active hit to plot.*
 
-This is an upright return of a slow lob, not a regulation swing. The
-feet stay planted, the robot starts with the bat in hand, and the
-grippers and contact parameters haven't been validated on hardware.
+**29 of the 36 lost grips still put the ball in the target.** In every
+one of the 36, a hand's normal force fell to zero. Even the largest
+sampled grip position error was only 1.72 mm, well below the 5 mm
+limit. Conversely, eight of the 16 pitches PPO's planner declined
+touched the stationary barrel. Counting collisions would reward the
+robot for standing still.
+
+| Controller | Mean absolute timing error | Mean forward exit | Mean bat tracking RMSE |
+|---|---:|---:|---:|
+| Fixed timing | 47.66 ms | 0.731 m/s | 2.39 mm |
+| Predictive | 10.01 ms | 0.493 m/s | 2.22 mm |
+| MPC | 10.18 ms | 0.487 m/s | 2.29 mm |
+| MPC + PPO | 10.14 ms | 0.493 m/s | 2.29 mm |
+
+Timing and forward speed average only active hits. Timing is measured
+against the planner's forecast, not against a perfect strike. On just
+the **112 pitches both fixed and predictive hit**, mean absolute error
+fell from 51.43 to 10.01 ms. Bat tracking averages each trial's
+root-mean-square position error, including partial trials.
+
+Across [all 512 runs](experiments/robobatter/study-128.json), the
+scorer recorded no falls, joint-limit violations or torque violations.
+There were 33 controller calls over 10 ms out of 146,214 measured
+calls. Four batches ran concurrently; this is not a real-time guarantee.
+
+**Did PPO help?** It changed the forward exit speed slightly but
+reproduced the same 107 passes, 16 declines and five support stops on
+exactly the same pitches as MPC alone. None of its proposed corrections
+was flagged as rejected. That doesn't mean every proposal ran: without
+a committed swing, there's nothing to adjust.
 
 ## The 60-foot swing: same timing, different load
 
@@ -449,17 +605,40 @@ momentum**. The grip guard stopped that trial 80 microseconds after
 first contact. The bat got there on time; better timing alone wouldn't
 explain away that failure.
 
+![Normal force on each hand during both impacts. Right grip reaches zero 80 microseconds after contact with the 145 g ball.](experiments/robobatter/impact-loads.png)
+
+*Each point is one [10 µs simulation sample](experiments/robobatter/impact-loads.json).
+At +80 µs the left hand still measures 703 N on the heavier ball's
+trial, but the right reads zero. The red curves end because the guard
+stops the simulation. These are simulated contact forces, not measured
+hardware loads.*
+
 The practice ball landed 8.87 m upfield between the foul lines. All
 eight foot corners stayed in contact, peak sampled slip was 0.95 mm
-and the robot settled 2.58 s after impact. Peak commanded torque reached
-95% of one motor's limit.
+and the robot settled 2.58 s after impact. The tracker accepted 46
+observations and shifted the swing by just 0.712 ms. The controller
+ran 625 torque solves and 157 MPC solves. Peak commanded torque reached
+95% of one motor's limit, and the smallest joint-limit margin was
+0.013 rad (0.75°).
 
 Camera seeds 0–7 all produced fair returns and recovery **on the same
 machine pitch**. This tests sensitivity to measurement noise, not a range
 of pitches. The planted feet rule out a stride or rear-foot pivot. This
 is a model-based practice swing, not a learned result or part of the
-24-pitch comparison. The slow-lob policy has not been trained or evaluated
+128-pitch comparison. The slow-lob policy has not been trained or evaluated
 on this flight time, swing geometry or impact load.
+
+## What remains open
+
+For slow lobs, the next experiment is to compare the network against
+its own average correction on fresh pitches and multiple training
+seeds. For the 16 declines, the first question is which feasibility
+check ruled out the swing. The current policy cannot override that decision.
+
+For the full swing, the immediate problem is the grip. The robot starts
+with the bat in hand, cannot step, and uses simulated pads and springs
+that haven't been calibrated on hardware. Returning the heavier ball
+while keeping both hands loaded is still an open problem.
 
 ## Reproduce the study
 
@@ -481,16 +660,23 @@ uv run --frozen mjpython -m humanoid_wbc.simulation.viewer --task batting --vali
 uv run --frozen mjpython -m humanoid_wbc.simulation.viewer --task batting --validation-level 3 --trial 3
 ```
 
-To train, compare, regenerate the figures and watch the learned Level 3
+To train, compare, regenerate the earlier 24-pitch plots and watch the learned Level 3
 policy, run each command after the previous one finishes. Only load
 trusted local checkpoints.
 
 ```sh
 uv run --frozen --extra batting python -m humanoid_wbc.tasks.batting_rl --curriculum --steps 4 --output artifacts/release
+uv run --frozen --extra batting python -m humanoid_wbc.tasks.batting_benchmark --start-index 200 --count 128 --checkpoint artifacts/release/policy.zip --output artifacts/release/study-128
 uv run --frozen --extra batting python -m humanoid_wbc.tasks.batting_benchmark --start-index 100 --count 24 --checkpoint artifacts/release/policy.zip --output artifacts/release/paired
 uv run --frozen python -m humanoid_wbc.tasks.batting_figures artifacts/figures --trials artifacts/release/paired/trials.json
 uv run --frozen --extra batting mjpython -m humanoid_wbc.simulation.viewer --task batting --validation-level 3 --trial 3 --checkpoint artifacts/release/level-3.zip
 ```
+
+The 128-pitch command runs the same bank in one process. The published
+[trial log](experiments/robobatter/study-128.json) combines four 32-pitch
+batches starting at indices 200, 232, 264 and 296, in that order. Compare
+outcomes by `seed` and `mode`, not wall-clock timings. The earlier
+[24-pitch scorecard](experiments/robobatter/outcomes.png) uses indices 100–123.
 
 The evaluation design was inspired by [Pioneer's bimanual badminton
 study](https://pioneerhumanoid.ca/blog/badminton-bimanual-rl/). Here the
