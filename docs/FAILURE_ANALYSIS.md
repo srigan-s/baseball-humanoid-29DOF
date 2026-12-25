@@ -1,3 +1,13 @@
+# M17 grip
+
+The original hand gains kept the bat within tolerance but failed the
+right-hand test: 5.73 mm and 0.1341 rad peak error. Accurate nominal IK
+does not imply accurate tracking under loaded torque dynamics. Increasing
+the paired task gains only in this scene reduced both errors without
+changing the torque or support guards. This result does not establish
+stability under impact, delayed sensing or faster commands. Neither
+force sharing nor finger slip can be inferred from pose error.
+
 # M16 tracking
 
 - Removing gravity caused 363 nominal measurement rejections and zero

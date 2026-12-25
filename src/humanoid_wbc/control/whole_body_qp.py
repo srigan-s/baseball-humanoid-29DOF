@@ -19,6 +19,7 @@ class WholeBodyQP:
         self.hand_reference=None
         self.balance=None
         self.motion=None
+        self.motion_kp=400.
         self.observer=None
         self.native_task=None
         self.predicted_acceleration=None
@@ -92,7 +93,8 @@ class WholeBodyQP:
             bias=(site_jacobian(m,self.scratch,frame)-jac)@data.qvel/eps
             pose_error=np.r_[point.pose.position-site.xpos,
                              log(point.pose.rotation@site.xmat.reshape(3,3).T)]
-            target=point.acceleration+400*pose_error+40*(point.velocity-jac@data.qvel)-bias
+            target=(point.acceleration+self.motion_kp*pose_error
+                    +2*np.sqrt(self.motion_kp)*(point.velocity-jac@data.qvel)-bias)
             weighted=jac.T*np.array([200.,200.,200.,8.,8.,8.])
             H[:n,:n]+=weighted@jac
             linear[:n]-=weighted@target

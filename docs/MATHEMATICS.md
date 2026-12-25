@@ -15,6 +15,7 @@ and forces are SI; generalized position includes a unit quaternion, so a
 | [Observer](math/M11.md) and [residual](math/M13.md) | Two horizontal corrections before the constrained solve; noise and out-of-distribution inputs limit inference. | Why not add a torque after optimization? |
 | [Baseball physics](math/M15.md) | Seeded 3D velocity, free sphere and one-axis bat. Compare ballistic error and energy across contact timesteps. | Why can every collision be detected while exit speed is wrong? |
 | [Ball tracking](math/M16.md) | Six world states, three positions or pixels; propagate covariance through the crossing time. | Why is vertical error correlated with arrival time? |
+| [Two-hand grip](math/M17.md) | Two 6D hand twists, 14 arm increments and six relative constraints. | Why transport the lower hand's twist before subtracting it? |
 
 For a rotation reference `R0`, the interpolant is `Exp(phi) R0`. Thus
 `phi_end = Log(R_goal R0^T)`. On interruption `R0` is the previous command,

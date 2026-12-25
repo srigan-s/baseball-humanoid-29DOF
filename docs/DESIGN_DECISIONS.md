@@ -1,3 +1,12 @@
+# M17 grip decisions
+
+One rigid child body carries inertia through the left wrist. Control the
+upper grasp rather than welding both arms to a rigid object or pretending
+the rubber hands provide finger contact. Hard linearized closure belongs
+in the nominal IK; soft hand tasks in the WBC leave dynamics, foot contact
+and torque limits hard. Measure the resulting physical tracking error
+independently. [Derivation and limitations](math/M17.md).
+
 # M16 tracking decisions
 
 Use a linear KF for known gravity and an EKF only for nonlinear pixel

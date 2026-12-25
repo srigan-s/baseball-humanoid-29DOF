@@ -66,6 +66,19 @@ LANE_Y = -.65
 HEIGHT = .90
 
 
+def add_bat_geometry(bat, mass_kg):
+    # Contiguous uniform-density wooden sections; MuJoCo sums their inertias.
+    sections = [('knob', 0., .02, .024), ('handle', .02, .31, .013),
+                ('taper1', .31, .43, .019), ('taper2', .43, .55, .026),
+                ('barrel', .55, .84, .033)]
+    volume = sum((b-a)*np.pi*r*r for _, a, b, r in sections)
+    for name, a, b, radius in sections:
+        color = '.24 .16 .13 1' if name == 'handle' else '.84 .54 .26 1'
+        ET.SubElement(bat, 'geom', name=name, type='cylinder', size=str(radius),
+                      fromto=f'0 {a} 0 0 {b} 0', density=str(mass_kg/volume),
+                      contype='2', conaffinity='0', rgba=color)
+
+
 def scene_xml(c: Physics):
     root = ET.fromstring(variant_xml('floating-torque'))
     root.find('option').attrib.update(timestep=str(c.timestep_s), iterations=str(c.solver_iterations),
@@ -97,16 +110,7 @@ def scene_xml(c: Physics):
     bat = ET.SubElement(world, 'body', name='bat', pos=f'{PLATE_X} {LANE_Y-.68} {HEIGHT}')
     ET.SubElement(bat, 'joint', name='pivot', type='hinge', axis='0 0 1',
                   range='-1.35 1.6', damping='.15')
-    # Contiguous uniform-density wooden sections; MuJoCo sums their inertias.
-    sections = [('knob', 0., .02, .024), ('handle', .02, .31, .013),
-                ('taper1', .31, .43, .019), ('taper2', .43, .55, .026),
-                ('barrel', .55, .84, .033)]
-    volume = sum((b-a)*np.pi*r*r for _, a, b, r in sections)
-    for name, a, b, radius in sections:
-        color = '.24 .16 .13 1' if name == 'handle' else '.84 .54 .26 1'
-        ET.SubElement(bat, 'geom', name=name, type='cylinder', size=str(radius),
-                      fromto=f'0 {a} 0 0 {b} 0', density=str(c.bat_mass_kg/volume),
-                      contype='2', conaffinity='0', rgba=color)
+    add_bat_geometry(bat, c.bat_mass_kg)
     ball = ET.SubElement(world, 'body', name='baseball', pos=f'{PLATE_X} {LANE_Y} {HEIGHT}')
     ET.SubElement(ball, 'freejoint', name='ball_free')
     ET.SubElement(ball, 'geom', name='ball', type='sphere', size=str(c.ball_radius_m),

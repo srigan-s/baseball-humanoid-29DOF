@@ -1,3 +1,21 @@
+# M17 two-hand manipulation
+
+[Measured summary](experiments/m17/summary.json) · [Reproduction](math/M17.md).
+One deterministic six-second sequence per gain setting, sampled every
+2 ms of simulated time. These are peaks, not averages over random trials.
+
+| Hand task gains (P/D) | Bat origin | Bat angle | Right grip | Relative angle |
+|---|---:|---:|---:|---:|
+| 400/40 (existing baseline) | 3.45 mm | 0.0135 rad | 5.73 mm | 0.1341 rad |
+| 1600/80 (grip only) | 1.48 mm | 0.0071 rad | 1.98 mm | 0.0413 rad |
+
+The second run met the 5 mm and 0.05 rad gates for both poses. The
+bat moved 67.82 mm from ready and returned within 0.59 mm. Spacing
+was 128.78–130.92 mm. Peak arm speed was 0.303 rad/s (limit 1.5);
+minimum arm joint margin 0.728 rad. Peak command was 48.7% of its
+motor limit and peak horizontal foot slip was 0.71 mm. All eight
+foot contacts persisted. No external support or ball impact was applied.
+
 # M16 pitch tracking
 
 [Recorded summary](experiments/m16/summary.json) · [Reproduction and definitions](math/M16.md).

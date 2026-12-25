@@ -1,4 +1,4 @@
-# Implemented architecture (M0–M16)
+# Implemented architecture (M0–M17)
 
 The simulation uses the pinned, rubber-hand G1, not an articulated gripper.
 In `src/humanoid_wbc/`, ownership flows as follows:
@@ -38,6 +38,12 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    noise and calibration, independently of the humanoid ESKF. The viewer
    displays its prediction; `tasks/tracking.py` scores it against withheld
    simulation samples. Neither output feeds back into the fixture or G1.
+8. `simulation/grip.py` instead mounts the five M15 bat sections under
+   the left wrist in a 36/35/29 floating-torque model. `control/grip.py`
+   generates paired hand references and solves arm IK on a scratch state.
+   The 100 Hz `WholeBodyQP` uses the loaded model and oracle state;
+   the 500 Hz plant receives only motor torques. `tasks/grip.py` and the
+   viewer share the experiment. There is no ball or second attachment.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

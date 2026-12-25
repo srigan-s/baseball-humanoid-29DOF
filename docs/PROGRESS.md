@@ -1,5 +1,14 @@
 # Progress
 
+## RoboBatter M17 — supported by the feet, bat attached to one wrist
+
+The G1 now repositions a loaded bat using coupled arm IK and the existing
+torque WBC. During a six-second unsupported sequence, peak right-hand
+error was 1.98 mm and 0.0413 rad. The right hand tracks a pose, not a
+contact force. [Method](math/M17.md) · [Results](BENCHMARKS.md).
+150 Python and 14 native tests passed; macOS 3D viewer smoke-tested.
+**Stop before M18 tee batting.**
+
 ## RoboBatter M16 — projectile tracking validated
 
 Implemented independent position KF and stereo EKF tracking, paired
@@ -7,7 +16,7 @@ baselines, noisy observations, dropouts, innovation gating and a 3D
 plate forecast. Across 50 held-out pitches, the position KF's crossing
 RMSE was 28.3 mm nominal and 39.2 mm degraded. See the [comparison](BENCHMARKS.md)
 and [model limits](math/M16.md). 147 Python and 14 native tests passed.
-The G1 still stands independently. **Stop for review before M17 grasp work.**
+The G1 stands independently in the tracking scene.
 
 ## RoboBatter M15 — baseball physics validated
 

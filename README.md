@@ -1,12 +1,27 @@
 # Humanoid whole-body control in MuJoCo
 
 Python and C++ experiments with the Unitree G1: standing, reaching, disturbance
-evaluation, contact-aided state estimation and **RoboBatter M16 pitch tracking**.
+evaluation, contact-aided state estimation and **RoboBatter M17 two-hand bat control**.
+
+## Try the G1 grip demo
+
+```sh
+uv sync --frozen
+uv run mjpython -m humanoid_wbc.simulation.viewer --task grip
+uv run humanoid-wbc demo --task grip
+```
+
+Use `python` instead of `mjpython` on Linux. **P** pauses and **R** resets.
+The G1 starts with an upright bat, shifts and tilts it, then returns to
+ready. Watch the bat and right-hand errors in the overlay. The left wrist
+carries the bat's mass; the right hand tracks the handle without physical
+finger contact. This is not a swing. [Method](docs/math/M17.md) ·
+[Measured results](docs/BENCHMARKS.md#m17-two-hand-manipulation).
 
 ## Try the baseball physics and tracking lab
 
 The G1 balances independently. A separate pivot fixture hits the ball through
-MuJoCo contact. **The robot does not grip or swing the bat yet.**
+MuJoCo contact. This separate scene does not use the M17 grip controller.
 
 ```sh
 uv sync --frozen

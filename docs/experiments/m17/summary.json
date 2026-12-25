@@ -1,0 +1,21 @@
+{
+  "duration_s": 5.999999999999561,
+  "bat_mass_kg": 0.9,
+  "samples": 3000,
+  "min_joint_margin_rad": 0.7281240568190007,
+  "min_hand_spacing_m": 0.12877769276067175,
+  "peak": {
+    "bat_error_m": 0.0014808752647199643,
+    "bat_error_rad": 0.007076080057745308,
+    "grip_error_m": 0.0019842651320837873,
+    "grip_error_rad": 0.04124933996381944,
+    "arm_speed_rad_s": 0.30274827587595743,
+    "foot_slip_m": 0.000712698898504901,
+    "torque_fraction": 0.4870022446396627,
+    "hand_spacing_m": 0.1309156337153268,
+    "bat_displacement_m": 0.06782386201553733
+  },
+  "final_bat_error_m": 0.0005910751765746402,
+  "passed": true,
+  "failure": null
+}
