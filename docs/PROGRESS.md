@@ -382,3 +382,10 @@ the recorded two-hand run. [Instructions and limitations](runtime.md) ·
 No Linux environment, ROS 2 Jazzy, colcon or container runtime was available.
 Node, launch, action, middleware cancellation and QoS validation remain
 pending. M13 has not started.
+
+## M13 validation
+
+ROS 2 excluded by request. Trained a small CPU residual model and checked
+frozen inference parity. All 120 held-out trials recovered. Classical
+compensation outperformed learning on mean tracking error in both regimes.
+[Training, commands and limitations](math/M13.md).

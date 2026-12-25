@@ -75,9 +75,14 @@ class PerturbedPlant(EstimatedExperiment):
         super()._advance_plant()
 
 
-def trial(case, seed, compensate):
+def trial(case, seed, compensate, *, learned=False):
+    if learned and compensate:
+        raise ValueError('Choose either observer or learned compensation')
     e = PerturbedPlant(case, seed, compensate)
     m, d, core = e.model, e.data, e.feedback.core
+    if learned:
+        from ..control.learned import LearnedCorrection
+        core.observer = LearnedCorrection()
     pelvis = m.body('pelvis').id
     applied = d.body('torso_link').xfrc_applied
     dt = m.opt.timestep
@@ -98,7 +103,7 @@ def trial(case, seed, compensate):
             rows.append((d.time,error,speed,tilt,slip,np.mean(d.actuator_force**2)))
             # A velocity increment at t measures the interval ending at t.
             if 1. < tick*dt <= event_end and tick%5 == 0:
-                estimate = core.observer.estimate if compensate else np.zeros(2)
+                estimate = core.observer.estimate if core.observer is not None else np.zeros(2)
                 estimate_errors.append(np.linalg.norm(estimate-e.force/m.body_mass.sum()))
             if d.qpos[2] < .55 or tilt > .5:
                 failure, fell = 'Observed fall threshold', True
@@ -113,6 +118,8 @@ def trial(case, seed, compensate):
                   recovered=False, push_rmse_m_s2=None)
     if estimate_errors:
         result['push_rmse_m_s2'] = float(np.sqrt(np.mean(np.square(estimate_errors))))
+    if learned:
+        result.update(mode='learned',fallbacks=core.observer.fallbacks)
     if rows:
         times, errors, speeds, tilts, slips, effort = np.array(rows).T
         result.update(com_rmse_m=float(np.sqrt(np.mean(errors**2))),

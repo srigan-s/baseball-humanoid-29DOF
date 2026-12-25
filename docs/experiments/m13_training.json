@@ -1,0 +1,10 @@
+{
+  "train_samples": 3184,
+  "validation_samples": 796,
+  "parity_samples": 796,
+  "validation_component_rmse_m_s2": 0.0048183270485328,
+  "training_s": 0.18021216697525233,
+  "total_s": 12.01149920898024,
+  "cpu_threads": 1,
+  "parameters": 178
+}

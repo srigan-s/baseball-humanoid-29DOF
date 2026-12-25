@@ -1,0 +1,93 @@
+{
+  "checkpoint_sha256": "038effeb0c61940b5dca01f0fbb388f8b02b342d2e8d4b0b5b0981f0068dea98",
+  "seeds": [
+    300,
+    319
+  ],
+  "summary": [
+    {
+      "case": "push",
+      "mode": "fixed",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 0,
+      "failures": [],
+      "com_rmse_m": 0.0009440629269618335,
+      "torque_rms_nm": 0.5148157698535016,
+      "peak_error_m": 0.002422742082831269,
+      "settled_s": 0.007300000000000894,
+      "push_rmse_m_s2": 0.18528546358067347
+    },
+    {
+      "case": "push",
+      "mode": "observer",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 0,
+      "failures": [],
+      "com_rmse_m": 0.0005389530357080217,
+      "torque_rms_nm": 0.5199393184247516,
+      "peak_error_m": 0.0014551345804088784,
+      "settled_s": 8.881784197001252e-16,
+      "push_rmse_m_s2": 0.08090659938607951
+    },
+    {
+      "case": "push",
+      "mode": "learned",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 385,
+      "failures": [],
+      "com_rmse_m": 0.0008098805810871764,
+      "torque_rms_nm": 0.5154515306852303,
+      "peak_error_m": 0.002281123110441766,
+      "settled_s": 0.007900000000000896,
+      "push_rmse_m_s2": 0.17453440836724082
+    },
+    {
+      "case": "payload",
+      "mode": "fixed",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 0,
+      "failures": [],
+      "com_rmse_m": 0.0005962109863793044,
+      "torque_rms_nm": 0.4819757002735724,
+      "peak_error_m": 0.0009725937108035175,
+      "settled_s": 0.0020000000000000005,
+      "push_rmse_m_s2": null
+    },
+    {
+      "case": "payload",
+      "mode": "observer",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 0,
+      "failures": [],
+      "com_rmse_m": 0.0004904666895131085,
+      "torque_rms_nm": 0.4825749839033288,
+      "peak_error_m": 0.0009162185578183973,
+      "settled_s": 0.0020000000000000005,
+      "push_rmse_m_s2": null
+    },
+    {
+      "case": "payload",
+      "mode": "learned",
+      "trials": 20,
+      "completed": 20,
+      "recovered": 20,
+      "fallback_ticks": 0,
+      "failures": [],
+      "com_rmse_m": 0.0005051872068246909,
+      "torque_rms_nm": 0.4825897289609606,
+      "peak_error_m": 0.0009259794001988647,
+      "settled_s": 0.0020000000000000005,
+      "push_rmse_m_s2": null
+    }
+  ]
+}
