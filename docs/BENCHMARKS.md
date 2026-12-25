@@ -1,6 +1,16 @@
 # M17 two-hand manipulation
 
-[Measured summary](experiments/m17/summary.json) · [Reproduction](math/M17.md).
+[Physical grip summary](experiments/m17/summary.json) · [Reproduction](math/M17.md).
+Both hands maintained pad contact over 6,000 samples at 1 kHz. Mean
+upward loads were 3.90 and 4.93 N, together matching the 0.90 kg bat's
+weight. Minimum summed normal forces were 31.04 and 30.81 N. Worst
+grasp error 0.76 mm / 0.00118 rad, bat error 3.03 mm / 0.0201 rad,
+peak arm speed 0.301 rad/s, peak motor command 32.1% of limit.
+Opening both hands after 0.4 s gave zero pad forces and a 0.443 m
+drop in 0.3 s. This is a simulated gripper, not hardware validation.
+
+### Historical rigid-wrist baseline (superseded)
+
 One deterministic six-second sequence per gain setting, sampled every
 2 ms of simulated time. These are peaks, not averages over random trials.
 

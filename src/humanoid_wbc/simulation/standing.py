@@ -8,9 +8,9 @@ from ..control.joint_pd import require_torque_motors
 from ..control.whole_body_qp import WholeBodyQP
 
 class StandingExperiment:
-    def __init__(self, config=None, offset=0., *, model=None):
+    def __init__(self, config=None, offset=0.):
         self.cfg=yaml.safe_load((config or ROOT/'configs/standing.yaml').read_text())
-        self.model=load_variant('floating-torque') if model is None else model
+        self.model=load_variant('floating-torque')
         require_torque_motors(self.model)
         self.data=reset_data(self.model)
         self.stride=control_stride(self.model.opt.timestep,self.cfg['control_dt_s'])

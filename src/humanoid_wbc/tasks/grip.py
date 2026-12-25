@@ -12,18 +12,19 @@ def run(output, config=None):
     motion = experiment.controller.motion
     columns = ['time_s', 'bat_error_m', 'bat_error_rad', 'grip_error_m', 'grip_error_rad',
                'arm_speed_rad_s', 'joint_margin_rad', 'foot_slip_m', 'torque_fraction',
-               'hand_spacing_m', 'bat_displacement_m']
+               'hand_spacing_m', 'bat_displacement_m', 'left_normal_n', 'left_up_n',
+               'right_normal_n', 'right_up_n']
     rows = []
     failure = None
     try:
         for _ in range(round(6./m.opt.timestep)):
             experiment.step()
-            q = d.qpos[motion.q]
+            q = d.qpos[experiment.q[motion.q]]
             margin = min(np.min(q-motion.lower), np.min(motion.upper-q))
-            rows.append([d.time, *experiment.errors(), np.max(abs(d.qvel[motion.v])), margin,
+            rows.append([d.time, *experiment.errors(), np.max(abs(d.qvel[experiment.v[motion.v]])), margin,
                          experiment.metrics()['foot_slip_m'], np.max(abs(d.ctrl)/m.actuator_ctrlrange[:, 1]),
                          np.linalg.norm(d.site('left_hand').xpos-d.site('right_hand').xpos),
-                         np.linalg.norm(d.body('bat').xpos-READY.position)])
+                         np.linalg.norm(d.body('bat').xpos-READY.position), *experiment.forces().ravel()])
         experiment.check_support()
     except RuntimeError as exc:
         failure = str(exc)
@@ -31,8 +32,12 @@ def run(output, config=None):
     if rows:
         values = np.asarray(rows)
         peaks = dict(zip(columns[1:], values[:, 1:].max(axis=0).tolist(), strict=True))
-        for name in ('joint_margin_rad', 'hand_spacing_m'):
+        for name in ('joint_margin_rad', 'hand_spacing_m', 'left_normal_n', 'right_normal_n'):
             report['min_'+name] = float(values[:, columns.index(name)].min())
+        for side in ('left', 'right'):
+            report[f'mean_{side}_up_n'] = float(values[:, columns.index(f'{side}_up_n')].mean())
+            if failure is None and (report[f'min_{side}_normal_n'] <= 0 or report[f'mean_{side}_up_n'] <= 0):
+                failure = f'{side} hand lost contact or did not support the bat'
         peaks.pop('joint_margin_rad')
         report['peak'] = peaks
         report['final_bat_error_m'] = float(rows[-1][1])

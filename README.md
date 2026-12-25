@@ -11,11 +11,12 @@ uv run mjpython -m humanoid_wbc.simulation.viewer --task grip
 uv run humanoid-wbc demo --task grip
 ```
 
-Use `python` instead of `mjpython` on Linux. **P** pauses and **R** resets.
+Use `python` instead of `mjpython` on Linux. **P** pauses, **Z** zooms,
+**G** opens both grippers and drops the bat, and **R** resets.
 The G1 starts with an upright bat, shifts and tilts it, then returns to
-ready. Watch the bat and right-hand errors in the overlay. The left wrist
-carries the bat's mass; the right hand tracks the handle without physical
-finger contact. This is not a swing. [Method](docs/math/M17.md) ·
+ready. The free bat is held by friction between opposed spring-loaded
+finger pads on both wrists, not a weld. The grippers are simplified
+simulation hardware, not stock G1 fingers. [Method](docs/math/M17.md) ·
 [Measured results](docs/BENCHMARKS.md#m17-two-hand-manipulation).
 
 ## Try the baseball physics and tracking lab

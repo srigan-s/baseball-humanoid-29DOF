@@ -1,8 +1,8 @@
 # M17 grip decisions
 
-One rigid child body carries inertia through the left wrist. Control the
-upper grasp rather than welding both arms to a rigid object or pretending
-the rubber hands provide finger contact. Hard linearized closure belongs
+The stock open rubber meshes could not hold a bat. Replace them only in
+the grip scene with opposed compliant fingers, not a second weld. A free
+joint makes grasp loss observable. Hard linearized closure belongs
 in the nominal IK; soft hand tasks in the WBC leave dynamics, foot contact
 and torque limits hard. Measure the resulting physical tracking error
 independently. [Derivation and limitations](math/M17.md).

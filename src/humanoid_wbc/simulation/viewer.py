@@ -77,6 +77,7 @@ def main() -> None:
         start = time.monotonic()
         deadline = start
         paused = args.start_paused
+        close = False
         while viewer.is_running():
             if args.duration is not None and time.monotonic() - start >= args.duration:
                 break
@@ -86,6 +87,13 @@ def main() -> None:
                     experiment.reset()
                 elif key == 80:  # GLFW P
                     paused = not paused
+                elif args.task == "grip" and key == ord('G'):
+                    experiment.set_open(True)
+                elif args.task == "grip" and key == ord('Z'):
+                    close = not close
+                    with viewer.lock():
+                        viewer.cam.lookat[:] = [.34, 0., 1.02] if close else [.12, 0., .88]
+                        viewer.cam.distance = .75 if close else 2.55
             if not paused:
                 experiment.step()
             # Render around 50 Hz while physics stays fixed-step. Wall-clock
@@ -93,9 +101,11 @@ def main() -> None:
             if experiment.step_count % 10 == 0 or paused:
                 if args.task == "grip":
                     pos, angle, gap, twist = experiment.errors()
-                    label = (f'M17 | {experiment.data.time:.2f} s | P pause   R reset\n'
+                    left, right = experiment.forces()[:, 0]
+                    label = (f'M17 | {experiment.data.time:.2f} s | P pause   R reset   Z zoom   G release\n'
+                             f'Finger normal force: L {left:.1f} N / R {right:.1f} N\n'
                              f'Bat error: {pos*1000:.1f} mm / {np.degrees(angle):.1f} deg\n'
-                             f'Right grip: {gap*1000:.1f} mm / {np.degrees(twist):.1f} deg')
+                             f'Worst grip: {gap*1000:.1f} mm / {np.degrees(twist):.1f} deg')
                     viewer.set_texts([(None, None, label, '')])
                 viewer.sync()
             deadline += experiment.model.opt.timestep

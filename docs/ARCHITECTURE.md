@@ -38,12 +38,13 @@ In `src/humanoid_wbc/`, ownership flows as follows:
    noise and calibration, independently of the humanoid ESKF. The viewer
    displays its prediction; `tasks/tracking.py` scores it against withheld
    simulation samples. Neither output feeds back into the fixture or G1.
-8. `simulation/grip.py` instead mounts the five M15 bat sections under
-   the left wrist in a 36/35/29 floating-torque model. `control/grip.py`
+8. `simulation/grip.py` adds four passive finger slides and a free bat
+   (47/45/29). Named G1 joints map into a separate 36/35/29 controller.
+   `control/grip.py`
    generates paired hand references and solves arm IK on a scratch state.
-   The 100 Hz `WholeBodyQP` uses the loaded model and oracle state;
-   the 500 Hz plant receives only motor torques. `tasks/grip.py` and the
-   viewer share the experiment. There is no ball or second attachment.
+   The 100 Hz `WholeBodyQP` uses the robot-only model and oracle state;
+   the 1 kHz plant resolves pad contacts. `tasks/grip.py` and the viewer
+   share the experiment. No weld or externally applied bat wrench.
 
 See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
 [readiness](BASEBALL_READINESS.md). The following describes the foundation.

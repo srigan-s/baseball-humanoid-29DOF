@@ -1,5 +1,12 @@
 # M17 grip
 
+The original site errors missed an open-hand visual mesh and no physical
+load at the right hand. A free-bat prototype with gains 1600/80 kept
+contact but exceeded 8 mm peak position error. The new 4900/140 gains
+pass the slow-motion gates; both loads and an open-finger drop are tested.
+
+### Historical wrist attachment
+
 The original hand gains kept the bat within tolerance but failed the
 right-hand test: 5.73 mm and 0.1341 rad peak error. Accurate nominal IK
 does not imply accurate tracking under loaded torque dynamics. Increasing

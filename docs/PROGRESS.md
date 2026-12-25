@@ -1,13 +1,11 @@
 # Progress
 
-## RoboBatter M17 — supported by the feet, bat attached to one wrist
+## RoboBatter M17 — physical two-hand grip
 
 The G1 now repositions a loaded bat using coupled arm IK and the existing
-torque WBC. During a six-second unsupported sequence, peak right-hand
-error was 1.98 mm and 0.0413 rad. The right hand tracks a pose, not a
-contact force. [Method](math/M17.md) · [Results](BENCHMARKS.md).
-150 Python and 14 native tests passed; macOS 3D viewer smoke-tested.
-**Stop before M18 tee batting.**
+torque WBC. Replaced the wrist attachment with four compliant slides.
+Both hands support the free bat for six seconds; opening them releases it.
+[Method](math/M17.md) · [Results](BENCHMARKS.md).
 
 ## RoboBatter M16 — projectile tracking validated
 
