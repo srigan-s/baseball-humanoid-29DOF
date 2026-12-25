@@ -8,10 +8,14 @@ evaluation, and contact-aided state estimation.
 
 [![G1 reaching through a 5 N torso push, with hand, estimator and balance traces](docs/experiments/m14/dashboard.png)](docs/experiments/m14/reach.mp4)
 
-The robot keeps both feet planted. In 20 paired seeds per direction, MPC
-and LQR both recovered all four 5 N push directions. For 15 N forward,
-MPC recovered 9/20 and LQR 0/20. This is a simulation result, not a hardware,
-walking or hard-real-time claim. ROS 2 is outside this release.
+**[M14 revalidation](docs/BENCHMARKS.md)** · [Baseball readiness](docs/BASEBALL_READINESS.md)
+· [Remaining failures](docs/FAILURE_ANALYSIS.md)
+
+After correcting rigid-foot constraints, MPC and LQR each recovered 20/20
+forward 15 N pushes and 20/20 in each cardinal 5 N direction. Other headings
+still exposed contact loss. The video and original release above predate
+these fixes. This is fixed-foot simulation, not batting, walking, hardware
+or hard-real-time validation. ROS 2 is outside this release.
 
 ## How commands reach the simulator
 

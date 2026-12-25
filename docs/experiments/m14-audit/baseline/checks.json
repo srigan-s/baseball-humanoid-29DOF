@@ -1,0 +1,608 @@
+{
+  "stand": {
+    "passed": true,
+    "config": {
+      "duration_s": 10.0,
+      "control_dt_s": 0.01,
+      "fall_height_m": 0.55,
+      "fall_tilt_rad": 0.5,
+      "max_foot_slip_m": 0.02,
+      "max_com_error_m": 0.03,
+      "initial_waist_offsets_rad": [
+        0.0,
+        0.02,
+        -0.02
+      ]
+    },
+    "trials": [
+      {
+        "offset_rad": 0.0,
+        "passed": true,
+        "failure": null,
+        "simulated_seconds": 10.000000000000009,
+        "max_foot_slip_m": 0.0011984937711018006,
+        "max_tilt_rad": 7.87484949465867e-05,
+        "max_com_error_m": 0.0016147811290938296,
+        "max_constraint_residual": 7.727920202851217e-06,
+        "control_step_compute_ms_percentiles": [
+          0.8134579402394593,
+          1.690681918989866,
+          2.035447338130325
+        ],
+        "min_load_L_R_n_and_min_contact_counts": [
+          153.15156138880593,
+          152.9380999260022,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "offset_rad": 0.02,
+        "passed": true,
+        "failure": null,
+        "simulated_seconds": 10.000000000000009,
+        "max_foot_slip_m": 0.0012001220307903961,
+        "max_tilt_rad": 0.004384911549408424,
+        "max_com_error_m": 0.0018458576779654373,
+        "max_constraint_residual": 4.336611884719725e-06,
+        "control_step_compute_ms_percentiles": [
+          0.8080624975264072,
+          1.6875790839549154,
+          2.0218391297385097
+        ],
+        "min_load_L_R_n_and_min_contact_counts": [
+          153.106771072104,
+          152.89299693166512,
+          4.0,
+          4.0
+        ]
+      },
+      {
+        "offset_rad": -0.02,
+        "passed": true,
+        "failure": null,
+        "simulated_seconds": 10.000000000000009,
+        "max_foot_slip_m": 0.001196892249860004,
+        "max_tilt_rad": 0.004507393621883355,
+        "max_com_error_m": 0.0017870927197508202,
+        "max_constraint_residual": 1.2093249838953258e-05,
+        "control_step_compute_ms_percentiles": [
+          0.8248959784395993,
+          1.8083794508129358,
+          2.374178008176385
+        ],
+        "min_load_L_R_n_and_min_contact_counts": [
+          153.21731687826735,
+          153.00412784466033,
+          4.0,
+          4.0
+        ]
+      }
+    ]
+  },
+  "reach": {
+    "passed": true,
+    "trials": [
+      {
+        "controller": "integrated",
+        "trial": 0,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.003589206525912495,
+        "hand_rmse_m": 0.004041586345539515,
+        "max_foot_slip_m": 0.000579597536772544
+      },
+      {
+        "controller": "integrated",
+        "trial": 1,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.005447224346014725,
+        "hand_rmse_m": 0.005578288334722927,
+        "max_foot_slip_m": 0.0006238939808605281
+      },
+      {
+        "controller": "integrated",
+        "trial": 2,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.0011210882162912517,
+        "hand_rmse_m": 0.0014299278711975153,
+        "max_foot_slip_m": 0.000779505492929145
+      },
+      {
+        "controller": "posture",
+        "trial": 0,
+        "passed": false,
+        "failure": null,
+        "final_error_m": 0.01977311481105658,
+        "hand_rmse_m": 0.01938960973245092,
+        "max_foot_slip_m": 0.0007318203118605295
+      },
+      {
+        "controller": "posture",
+        "trial": 1,
+        "passed": false,
+        "failure": null,
+        "final_error_m": 0.027350158848980125,
+        "hand_rmse_m": 0.02623124351412136,
+        "max_foot_slip_m": 0.0007363697758655471
+      },
+      {
+        "controller": "posture",
+        "trial": 2,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.00578264895635613,
+        "hand_rmse_m": 0.008233710514674128,
+        "max_foot_slip_m": 0.0007713307930356807
+      },
+      {
+        "controller": "fixed",
+        "trial": 0,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.0014628753805097957,
+        "hand_rmse_m": 0.0016674412487690117,
+        "max_foot_slip_m": 0.0
+      },
+      {
+        "controller": "fixed",
+        "trial": 1,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.0014780882396564549,
+        "hand_rmse_m": 0.0022045526775863644,
+        "max_foot_slip_m": 0.0
+      },
+      {
+        "controller": "fixed",
+        "trial": 2,
+        "passed": true,
+        "failure": null,
+        "final_error_m": 0.0017675440747752335,
+        "hand_rmse_m": 0.001895813353839455,
+        "max_foot_slip_m": 0.0
+      }
+    ]
+  },
+  "stand-python": {
+    "estimator": "eskf",
+    "backend": "python",
+    "task": "stand",
+    "seed": 42,
+    "duration_s": 10.0,
+    "simulated_seconds": 10.000000000000009,
+    "completed": true,
+    "observed_fall": false,
+    "censored": false,
+    "failure": null,
+    "position_rmse_m": 0.0005313140960189994,
+    "velocity_rmse_m_s": 0.0015092399941618259,
+    "orientation_rmse_rad": 0.0012246332232083122,
+    "final_position_error_m": 0.0004519907560866692,
+    "final_yaw_error_rad": 0.0008497852321367948,
+    "max_foot_slip_m": 0.0012018750611663422,
+    "max_tilt_rad": 0.0020752542932424758,
+    "max_joint_limit_violation_rad": 0.0,
+    "max_qp_residual": 9.17822477469743e-06,
+    "accepted_updates": 1998,
+    "rejected_updates": 0,
+    "mean_nis": 0.02801291865550543,
+    "covariance_min_eigenvalue": 5.251906145211752e-09,
+    "estimator_ms_p50_p95_p99": [
+      0.09054201655089855,
+      0.3102184622548521,
+      0.591517998836935
+    ],
+    "controller_ms_p50_p95_p99": [
+      0.9858754929155111,
+      1.8583333236165345,
+      2.062629094580188
+    ],
+    "packet_counters": {
+      "late": 0,
+      "duplicate": 0,
+      "stale_contact": 0,
+      "accepted_packets": 8497
+    },
+    "sensor_dropouts": {
+      "imu": 0,
+      "encoders": 0,
+      "pressure": 0
+    },
+    "push_force_world_n": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "observer_failure": null,
+    "samples": 4998,
+    "passed": true
+  },
+  "stand-cpp": {
+    "estimator": "eskf",
+    "backend": "cpp",
+    "task": "stand",
+    "seed": 42,
+    "duration_s": 10.0,
+    "simulated_seconds": 10.000000000000009,
+    "completed": true,
+    "observed_fall": false,
+    "censored": false,
+    "failure": null,
+    "position_rmse_m": 0.000531314096292869,
+    "velocity_rmse_m_s": 0.0015092399942020194,
+    "orientation_rmse_rad": 0.0012246332235485821,
+    "final_position_error_m": 0.00045199075932247224,
+    "final_yaw_error_rad": 0.0008497852364712489,
+    "max_foot_slip_m": 0.0012018750611143842,
+    "max_tilt_rad": 0.0020752542932424758,
+    "max_joint_limit_violation_rad": 0.0,
+    "max_qp_residual": 9.178224774350485e-06,
+    "accepted_updates": 1998,
+    "rejected_updates": 0,
+    "mean_nis": 0.02801291865547447,
+    "covariance_min_eigenvalue": 5.251906145253435e-09,
+    "estimator_ms_p50_p95_p99": [
+      0.025541987270116806,
+      0.1704602036625147,
+      0.3187097667250783
+    ],
+    "controller_ms_p50_p95_p99": [
+      0.8976454846560955,
+      1.6893889231141657,
+      1.8493079114705324
+    ],
+    "packet_counters": {
+      "late": 0,
+      "duplicate": 0,
+      "stale_contact": 0,
+      "accepted_packets": 8497
+    },
+    "sensor_dropouts": {
+      "imu": 0,
+      "encoders": 0,
+      "pressure": 0
+    },
+    "push_force_world_n": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "observer_failure": null,
+    "samples": 4998,
+    "passed": true
+  },
+  "reach-python": {
+    "estimator": "eskf",
+    "backend": "python",
+    "task": "reach",
+    "seed": 42,
+    "duration_s": 6.0,
+    "simulated_seconds": 5.999999999999561,
+    "completed": true,
+    "observed_fall": false,
+    "censored": false,
+    "failure": null,
+    "position_rmse_m": 0.0005835119743828972,
+    "velocity_rmse_m_s": 0.0019198828620941477,
+    "orientation_rmse_rad": 0.001296644862499077,
+    "final_position_error_m": 0.00044755146084150333,
+    "final_yaw_error_rad": -0.000264504684627926,
+    "max_foot_slip_m": 0.0005860547699260675,
+    "max_tilt_rad": 0.0035256223665400786,
+    "max_joint_limit_violation_rad": 0.0,
+    "max_qp_residual": 9.178632983289359e-06,
+    "accepted_updates": 1198,
+    "rejected_updates": 0,
+    "mean_nis": 0.008413602998073307,
+    "covariance_min_eigenvalue": 7.447972461564839e-09,
+    "estimator_ms_p50_p95_p99": [
+      0.09125005453824997,
+      0.3331333515234291,
+      0.6387182779144484
+    ],
+    "controller_ms_p50_p95_p99": [
+      1.197125529870391,
+      2.357593463966622,
+      3.806995502673085
+    ],
+    "packet_counters": {
+      "late": 0,
+      "duplicate": 0,
+      "stale_contact": 0,
+      "accepted_packets": 5097
+    },
+    "sensor_dropouts": {
+      "imu": 0,
+      "encoders": 0,
+      "pressure": 0
+    },
+    "push_force_world_n": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "observer_failure": null,
+    "samples": 2998,
+    "final_hand_error_m": 0.003590486645785429,
+    "passed": true
+  },
+  "reach-cpp": {
+    "estimator": "eskf",
+    "backend": "cpp",
+    "task": "reach",
+    "seed": 42,
+    "duration_s": 6.0,
+    "simulated_seconds": 5.999999999999561,
+    "completed": true,
+    "observed_fall": false,
+    "censored": false,
+    "failure": null,
+    "position_rmse_m": 0.0005835119743055049,
+    "velocity_rmse_m_s": 0.001919882862138233,
+    "orientation_rmse_rad": 0.001296644861685399,
+    "final_position_error_m": 0.00044755145987371346,
+    "final_yaw_error_rad": -0.0002645046759195734,
+    "max_foot_slip_m": 0.0005860547703829879,
+    "max_tilt_rad": 0.0035256223663826278,
+    "max_joint_limit_violation_rad": 0.0,
+    "max_qp_residual": 9.178632983330992e-06,
+    "accepted_updates": 1198,
+    "rejected_updates": 0,
+    "mean_nis": 0.008413602998287643,
+    "covariance_min_eigenvalue": 7.4479724613950195e-09,
+    "estimator_ms_p50_p95_p99": [
+      0.025290995836257935,
+      0.17784136580303309,
+      0.34504614537581796
+    ],
+    "controller_ms_p50_p95_p99": [
+      1.0808960068970919,
+      2.0060439826920624,
+      2.3630122013855717
+    ],
+    "packet_counters": {
+      "late": 0,
+      "duplicate": 0,
+      "stale_contact": 0,
+      "accepted_packets": 5097
+    },
+    "sensor_dropouts": {
+      "imu": 0,
+      "encoders": 0,
+      "pressure": 0
+    },
+    "push_force_world_n": [
+      0.0,
+      -0.0,
+      0.0
+    ],
+    "observer_failure": null,
+    "samples": 2998,
+    "final_hand_error_m": 0.0035904866419827794,
+    "passed": true
+  },
+  "balance": {
+    "seed_start": 42,
+    "horizon": 20,
+    "dt_s": 0.04,
+    "tolerance": 1e-06,
+    "summary": [
+      {
+        "mode": "lqr",
+        "force_n": 0.0,
+        "trials": 2,
+        "completed": 2,
+        "failures": {},
+        "observed_fall_rate": 0.0,
+        "recovered": 0,
+        "mean_recovery_s": null,
+        "statuses": {},
+        "mean_com_rmse_m": 0.0005984303915924654,
+        "peak_torso_tilt_rad": 0.001993514598643352,
+        "min_command_margin_m": 0.035607869637554454,
+        "max_slip_m": 0.0004324024252868552
+      },
+      {
+        "mode": "mpc",
+        "force_n": 0.0,
+        "trials": 2,
+        "completed": 2,
+        "failures": {},
+        "observed_fall_rate": 0.0,
+        "recovered": 0,
+        "mean_recovery_s": null,
+        "statuses": {
+          "solved": 200
+        },
+        "mean_com_rmse_m": 0.0006326031570365374,
+        "peak_torso_tilt_rad": 0.0019977232605597273,
+        "min_command_margin_m": 0.035598108506324826,
+        "max_slip_m": 0.0004323122061567995,
+        "feasible_rate": 1.0,
+        "mean_iterations": 25.375,
+        "solve_us_p50_p95_p99": [
+          58.041000000000004,
+          63.85974999999998,
+          107.51174999999995
+        ]
+      },
+      {
+        "mode": "lqr",
+        "force_n": 5.0,
+        "trials": 2,
+        "completed": 2,
+        "failures": {},
+        "observed_fall_rate": 0.0,
+        "recovered": 2,
+        "mean_recovery_s": 6.661338147750939e-16,
+        "statuses": {},
+        "mean_com_rmse_m": 0.0006691273229756748,
+        "peak_torso_tilt_rad": 0.0030391451006426275,
+        "min_command_margin_m": 0.029872831031709304,
+        "max_slip_m": 0.0004625811104320021
+      },
+      {
+        "mode": "mpc",
+        "force_n": 5.0,
+        "trials": 2,
+        "completed": 2,
+        "failures": {},
+        "observed_fall_rate": 0.0,
+        "recovered": 2,
+        "mean_recovery_s": 6.661338147750939e-16,
+        "statuses": {
+          "solved": 200
+        },
+        "mean_com_rmse_m": 0.000716440973491445,
+        "peak_torso_tilt_rad": 0.003206070784384964,
+        "min_command_margin_m": 0.030394489173982697,
+        "max_slip_m": 0.0004655235170381393,
+        "feasible_rate": 1.0,
+        "mean_iterations": 26.375,
+        "solve_us_p50_p95_p99": [
+          57.833,
+          106.1353999999999,
+          117.29957999999995
+        ]
+      },
+      {
+        "mode": "lqr",
+        "force_n": 15.0,
+        "trials": 2,
+        "completed": 1,
+        "failures": {
+          "Measured double-support pressure unavailable": 1
+        },
+        "observed_fall_rate": 0.0,
+        "recovered": 1,
+        "mean_recovery_s": 0.0400000000000007,
+        "statuses": {},
+        "mean_com_rmse_m": 0.0011214195507635416,
+        "peak_torso_tilt_rad": 0.009180172613128541,
+        "min_command_margin_m": 0.037142165782930656,
+        "max_slip_m": 0.0006359974170231284
+      },
+      {
+        "mode": "mpc",
+        "force_n": 15.0,
+        "trials": 2,
+        "completed": 1,
+        "failures": {
+          "Measured double-support pressure unavailable": 1
+        },
+        "observed_fall_rate": 0.0,
+        "recovered": 1,
+        "mean_recovery_s": 0.04600000000000071,
+        "statuses": {
+          "solved": 128
+        },
+        "mean_com_rmse_m": 0.001222135981552672,
+        "peak_torso_tilt_rad": 0.00939376380839166,
+        "min_command_margin_m": 0.03715520238710199,
+        "max_slip_m": 0.0006497975085326369,
+        "feasible_rate": 1.0,
+        "mean_iterations": 27.5390625,
+        "solve_us_p50_p95_p99": [
+          58.166,
+          114.41829999999999,
+          121.01993
+        ]
+      },
+      {
+        "mode": "lqr",
+        "force_n": 30.0,
+        "trials": 2,
+        "completed": 0,
+        "failures": {
+          "Standing QP: maximum iterations reached": 2
+        },
+        "observed_fall_rate": 0.0,
+        "recovered": 0,
+        "mean_recovery_s": null,
+        "statuses": {}
+      },
+      {
+        "mode": "mpc",
+        "force_n": 30.0,
+        "trials": 2,
+        "completed": 0,
+        "failures": {
+          "Standing QP: maximum iterations reached": 2
+        },
+        "observed_fall_rate": 0.0,
+        "recovered": 0,
+        "mean_recovery_s": null,
+        "statuses": {
+          "solved": 54
+        },
+        "feasible_rate": 1.0,
+        "mean_iterations": 28.24074074074074,
+        "solve_us_p50_p95_p99": [
+          57.75,
+          108.69099999999997,
+          115.4585
+        ]
+      }
+    ]
+  },
+  "runtime_stand": {
+    "scenario": "stand",
+    "simulated_s": 4.999999999999671,
+    "status": "idle",
+    "ticks_per_s": 2741.4138128680183,
+    "physics_cycle": {
+      "count": 2500,
+      "deadline_misses": 1,
+      "us_p50_p95_p99_max": [
+        173.60446508973837,
+        1074.1723352111876,
+        1149.5025211479515,
+        8251.874940469861
+      ]
+    },
+    "tick_to_dispatch": {
+      "count": 2495,
+      "deadline_misses": 1,
+      "us_p50_p95_p99_max": [
+        131.83301780372858,
+        1029.3461848050354,
+        1103.3439659513533,
+        8181.499899365008
+      ]
+    },
+    "control": {
+      "count": 499,
+      "deadline_misses": 0,
+      "us_p50_p95_p99_max": [
+        809.1250201687217,
+        939.9336413480341,
+        978.7426865659653,
+        7988.832890987396
+      ]
+    },
+    "planning_ms": [],
+    "replay": {
+      "ticks": 2495,
+      "telemetry_samples": 49,
+      "deadline_misses": 0,
+      "ticks_per_s": 6427650.0,
+      "gate_us_p50_p95_p99_max": [
+        0.042,
+        0.042,
+        0.084,
+        9.541
+      ],
+      "dispatch_us_p50_p95_p99_max": [
+        0.083,
+        0.084,
+        1.625,
+        12.375
+      ]
+    }
+  },
+  "runtime_both": "RuntimeError: Native motor gate stopped at tick 559: expired command",
+  "runtime_cancel": "RuntimeError: Native motor gate stopped at tick 562: expired command"
+}

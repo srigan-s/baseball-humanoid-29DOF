@@ -1,5 +1,8 @@
 # M14 simulation validation
 
+Historical release at `85a746c`. For the subsequent paired rerun and
+controller corrections, see [M14 revalidation](BENCHMARKS.md).
+
 [Video](experiments/m14/reach.mp4) · [Summary and environment](experiments/m14/summary.json)
 · [All trials](experiments/m14/trials.json) · [Python output](experiments/m14/pytest.txt)
 · [CTest output](experiments/m14/ctest.txt)

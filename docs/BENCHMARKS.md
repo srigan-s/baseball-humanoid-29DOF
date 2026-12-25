@@ -1,0 +1,125 @@
+# M14 CPU revalidation
+
+**384/440 completed, 40/440 correctly guarded, 16/440 failed** after
+the [two baseline fixes](FAILURE_ANALYSIS.md). This is not a batting
+benchmark. The [original release](release.md) is a separate historical
+run (346/40/54), not the fresh before measurement (347/40/53).
+
+## Environment and reproduction
+
+Baseline `85a746cb837d9f316d0b95a834773d4b08af257b`, macOS 26.6.2 arm64,
+10 logical CPUs. Python 3.11.16, uv 0.14.0, MuJoCo 4.2.0, NumPy 2.4.6,
+SciPy 1.17.1, OSQP 1.1.3, Matplotlib 3.11.2, PyYAML 6.0.5, pytest 9.2.0.
+CMake 4.5.1, Apple Clang 21.0.0, C++17, Eigen 5.0.1, GoogleTest 1.18.0.
+Lock check and frozen sync dry run required no changes. Pinned [Menagerie
+G1](../assets/provenance.md), BSD-3-Clause; asset integrity tested.
+No additional dependencies. PyTorch was used for historical offline M13
+training, not required here. No CUDA, GPU training, ROS 2, Gymnasium,
+Stable-Baselines3 or ONNX deployment in this baseline.
+
+Run from a source checkout. Keep separate output directories per revision;
+the full release runner writes `artifacts/m14` on each invocation.
+
+```sh
+uv lock --check
+uv sync --frozen
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --clean-first -j 3
+ctest --test-dir build --output-on-failure
+uv run --frozen pytest -q -ra
+for task in stand reach; do
+  uv run --frozen humanoid-wbc demo --task "$task" --output "artifacts/check/demo-$task"
+  for backend in python cpp; do
+    uv run --frozen humanoid-wbc demo --task "$task" --estimator eskf --backend "$backend" --output "artifacts/check/$task-$backend"
+  done
+done
+uv run --frozen humanoid-wbc benchmark --scenario balance --seed 42 --seeds 2 --output artifacts/check/balance
+uv run --frozen python benchmarks/paired_motion.py
+for scenario in stand both cancel; do
+  uv run --frozen python benchmarks/runtime.py --scenario "$scenario" --output "artifacts/check/$scenario"
+done
+uv run --frozen python benchmarks/release.py
+```
+
+For the original code use the new robot-only diagnostic alongside it
+(the before snapshot excludes the two additional post-fix poses). Moving
+and cancellation checks call `humanoid_wbc.tasks.motion.run_motion` at
+seed 42. Keep runtime errors even if no summary is emitted. Run profiles
+apart from the matrix. Other diagnostics overlapped matrix computation;
+their timing is not isolated. Matrix workers run four at a time, then
+cancellation runs serially. Scheduling is not seeded.
+
+| Evidence | Before | After |
+|---|---|---|
+| All 440 rows | [JSONL](experiments/m14-audit/baseline/trials.jsonl) | [JSONL](experiments/m14-audit/after/trials.jsonl) |
+| Config hashes, group counts, Wilson intervals | [JSON](experiments/m14-audit/baseline/summary.json) | [JSON](experiments/m14-audit/after/summary.json) |
+| Stand, reach, estimation, balance and runtime | [JSON](experiments/m14-audit/baseline/checks.json) | [JSON](experiments/m14-audit/after/checks.json) |
+| Replanning | [JSON](experiments/m14-audit/baseline/motion.json) | [JSON](experiments/m14-audit/after/motion.json) |
+| Paired hand probes | [JSON](experiments/m14-audit/baseline/paired.json) | [JSON](experiments/m14-audit/after/paired.json) |
+| pytest / CTest | 131 passed / 14 passed | 133 passed / 14 passed |
+
+## Paired results
+
+[Release criteria](../configs/release.json) unchanged. Twenty attempts per
+group, seeds 42–46 and 500–514. Each scenario/mode/seed appears exactly
+once per run. Former holdout seeds have now been inspected for diagnosis;
+this is regression evidence, not a new independent generalization test.
+
+| Scenario | Groups | Before | After |
+|---|---:|---:|---:|
+| Stand: oracle, Python ESKF, native ESKF | 3 | 20/20 each | 20/20 each |
+| Stand: IMU only | 1 | 6/20 | 6/20 |
+| Three estimated left reaches | 3 | 19/20 each | 20/20 each |
+| 5 N, four cardinal directions, LQR and MPC | 8 | 20/20 each | 20/20 each |
+| 15 N forward, LQR | 1 | 0/20 | 20/20 |
+| 15 N forward, MPC | 1 | 9/20 | 20/20 |
+| Doubled IMU noise and initial bias spread | 1 | 18/20 | 20/20 |
+| Payload | 1 | 20/20 | 20/20 |
+| IMU outage, one-iteration solver | 2 | 20/20 each aborted correctly | 20/20 each aborted correctly |
+| Async cancellation | 1 | 17/20 | 18/20 |
+
+Marginal 95% Wilson intervals: 20/20 [83.9%, 100%], 18/20 [69.9%, 97.2%],
+6/20 [14.5%, 51.9%]. Reused seeds are not independent replicates across
+groups. The 40 aborts require the expected error and zero controls. In both
+runs all full-duration trials passed, no fall threshold was observed before
+termination and command excess was zero. Maximum accepted mixed-unit QP
+residual fell from 1.75e-5 to 4.17e-6 (limit 0.005). Maximum completed-trial
+slip after fixes: 0.649 mm or less. See [scoring](release.md#scoring-and-failure-interpretation).
+
+**Separate targeted checks.** Three 10 s floating-torque stands at waist
+pitch offsets 0 and ±0.02 rad passed without welds or applied support.
+After fixes each foot retained four contacts and at least 152.89 N sampled
+load; peak slip 1.201 mm or less. Six-second integrated reach errors were
+3.59, 5.45 and 1.12 mm (posture only: 19.77, 27.35 and 5.78 mm; fixed:
+1.46, 1.48 and 1.77 mm). Both ESKF backends at seed 42 gave 0.531 mm
+base position RMSE standing and 0.583 mm reaching, 3.59 mm final hand
+error. These longer demos differ from the matrix's 3 s stand and 5 s
+reaches, whose corrected mean endpoint errors were 3.94, 6.05 and 1.03 mm.
+
+## Wall-clock latency, not a real-time guarantee
+
+Unpaced seed 42, milliseconds. Control measures command computation
+including WBC, not just OSQP; excludes the initialization slot. Dispatch
+starts at tick entry. Physics cycle includes the simulation step. Counts
+use each boundary's budget, not elapsed simulated time.
+
+| Corrected boundary | p50 | p95 | p99 | Max | Misses / samples |
+|---|---:|---:|---:|---:|---:|
+| Stand control, 10 ms | 0.780 | 0.925 | 1.014 | 1.185 | 0/499 |
+| Stand dispatch, 2 ms | 0.133 | 0.998 | 1.092 | 7.287 | 1/2495 |
+| Stand cycle, 2 ms | 0.175 | 1.041 | 1.136 | 7.366 | 1/2500 |
+| Two-hand control, instrumented, 10 ms | 1.015 | 1.168 | 1.200 | 1.644 | 0/499 |
+| Two-hand dispatch, instrumented, 2 ms | 0.130 | 1.204 | 1.324 | 7.228 | 2/2495 |
+| Two-hand cycle, instrumented, 2 ms | 0.170 | 1.246 | 1.367 | 7.299 | 4/2500 |
+| Cancel control, instrumented, 10 ms | 0.942 | 1.123 | 1.204 | 3.221 | 0/499 |
+| Cancel cycle, instrumented, 2 ms | 0.168 | 1.211 | 1.316 | 4.080 | 3/2500 |
+
+Standing throughput 2,741 before vs 2,764 ticks/s after; before control
+p50/p95/p99 0.809/0.940/0.979 ms. **Both ordinary motion profiles stopped
+on command expiry before and after**. Instrumented rows are separate
+diagnostics, not replacements: same `RuntimeExperiment` loop with a
+`gc.callbacks` generation-2 timestamp observer, both then cancel in one
+process. OSQP-reported MPC solve p50/p95/p99 for the separate 5 N random
+heading check: 0.057/0.109/0.120 ms (200 solves); this excludes setup,
+feedback and WBC. Accepted grid plans under load: 12.05/14.92/15.08 ms
+(19 plans). Planning cannot be assumed to fit one command period.

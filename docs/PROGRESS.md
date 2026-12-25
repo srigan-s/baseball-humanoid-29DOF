@@ -1,9 +1,41 @@
 # Progress
 
-The source plan is [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
-User-authorized scope: M0, then M1 and M2 after their prerequisites pass.
-Implementation is direct, without orchestration or sub-agents, per the user's
-explicit instruction. No commits, pushes, GPU tools or hardware deployment.
+## RoboBatter M14 revalidation — stop for review
+
+Audited [M0–M7](IMPLEMENTATION_PLAN.md) and the superseding
+[M8–M14 plan](ADVANCED_IMPLEMENTATION_PLAN.md) against the source tree,
+tests and stored experiments. No repository AGENTS.md was present. The
+older entries below are chronological snapshots, not current scope.
+
+| Stage | Status and evidence | Boundary |
+|---|---|---|
+| M0 | Verified: pinned G1, asset integrity and simulation tests | Source checkout, not standalone wheel |
+| M1 | Verified: FK, tangent Jacobians, wrench mapping, damped IK | Local convergence only |
+| M2 | Verified: bounded PD and LIPM/LQR tests | Fixed arms and reduced model |
+| M3 | Verified: `force_allocator.py` and feasibility tests | Static synthetic patches |
+| M4 | Verified: three unsupported 10 s stands | Corrected foot constraints, double support only |
+| M5 | Verified: three integrated Cartesian reaches | Two posture-only misses |
+| M6 | Partial envelope: paired pushes and recovery checks | Not all disturbances recover; historical campaign not repeated in full |
+| M7 | Verified: C++17 kernels, GTest and Python parity | Not a full native controller |
+| M8 | Verified: timestamped sensors and 21-error-state ESKF, two backends | Local anchored pose; IMU-only drifts |
+| M9 | Verified: bounded LQR and constrained MPC feeding WBC | No centroidal momentum prediction |
+| M10 | Verified in slow envelope: IK, retiming, replanning and two-hand tracking | Soft tasks, sampled geometry, no grasp |
+| M11 | Implemented: observer tests and archived paired study | Bounded correction, no parameter identification; no new full M11 campaign |
+| M12 | Partial: native gate, queues, replay and hybrid runtime tested | Expirations remain; ROS 2 Jazzy not implemented |
+| M13 | Implemented: frozen residual tested, prior CPU training evidence | Supervised, not RL; training not repeated; prior observer was better |
+| M14 | Revalidated: complete paired rerun, release tools, historical replay and CPU workflow | Not all trials passed; no hardware or hard-real-time validation |
+
+The clean baseline passed 131 Python and 14 C++ tests. Two new regression
+tests failed before fixes and passed afterward (133 Python, 14 native).
+Fresh full campaigns: 347 then 384 completed, 40 required aborts each,
+53 then 16 unexpected stops. See [commands and evidence](BENCHMARKS.md),
+[failure analysis](FAILURE_ANALYSIS.md), [architecture](ARCHITECTURE.md),
+[mathematics](MATHEMATICS.md) and [decisions](DESIGN_DECISIONS.md).
+
+**M15 not started.** [Baseball readiness and proposed next steps](BASEBALL_READINESS.md)
+separate tested slow motion from unverified high-speed, loaded operation.
+
+## Historical milestone log
 
 ## M0 — passed
 

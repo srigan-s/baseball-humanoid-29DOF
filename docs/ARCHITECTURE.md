@@ -1,9 +1,40 @@
-# Implemented architecture (M0–M2)
+# Implemented architecture (M0–M14)
+
+The simulation uses the pinned, rubber-hand G1, not an articulated gripper.
+In `src/humanoid_wbc/`, ownership flows as follows:
+
+1. `simulation/estimated.py` owns the floating-torque MuJoCo plant. Only
+   sensor synthesis, evaluation and explicit oracle modes access truth.
+   `estimation/sensors.py` emits timestamped IMU (6), encoder (58) and
+   pressure (8) vectors. `fusion.py` orders delayed packets, propagates
+   the contact-aided ESKF and gates foot corrections. `controller.py`
+   reconstructs **separate** MuJoCo data from estimated pose/twist and
+   measured joints. World Z is up, SI units, wxyz world-from-body.
+2. `control/motion.py` plans one or two world poses with damped IK,
+   retimed quintics and sampled clearance checks. `balance.py` computes
+   horizontal CoP with bounded LQR or 25 Hz MPC. The optional observer
+   or frozen learned correction changes desired acceleration, not torque.
+3. `control/whole_body_qp.py` runs at 100 Hz. It combines soft posture,
+   hand and CoM objectives with hard dynamics, foot twist stabilization,
+   corner force constraints and motor bounds. Only the 29 torques go to
+   the 500 Hz plant. `force_allocator.py` is a separate static experiment.
+4. `simulation/runtime.py` adds an asynchronous planning worker, C++ ESKF
+   and native motor gate. It is not the path for every experiment. Invalid
+   or expired commands terminate simulation with zero output. The planner,
+   model and OSQP problems remain Python-driven. See [runtime](runtime.md).
+5. `tasks/` and `benchmarks/` drive scenarios and score outcomes, independent
+   of passive viewers. `telemetry/` writes results; training is offline.
+   There is no ROS 2 bridge, projectile state, object constraint or RL loop.
+
+See [mathematics](MATHEMATICS.md), [validation](BENCHMARKS.md) and
+[readiness](BASEBALL_READINESS.md). The following describes the foundation.
+
+## M0–M2
 
 The repository is a source-checkout Python project. `uv.lock` pins its complete
 environment. The vendored G1 description remains byte-for-byte upstream;
-`assets/vendor_manifest.json` makes this testable. No hardware communication,
-training, network calls at runtime, force allocation or full-body QP is present.
+`assets/vendor_manifest.json` makes this testable. No hardware communication
+or network calls are needed at runtime.
 
 `simulation/model.py` loads the upstream floating-base scene and reports named
 joints, bodies, sites, actuator parameters, collision geometry IDs and reference
@@ -11,13 +42,14 @@ state. It validates timebase compatibility and detects nonfinite states and
 unexpected simulator resets. `RobotInterface` reads copied states and world poses,
 and provides an explicit actuator-force-to-generalized-force matrix.
 
-`simulation/variants.py` creates three distinct variants in memory:
+`simulation/variants.py` creates variants in memory:
 
 | Variant | Coordinates / velocities / controls | Purpose |
 | --- | --- | --- |
 | `floating-kinematics` | 36 / 35 / 29 | Quaternion-aware Jacobian checks; position actuators retained |
 | `fixed-position` | 14 / 14 / 14 | M1 two arms on a welded pelvis, waist and legs |
 | `fixed-torque` | 14 / 14 / 14 | M2 arms with explicit unity-gear torque motors |
+| `floating-torque` | 36 / 35 / 29 | Unsupported double support, full inverse dynamics |
 
 Frozen body transforms are baked from the upstream stand keyframe before removing
 joints, preserving the parked pose. Arm joint order and remaining keyframe entries

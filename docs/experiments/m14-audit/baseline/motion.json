@@ -1,0 +1,64 @@
+{
+  "trials": [
+    {
+      "scenario": "moving",
+      "seed": 42,
+      "status": "succeeded",
+      "completed": true,
+      "failure": null,
+      "planning_ms": [
+        9.914499940350652,
+        5.970958969555795,
+        8.093000040389597,
+        5.691291997209191
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.0015812267299878714,
+          "angle_rad": 0.01938723946876171
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.002266932162952625,
+        0.040291334224278996,
+        0.003402096242739216,
+        0.026191519771922068
+      ],
+      "min_modeled_clearance_m": 0.01270260114133931,
+      "max_slip_m": 0.0005543810581851942,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    },
+    {
+      "scenario": "cancel",
+      "seed": 42,
+      "status": "cancelled",
+      "completed": false,
+      "failure": null,
+      "planning_ms": [
+        5.7697080774232745,
+        11.032290989533067
+      ],
+      "final": {
+        "left": {
+          "position_m": 0.014879375858252358,
+          "angle_rad": 0.016758089181253336
+        }
+      },
+      "peak_relative_error_m_rad": null,
+      "tracking_rmse_m_rad_m_s_rad_s": [
+        0.0019045484155814421,
+        0.017416846755941354,
+        0.003373473220396375,
+        0.022648461402934878
+      ],
+      "min_modeled_clearance_m": 0.01270260114133931,
+      "max_slip_m": 0.0005763130146684451,
+      "saturated_ticks": 0,
+      "observed_fall": false,
+      "simulated_s": 4.999999999999671
+    }
+  ]
+}

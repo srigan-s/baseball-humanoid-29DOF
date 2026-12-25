@@ -1,0 +1,443 @@
+{
+  "command": "uv run python benchmarks/release.py",
+  "sha256": {
+    "release.json": "fa5ca8d1c9d7131dba2055320cd8339253a1900a5bb635404b2014f4f9de1524",
+    "estimator.yaml": "944e5d416c955b744fd8b495fa73c3fc880592767716deb456e55e5b4a823b69",
+    "uv.lock": "d282bfda93ebfff7d768e1fee2f016b22622262348dfbab1e1ab042f48e8060e"
+  },
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu_count": 10,
+  "python": "3.11.16",
+  "packages": {
+    "mujoco": "4.2.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "osqp": "1.1.3"
+  },
+  "assets": "0b8773ab17a2472e819ac366cd9f73d4df352435",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    500,
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514
+  ],
+  "summary": [
+    {
+      "case": "stand",
+      "mode": "oracle",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 5.924270383066251e-05,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 290.27434706222266
+    },
+    {
+      "case": "stand",
+      "mode": "imu",
+      "n": 20,
+      "passed": 6,
+      "completed": 6,
+      "ci95": [
+        0.1454772448676072,
+        0.5189728183535174
+      ],
+      "falls": 0,
+      "stops": {
+        "Measured double-support pressure unavailable": 14
+      },
+      "failed_seeds": [
+        42,
+        44,
+        46,
+        501,
+        502,
+        503,
+        504,
+        506,
+        507,
+        508,
+        509,
+        510,
+        512,
+        513
+      ],
+      "mean_com_rmse_m": 0.019155483527640637,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 161.5431538084521
+    },
+    {
+      "case": "stand",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006138773677649291,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 290.4917477280833
+    },
+    {
+      "case": "stand",
+      "mode": "cpp",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006138773677648764,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 174.7337949927896
+    },
+    {
+      "case": "reach_0",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0018637708318480616,
+      "mean_hand_error_m": 0.003938160039065125,
+      "mean_estimator_p95_us": 346.21407365193573
+    },
+    {
+      "case": "reach_1",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0059369154780478,
+      "mean_hand_error_m": 0.006049116642175716,
+      "mean_estimator_p95_us": 324.20495554106293
+    },
+    {
+      "case": "reach_2",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.001139344069686969,
+      "mean_hand_error_m": 0.0010307573773457725,
+      "mean_estimator_p95_us": 345.1172853237944
+    },
+    {
+      "case": "push_5_0",
+      "mode": "lqr",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006158124865798689,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 443.6646742396985
+    },
+    {
+      "case": "push_5_0",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006425458020418264,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 360.96961674047617
+    },
+    {
+      "case": "push_-5_0",
+      "mode": "lqr",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0007176657131291955,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 375.23920356761636
+    },
+    {
+      "case": "push_-5_0",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0007566104659028881,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 416.803748521488
+    },
+    {
+      "case": "push_0_5",
+      "mode": "lqr",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.000630620688211071,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 313.4379335097037
+    },
+    {
+      "case": "push_0_5",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006636599783164022,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 313.28851298894733
+    },
+    {
+      "case": "push_0_-5",
+      "mode": "lqr",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006775850443565345,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 298.0708025279455
+    },
+    {
+      "case": "push_0_-5",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0007102688988531289,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 308.14256402663887
+    },
+    {
+      "case": "push_15_0",
+      "mode": "lqr",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0009844699568584527,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 300.8683916414156
+    },
+    {
+      "case": "push_15_0",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0010579619605081021,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 289.9750982760452
+    },
+    {
+      "case": "noise_bias",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.001203001566307605,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 288.56958117103204
+    },
+    {
+      "case": "payload",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 20,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {},
+      "failed_seeds": [],
+      "mean_com_rmse_m": 0.0006439830625939945,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 366.79180688224733
+    },
+    {
+      "case": "imu_outage",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 0,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {
+        "Stale IMU or future filter state": 20
+      },
+      "failed_seeds": [],
+      "mean_com_rmse_m": null,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": null
+    },
+    {
+      "case": "solver_stop",
+      "mode": "eskf",
+      "n": 20,
+      "passed": 20,
+      "completed": 0,
+      "ci95": [
+        0.838874841947188,
+        0.9999999999999999
+      ],
+      "falls": 0,
+      "stops": {
+        "Standing QP: maximum iterations reached": 20
+      },
+      "failed_seeds": [],
+      "mean_com_rmse_m": null,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": null
+    },
+    {
+      "case": "cancel",
+      "mode": "cpp",
+      "n": 20,
+      "passed": 18,
+      "completed": 18,
+      "ci95": [
+        0.6989663547715196,
+        0.9721335187862309
+      ],
+      "falls": 0,
+      "stops": {
+        "Native motor gate stopped at tick 335: expired command": 1,
+        "Native motor gate stopped at tick 581: expired command": 1
+      },
+      "failed_seeds": [
+        42,
+        508
+      ],
+      "mean_com_rmse_m": 0.0034118105775198596,
+      "mean_hand_error_m": null,
+      "mean_estimator_p95_us": 137.0995289309778
+    }
+  ]
+}
