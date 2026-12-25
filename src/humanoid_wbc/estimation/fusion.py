@@ -60,6 +60,7 @@ class SensorFusion:
                 elif self.backend!='python':raise ValueError('Unknown estimator backend')
                 self.filter=cls(self.initial_position,self.initial_rotation,feet,config=self.config['filter'])
                 self.filter.time=packet.timestamp
+                self.anchor_sequence=self.encoders.sequence
             if packet.kind=='pressure' and self.filter is not None and self.mode=='eskf':
                 self._correct(packet.timestamp)
         self._advance(max(0.,watermark))
@@ -84,6 +85,9 @@ class SensorFusion:
         return self.encoders.values[:29]+max(age,0)*self.encoders.values[29:],self.encoders.values[29:].copy()
 
     def _correct(self,timestamp):
+        # The first encoder noise is already represented in the anchor prior.
+        if self.encoders.sequence == self.anchor_sequence:
+            return
         try:q,v=self.joints(timestamp)
         except RuntimeError:
             self.counters['stale_contact']+=1

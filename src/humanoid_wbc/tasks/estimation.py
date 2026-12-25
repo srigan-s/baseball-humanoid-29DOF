@@ -15,7 +15,8 @@ COLUMNS=(['time_s']+[f'{name}_{axis}' for name in ('position_error_m','velocity_
          +[f'{bias}_{axis}' for bias in ('gyro_bias_rad_s','accel_bias_m_s2') for axis in 'xyz']
          +['nis','accepted_contacts','rejected_contacts']
          +[f'{name}_{axis}' for name in ('estimated_position_m','true_position_m') for axis in 'xyz']
-         +[f'{name}_{axis}' for name in ('estimated_quaternion','true_quaternion') for axis in 'wxyz'])
+         +[f'{name}_{axis}' for name in ('estimated_quaternion','true_quaternion') for axis in 'wxyz']
+         +['yaw_error_rad'])
 
 
 def run_trial(output,*,mode='eskf',task='stand',seed=42,config=None,duration=None,push_n=0.,backend='python'):
@@ -54,7 +55,7 @@ def run_trial(output,*,mode='eskf',task='stand',seed=42,config=None,duration=Non
                 velocity_rmse_m_s=float(np.sqrt(np.mean(np.sum(array[:,4:7]**2,axis=1)))) if len(array) else None,
                 orientation_rmse_rad=float(np.sqrt(np.mean(np.sum(array[:,7:10]**2,axis=1)))) if len(array) else None,
                 final_position_error_m=float(np.linalg.norm(array[-1,1:4])) if len(array) else None,
-                final_yaw_error_rad=float(array[-1,9]) if len(array) else None,
+                final_yaw_error_rad=float(array[-1,-1]) if len(array) else None,
                 max_foot_slip_m=max_slip,max_tilt_rad=max_tilt,max_joint_limit_violation_rad=max_joint_limit_violation,
                 max_qp_residual=max_residual,accepted_updates=filt.accepted if filt else 0,rejected_updates=filt.rejected if filt else 0,
                 mean_nis=float(np.mean(filt.nis)) if filt and filt.nis else None,

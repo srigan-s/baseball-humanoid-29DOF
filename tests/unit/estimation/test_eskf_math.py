@@ -1,11 +1,28 @@
 import numpy as np
 import pytest
+from scipy.linalg import expm
 from humanoid_wbc.estimation.eskf import ESKF,inject,contact_jacobian,process_jacobian
 from humanoid_wbc.estimation.so3 import exp,log,right_jacobian
 
 
 def create():
     return ESKF([0,0,.79],np.eye(3),[[0,.1,-.75],[0,-.1,-.75]])
+
+
+def test_covariance_against_frozen_van_loan_solution():
+    f=create()
+    dt=.002
+    gyro=np.array([.2,-.1,.3])
+    accel=np.array([.5,-.3,9.81])
+    F=process_jacobian(f.state,gyro,accel)
+    densities=[f.config[k] for k in ('accel_density','gyro_density','gyro_bias_rw',
+                                     'accel_bias_rw','anchor_rw','rejected_anchor_rw')]
+    Q=np.diag(np.repeat([0.,*densities],3)**2)
+    block=expm(dt*np.block([[F,Q],[np.zeros_like(F),-F.T]]))
+    phi=block[:21,:21]
+    expected=(phi@f.P+block[:21,21:])@phi.T
+    f.propagate(gyro,accel,dt,(True,False))
+    np.testing.assert_allclose(f.P,expected,atol=2e-11,rtol=1e-7)
 
 
 def difference(a,b):

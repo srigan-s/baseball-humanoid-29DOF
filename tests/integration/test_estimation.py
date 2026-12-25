@@ -4,7 +4,35 @@ import pytest
 from humanoid_wbc.estimation.eskf import ESKF
 from humanoid_wbc.estimation.so3 import exp
 from humanoid_wbc.estimation.cpp_eskf import CppESKF
-from humanoid_wbc.simulation.estimated import EstimatedExperiment,estimator_config
+from humanoid_wbc.simulation.estimated import EstimatedExperiment,estimator_config,yaw_error
+
+
+def test_initial_encoder_is_not_an_independent_contact_update():
+    e=EstimatedExperiment()
+    for _ in range(3):
+        e.step()
+    fusion=e.feedback.fusion
+    assert fusion.contact_sample.timestamp == fusion.encoders.timestamp == 0
+    assert fusion.filter.accepted == fusion.filter.rejected == 0
+    for _ in range(5):
+        e.step()
+    assert fusion.filter.accepted > 0
+
+
+def test_oracle_continues_after_diagnostic_timeout():
+    cfg=estimator_config()
+    cfg['sensors']['dropout_windows']=[dict(kind='imu',start=.1,end=.2)]
+    e=EstimatedExperiment(mode='oracle',config=cfg)
+    for _ in range(150):
+        e.step()
+    assert 'Stale IMU' in e.observer_failure
+    assert e.data.time == pytest.approx(.3)
+
+
+def test_wrapped_yaw_is_independent_of_roll():
+    estimate=exp([0,0,-np.pi+.02])@exp([.4,0,0])
+    truth=exp([0,0,np.pi-.01])
+    assert yaw_error(estimate,truth) == pytest.approx(.03)
 
 
 def test_cpp_filter_full_fixture_parity():

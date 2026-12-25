@@ -30,6 +30,11 @@ def oracle_snapshot(model,data):
                           readonly(data.xmat[model.body('pelvis').id].reshape(3,3)),readonly(data.qpos),readonly(data.qvel))
 
 
+def yaw_error(estimate, truth):
+    delta = np.arctan2(estimate[1,0], estimate[0,0]) - np.arctan2(truth[1,0], truth[0,0])
+    return np.arctan2(np.sin(delta), np.cos(delta))
+
+
 class EstimatedExperiment:
     def __init__(self,mode='eskf',task='stand',seed=42,config=None,trial=0,backend='python'):
         if mode not in ('oracle','imu','eskf'):raise ValueError('Unknown estimator')
@@ -90,7 +95,12 @@ class EstimatedExperiment:
                 self.solver_timings.append(time.perf_counter()-start)
             # Truth is consumed here only for evaluation; no feedback branch uses it.
             if self.feedback.fusion.filter is not None and self.observer_failure is None:
-                state,cov,*_=self.feedback.fusion.snapshot(float(d.time))
+                try:
+                    state,cov,*_=self.feedback.fusion.snapshot(float(d.time))
+                except RuntimeError as error:
+                    if self.mode!='oracle':raise
+                    self.observer_failure=str(error)
+            if self.feedback.fusion.filter is not None and self.observer_failure is None:
                 if self.mode=='oracle':
                     state.p=d.qpos[:3].copy();state.v=d.qvel[:3].copy()
                     state.r=d.xmat[m.body('pelvis').id].reshape(3,3).copy();cov=np.zeros_like(cov)
@@ -100,7 +110,7 @@ class EstimatedExperiment:
                 filt=self.feedback.fusion.filter
                 self.rows.append([d.time,*position,*velocity,*angle,*np.sqrt(np.maximum(0,np.diag(cov)[:9])),
                                   *state.bg,*state.ba,filt.nis[-1] if filt.nis else 0.,filt.accepted,filt.rejected,
-                                  *state.p,*truth.position,*state.q,*truth.qpos[3:7]])
+                                  *state.p,*truth.position,*state.q,*truth.qpos[3:7],yaw_error(state.r,truth.rotation)])
             mujoco.mj_step(m,d);mujoco.mj_forward(m,d);self.step_count+=1
             if not all(np.isfinite(x).all() for x in (d.qpos,d.qvel,d.qacc)) or any(w.number for w in d.warning):
                 raise RuntimeError('Simulator numerical failure')
