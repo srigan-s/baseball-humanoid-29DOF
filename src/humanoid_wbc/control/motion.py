@@ -110,7 +110,7 @@ class HandPath:
     def __init__(self, start, target, velocity, acceleration, previous, duration):
         self.rotation = start.rotation if previous is None else previous.pose.rotation
         self.curve = quintic(np.r_[start.position, log(start.rotation@self.rotation.T)],
-                             np.r_[target.position, log(target.rotation@start.rotation.T)],
+                             np.r_[target.position, log(target.rotation@self.rotation.T)],
                              velocity, acceleration, duration)
         if previous is not None:
             # Rebase at the old desired rotation: log coordinates have identity

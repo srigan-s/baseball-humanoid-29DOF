@@ -33,6 +33,16 @@ def test_world_twist_and_acceleration():
     np.testing.assert_allclose((c.velocity-a.velocity)/(2*h),b.acceleration,atol=1e-8)
 
 
+def test_replan_reaches_requested_orientation_despite_tracking_lag():
+    start = Pose(np.zeros(3), np.eye(3))
+    target = Pose(np.zeros(3), exp([0., .1, 0.]))
+    previous = HandPath(start, target, np.zeros(6), np.zeros(6), None, 2.).sample(1., 1.)
+    measured = Pose(np.zeros(3), exp([.02, .03, 0.]))
+    replanned = HandPath(measured, target, np.zeros(6), np.zeros(6), previous, 2.)
+    np.testing.assert_allclose(replanned.sample(0., 1.).pose.rotation, previous.pose.rotation, atol=1e-10)
+    np.testing.assert_allclose(replanned.sample(2., 3.).pose.rotation, target.rotation, atol=1e-10)
+
+
 def test_retiming_and_continuous_interrupt(setup):
     c,goal = setup
     p = MotionPlanner(c.model)

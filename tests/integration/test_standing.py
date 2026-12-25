@@ -51,6 +51,21 @@ def test_fall_guard_and_reset():
     e.step()
 
 
+def test_foot_rate_is_damped_without_incompatible_corner_accelerations():
+    e = StandingExperiment()
+    m, d = e.model, e.data
+    d.joint('left_ankle_roll_joint').qvel[0] = .05
+    mujoco.mj_forward(m, d)
+    e.controller.solve(d)
+    angular = np.zeros((3, m.nv))
+    mujoco.mj_jacBody(m, d, None, angular, m.body('left_ankle_roll_link').id)
+    # Only one moving hinge, so the world rotation axis is constant.
+    np.testing.assert_allclose(angular @ e.controller.last[:m.nv], -20*(angular @ d.qvel), atol=1e-5)
+    forces = e.controller.last[m.nv+m.nu:].reshape(8, 3)
+    assert np.all((forces[:, 2] >= -1e-5) & (forces[:, 2] <= 200+1e-5))
+    assert np.all(abs(forces[:, :2]) <= .6/np.sqrt(2)*forces[:, 2:]+1e-5)
+
+
 def test_contact_jdot_tangent_difference():
     e=StandingExperiment();m=e.model;d=e.data;c=e.controller
     d.qvel[:]=np.random.default_rng(4).normal(0,.02,m.nv)

@@ -12,6 +12,7 @@ class WholeBodyQP:
         self.model=model
         self.reference=data.qpos.copy()
         self.sites=[model.site(f'{side}_contact_{i}').id for side in ('left','right') for i in range(4)]
+        self.feet = [model.body(f'{side}_ankle_roll_link').id for side in ('left', 'right')]
         self.B=RobotInterface(model).actuation_matrix()
         self.scratch=mujoco.MjData(model)
         self.com_reference=data.subtree_com[model.body('pelvis').id].copy()
@@ -28,9 +29,11 @@ class WholeBodyQP:
 
     def jacobians(self,data):
         m=self.model
-        j=np.zeros((24,m.nv))
-        for i,site in enumerate(self.sites):
-            mujoco.mj_jacSite(m,data,j[3*i:3*i+3],None,site)
+        # Stabilize each rigid foot's twist. At nonzero angular velocity the
+        # corners have different centripetal accelerations, not eight zero targets.
+        j = np.zeros((12, m.nv))
+        for i, body in enumerate(self.feet):
+            mujoco.mj_jacBody(m, data, j[6*i:6*i+3], j[6*i+3:6*i+6], body)
         jc=np.zeros((3,m.nv))
         mujoco.mj_jacSubtreeCom(m,data,jc,m.body('pelvis').id)
         return j,jc
@@ -95,10 +98,13 @@ class WholeBodyQP:
             linear[:n]-=weighted@target
         H[n:n+u,n:n+u]+=np.eye(u)*1e-4
         H[n+u:,n+u:]+=np.eye(nf)*1e-5
-        dynamics=np.c_[mass,-self.B,-j.T]
+        corners = np.zeros((nf, n))
+        for i, site in enumerate(self.sites):
+            mujoco.mj_jacSite(m, data, corners[3*i:3*i+3], None, site)
+        dynamics=np.c_[mass,-self.B,-corners.T]
         # Include passive joint forces in the model's dynamics accounting.
         rhs=-data.qfrc_bias+data.qfrc_passive
-        contact=np.c_[j,np.zeros((24,u+nf))]
+        contact=np.c_[j,np.zeros((len(j),u+nf))]
         # Velocity stabilization corrects numerical drift; no fixed-base support.
         contact_rhs=-jdot-20*j@data.qvel
         rows=[dynamics,contact];lower=[rhs,contact_rhs];upper=[rhs,contact_rhs]
